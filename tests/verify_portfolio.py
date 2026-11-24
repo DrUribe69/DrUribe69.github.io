@@ -22,17 +22,32 @@ def main() -> int:
     css = (ROOT / "styles.css").read_text(encoding="utf-8")
     js = (ROOT / "app.js").read_text(encoding="utf-8")
 
-    # 1. Zero gradients rule
+    # 1. Zero gradients rule (strictly solid Apple Pro Dark)
     gradient_pattern = re.compile(r"(linear-gradient|radial-gradient|conic-gradient)", re.IGNORECASE)
     if gradient_pattern.search(css) or gradient_pattern.search(html):
         errors.append("Found forbidden CSS gradient in styles.css or index.html")
 
-    # 2. Apple Dark solid color tokens & typography
-    for token in ["#000000", "#111111", "#F5F5F7", "#86868B", "-apple-system", "SF Pro Display", "SF Mono"]:
-        if token.lower() not in css.lower():
-            errors.append(f"Missing Apple design token in styles.css: {token}")
+    # 2. Zero AI-style decorative emojis / sparkles
+    ai_icon_pattern = re.compile(r"[\u2728\U0001F916\U0001F680\U0001F525\U0001F9E0]")
+    if ai_icon_pattern.search(html) or ai_icon_pattern.search(js):
+        errors.append("Found forbidden AI/decorative emoji icon in HTML or JS")
 
-    # 3. Required portfolio content & projects
+    # 3. Apple Dark solid color tokens, typography, and motion accessibility
+    for token in [
+        "#000000",
+        "#111111",
+        "#F5F5F7",
+        "#86868B",
+        "-apple-system",
+        "SF Pro Display",
+        "SF Mono",
+        "--ease-apple",
+        "prefers-reduced-motion",
+    ]:
+        if token.lower() not in css.lower():
+            errors.append(f"Missing Apple design/motion token in styles.css: {token}")
+
+    # 4. Required portfolio content & projects
     required_content = [
         "JOHAN SNAYDER ROZO PEÑA",
         "151122-0825179 STD",
@@ -51,7 +66,50 @@ def main() -> int:
         if item.lower() not in html.lower() and item.lower() not in js.lower():
             errors.append(f"Missing required content in portfolio: {item}")
 
-    # 4. Privacy check: ensure personal references' private phone numbers (page 3 of CV) are not leaked
+    # 5. Required interactive components (Approach B: Apple Pro Interactive)
+    required_interactive_markers = [
+        "reading-progress",
+        "hero-inspector",
+        "spotlight-modal",
+        "mobile-nav-drawer",
+        "toast-notification",
+        "experience-timeline",
+        "project-card-tabs",
+        "data-reveal",
+        "data-copy",
+    ]
+    for marker in required_interactive_markers:
+        if marker not in html:
+            errors.append(f"Missing interactive component/marker in index.html: {marker}")
+
+    # 6. No raw Markdown backticks leaked inside visible HTML content
+    if re.search(r"`[^`]+`", html):
+        errors.append("Found raw Markdown backticks in index.html; use <code> tags instead")
+
+    # 7. GitHub username input should NOT clutter the main projects toolbar
+    if 'id="github-user-input"' in html:
+        errors.append("github-user-input should live inside the GitHub config modal, not the main page")
+
+    # 8. DOM / JS interactive wiring verification
+    ids = set(re.findall(r'id="([^"]+)"', html))
+    for anchor in re.findall(r'href="#([^"]+)"', html):
+        if anchor not in ids:
+            errors.append(f"Broken internal anchor link: #{anchor}")
+
+    for modal_key in re.findall(r"openModal\('([^']+)'\)", html):
+        if f'"{modal_key}"' not in js:
+            errors.append(f"openModal('{modal_key}') references unknown key in app.js")
+
+    inspector_tabs = set(re.findall(r'data-inspector-tab="([^"]+)"', html))
+    inspector_panels = set(re.findall(r'data-inspector-panel="([^"]+)"', html))
+    if inspector_tabs != inspector_panels:
+        errors.append(f"Mismatch between inspector tabs {inspector_tabs} and panels {inspector_panels}")
+
+    for layer in re.findall(r'data-stack-layer="([^"]+)"', html):
+        if f"{layer}:" not in js:
+            errors.append(f"Inspector stack layer '{layer}' not defined in INSPECTOR_STACK in app.js")
+
+    # 9. Privacy check: ensure personal references' private phone numbers (page 3 of CV) are not leaked
     forbidden_private_phones = ["3107912817", "3117602192", "3167750381", "3204947884"]
     for phone in forbidden_private_phones:
         if phone in html or phone in js:
@@ -62,7 +120,7 @@ def main() -> int:
             print(f"[FAIL] {err}")
         return 1
 
-    print("[PASS] All portfolio design, content, and security checks passed.")
+    print("[PASS] All portfolio design, interactivity, DOM wiring, content, and security checks passed.")
     return 0
 
 

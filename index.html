@@ -9,70 +9,274 @@
 </head>
 <body>
 
-  <!-- BARRA DE NAVEGACIÓN GLOBAL SÓLIDA -->
+  <!-- BARRA DE NAVEGACIÓN GLOBAL SÓLIDA CON PROGRESO Y SCROLL SPY -->
   <header class="site-header">
     <div class="container header-inner">
       <div class="brand-identity">
         <a href="#inicio" class="brand-name">JOHAN SNAYDER ROZO PEÑA</a>
-        <span class="brand-badge" title="Matrícula Profesional Vigente">
+        <button
+          type="button"
+          class="brand-badge"
+          data-copy="151122-0825179 STD"
+          data-copy-label="Matrícula COPNIA"
+          title="Clic para copiar matrícula COPNIA"
+        >
           <span class="status-dot"></span>
           COPNIA 151122-0825179 STD
-        </span>
+        </button>
       </div>
 
       <nav class="main-nav" aria-label="Navegación Principal">
-        <a href="#capacidades" class="nav-link">Capacidades</a>
-        <a href="#proyectos" class="nav-link">Proyectos</a>
-        <a href="#experiencia" class="nav-link">Experiencia</a>
-        <a href="#credenciales" class="nav-link">Credenciales</a>
-        <a href="#contacto" class="nav-link">Contacto</a>
+        <a href="#capacidades" class="nav-link" data-section="capacidades">Capacidades</a>
+        <a href="#proyectos" class="nav-link" data-section="proyectos">Proyectos</a>
+        <a href="#experiencia" class="nav-link" data-section="experiencia">Experiencia</a>
+        <a href="#credenciales" class="nav-link" data-section="credenciales">Credenciales</a>
+        <a href="#contacto" class="nav-link" data-section="contacto">Contacto</a>
       </nav>
 
       <div class="header-actions">
+        <button type="button" class="cmd-trigger" onclick="openSpotlight()" aria-label="Abrir paleta de comandos">
+          <span class="cmd-text">Buscar</span>
+          <kbd class="kbd-hint" id="cmd-shortcut-hint">Ctrl K</kbd>
+        </button>
         <a id="header-github-link" href="https://github.com/johanrozo" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
           GitHub
         </a>
         <a href="#contacto" class="btn btn-primary btn-sm">
           Contactar
         </a>
+        <button
+          type="button"
+          class="mobile-menu-btn"
+          id="mobile-menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+          aria-label="Abrir menú de navegación"
+        >
+          <span></span>
+          <span></span>
+        </button>
       </div>
     </div>
+    <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
   </header>
+
+  <!-- MENÚ DESPLEGABLE MÓVIL -->
+  <nav id="mobile-nav-drawer" class="mobile-nav-drawer" aria-label="Navegación Móvil">
+    <div class="mobile-nav-list">
+      <a href="#capacidades" class="mobile-nav-link" data-section="capacidades"><span>01 · Capacidades</span><span>→</span></a>
+      <a href="#proyectos" class="mobile-nav-link" data-section="proyectos"><span>02 · Proyectos</span><span>→</span></a>
+      <a href="#experiencia" class="mobile-nav-link" data-section="experiencia"><span>03 · Experiencia</span><span>→</span></a>
+      <a href="#credenciales" class="mobile-nav-link" data-section="credenciales"><span>04 · Credenciales</span><span>→</span></a>
+      <a href="#contacto" class="mobile-nav-link" data-section="contacto"><span>05 · Contacto</span><span>→</span></a>
+    </div>
+    <div class="mobile-nav-actions">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeMobileMenu(); openSpotlight();">
+        Comandos [Ctrl+K]
+      </button>
+      <a href="#contacto" class="btn btn-primary btn-sm" onclick="closeMobileMenu();">
+        Contactar
+      </a>
+    </div>
+  </nav>
 
   <main id="inicio">
 
-    <!-- HERO EJECUTIVO -->
+    <!-- HERO DE 2 COLUMNAS + INSPECTOR INTERACTIVO -->
     <section class="hero">
       <div class="container">
-        <div class="hero-meta-bar">
-          <span class="meta-pill"><strong>INGENIERO DE SISTEMAS</strong> · UNISANGIL</span>
-          <span class="meta-pill">DATOS · INTEROPERABILIDAD · FULL STACK</span>
-          <span class="meta-pill">BOGOTÁ / BOYACÁ, COLOMBIA</span>
+        <div class="hero-layout">
+          <div class="hero-copy" data-reveal>
+            <div class="hero-meta-bar">
+              <span class="meta-pill"><strong>INGENIERO DE SISTEMAS</strong> · UNISANGIL</span>
+              <span class="meta-pill">DATOS · INTEROPERABILIDAD · FULL STACK</span>
+              <span class="meta-pill">BOGOTÁ / BOYACÁ, COLOMBIA</span>
+            </div>
+
+            <h1 class="hero-title">
+              Ingeniería de datos, sistemas transaccionales y software a escala.
+            </h1>
+
+            <p class="hero-lead">
+              Ingeniero de Sistemas titulado con experiencia comprobada en <strong>análisis e ingeniería de datos (SQL, Python ETL, Power BI)</strong>, interoperabilidad normativa en salud y facturación electrónica (<strong>RIPS MinSalud y XML UBL 2.1 DIAN</strong>), operación de infraestructura crítica bancaria y estatal (proyectos asociados a <strong>IBM</strong>) y arquitectura de software <strong>Full Stack con Django, FastAPI, Vue 3 y LangChain</strong>.
+            </p>
+
+            <div class="hero-cta-group">
+              <a href="#proyectos" class="btn btn-primary">
+                Explorar Repositorios <span class="arrow-shift">→</span>
+              </a>
+              <a href="https://tramites.copnia.gov.co/Copnia_Microsite/CertificateOfGoodStanding/WaterMarkmethod?CertificateNumber=151122-0825179%20STD" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                Verificar COPNIA
+              </a>
+              <button type="button" class="btn btn-ghost" onclick="openSpotlight()">
+                Paleta de Comandos <kbd class="kbd-hint">Ctrl K</kbd>
+              </button>
+            </div>
+          </div>
+
+          <!-- INSPECTOR TÉCNICO INTERACTIVO ESTILO MACOS PRO -->
+          <aside id="hero-inspector" class="hero-inspector" data-reveal="scale" data-delay="1" aria-label="Inspector técnico interactivo">
+            <div class="inspector-topbar">
+              <div class="window-dots" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+              <span class="inspector-window-title">INSPECTOR · JOHAN.SYS</span>
+              <span class="inspector-version">REV 2026.11</span>
+            </div>
+
+            <div class="inspector-tabs" role="tablist" aria-label="Vistas del inspector">
+              <div class="inspector-tab-indicator" id="inspector-tab-indicator" aria-hidden="true"></div>
+              <button type="button" class="inspector-tab active" role="tab" aria-selected="true" data-inspector-tab="perfil">Perfil</button>
+              <button type="button" class="inspector-tab" role="tab" aria-selected="false" data-inspector-tab="datos">Datos</button>
+              <button type="button" class="inspector-tab" role="tab" aria-selected="false" data-inspector-tab="stack">Stack</button>
+              <button type="button" class="inspector-tab" role="tab" aria-selected="false" data-inspector-tab="copnia">COPNIA</button>
+            </div>
+
+            <div class="inspector-body">
+              <!-- TAB 1: PERFIL -->
+              <div class="inspector-panel active" data-inspector-panel="perfil">
+                <div class="telemetry-list">
+                  <div class="telemetry-row">
+                    <span class="telemetry-key">Estado</span>
+                    <span class="telemetry-val telemetry-status">
+                      <span class="status-dot"></span> Disponible · Remoto / Presencial
+                    </span>
+                  </div>
+                  <div class="telemetry-row">
+                    <span class="telemetry-key">Rol Actual</span>
+                    <span class="telemetry-val">Analista de Datos · Sector Salud</span>
+                  </div>
+                  <div class="telemetry-row">
+                    <span class="telemetry-key">Experiencia IBM</span>
+                    <span class="telemetry-val">AV Villas · Fiscalía · SNR</span>
+                  </div>
+                  <div class="telemetry-row">
+                    <span class="telemetry-key">Normativa</span>
+                    <span class="telemetry-val">XML UBL 2.1 DIAN · JSON RIPS</span>
+                  </div>
+                  <div class="telemetry-row">
+                    <span class="telemetry-key">Idiomas</span>
+                    <span class="telemetry-val">Español Nativo · Inglés B1</span>
+                  </div>
+                  <div class="telemetry-row">
+                    <span class="telemetry-key">Contacto</span>
+                    <button
+                      type="button"
+                      class="telemetry-val"
+                      style="cursor: pointer; text-decoration: underline; text-underline-offset: 3px;"
+                      data-copy="rozojohan310@gmail.com"
+                      data-copy-label="Correo electrónico"
+                    >
+                      rozojohan310@gmail.com
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 2: PIPELINE DATOS & DIAN/RIPS -->
+              <div class="inspector-panel" data-inspector-panel="datos">
+                <div class="pipeline-steps" role="list">
+                  <button
+                    type="button"
+                    class="pipeline-node active"
+                    data-pipeline-detail="Consultas SQL complejas sobre PostgreSQL y SQL Server cruzando Historiales Clínicos Electrónicos (HCE), facturación, laboratorio y farmacia."
+                  >
+                    <span><span class="pipeline-node-idx">01</span><span class="pipeline-node-title">INGESTA · HCE &amp; SQL</span></span>
+                    <span class="pipeline-node-idx">SELECCIONAR</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="pipeline-node"
+                    data-pipeline-detail="Pipelines ETL en Python (Pandas) para limpieza masiva, deduplicación, detección de inconsistencias y aseguramiento de integridad referencial."
+                  >
+                    <span><span class="pipeline-node-idx">02</span><span class="pipeline-node-title">TRANSFORMACIÓN · PYTHON ETL</span></span>
+                    <span class="pipeline-node-idx">DETALLE</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="pipeline-node"
+                    data-pipeline-detail="Diagnóstico y corrección automatizada de rechazos en estructuras XML UBL 2.1 (Facturación Electrónica DIAN) y JSON/RIPS normativos del MinSalud."
+                  >
+                    <span><span class="pipeline-node-idx">03</span><span class="pipeline-node-title">VALIDACIÓN · DIAN XML &amp; RIPS</span></span>
+                    <span class="pipeline-node-idx">DETALLE</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="pipeline-node"
+                    data-pipeline-detail="Tableros directivos en Power BI y Tableau con indicadores clínicos y financieros: estancia hospitalaria, reingresos, ocupación de camas y costos."
+                  >
+                    <span><span class="pipeline-node-idx">04</span><span class="pipeline-node-title">ANALÍTICA · POWER BI / TABLEAU</span></span>
+                    <span class="pipeline-node-idx">DETALLE</span>
+                  </button>
+                </div>
+                <div id="pipeline-detail-box" class="pipeline-detail-box">
+                  Consultas SQL complejas sobre PostgreSQL y SQL Server cruzando Historiales Clínicos Electrónicos (HCE), facturación, laboratorio y farmacia.
+                </div>
+              </div>
+
+              <!-- TAB 3: STACK POR CAPA -->
+              <div class="inspector-panel" data-inspector-panel="stack">
+                <div class="stack-layer-pills">
+                  <button type="button" class="stack-layer-btn active" data-stack-layer="backend">Backend</button>
+                  <button type="button" class="stack-layer-btn" data-stack-layer="frontend">Frontend</button>
+                  <button type="button" class="stack-layer-btn" data-stack-layer="datos">Datos &amp; BI</button>
+                  <button type="button" class="stack-layer-btn" data-stack-layer="ia">IA &amp; DevOps</button>
+                </div>
+                <div id="inspector-stack-tags" class="inspector-stack-grid"></div>
+                <p id="inspector-stack-note" class="pipeline-detail-box"></p>
+              </div>
+
+              <!-- TAB 4: COPNIA -->
+              <div class="inspector-panel" data-inspector-panel="copnia">
+                <div class="inspector-copnia-box">
+                  <div class="copnia-id-label">MATRÍCULA PROFESIONAL VIGENTE</div>
+                  <div class="copnia-id-number" style="font-size: 1.05rem;">151122-0825179 STD</div>
+                </div>
+                <div class="telemetry-list" style="margin-bottom: 16px;">
+                  <div class="telemetry-row">
+                    <span class="telemetry-key">Resolución</span>
+                    <span class="telemetry-val">RN2026NALA017320</span>
+                  </div>
+                  <div class="telemetry-row">
+                    <span class="telemetry-key">Universidad</span>
+                    <span class="telemetry-val">UNISANGIL · Acta No. 770</span>
+                  </div>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-xs"
+                    data-copy="151122-0825179 STD"
+                    data-copy-label="Matrícula COPNIA"
+                  >
+                    Copiar Matrícula
+                  </button>
+                  <a
+                    href="https://tramites.copnia.gov.co/Copnia_Microsite/CertificateOfGoodStanding/WaterMarkmethod?CertificateNumber=151122-0825179%20STD"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-primary btn-xs"
+                  >
+                    Validar en COPNIA →
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="inspector-footer">
+              <span>NAVEGACIÓN RÁPIDA</span>
+              <button type="button" onclick="openSpotlight()">Abrir Spotlight [Ctrl+K] →</button>
+            </div>
+          </aside>
         </div>
 
-        <h1 class="hero-title">
-          Ingeniería de datos, sistemas transaccionales y software a escala.
-        </h1>
-
-        <p class="hero-lead">
-          Ingeniero de Sistemas titulado con experiencia comprobada en <strong>análisis e ingeniería de datos (SQL, Python ETL, Power BI)</strong>, interoperabilidad normativa en salud y facturación electrónica (<strong>RIPS MinSalud y XML UBL 2.1 DIAN</strong>), operación de infraestructura crítica bancaria y estatal (proyectos asociados a <strong>IBM</strong>) y arquitectura de software <strong>Full Stack con Django, FastAPI, Vue 3 y LangChain</strong>.
-        </p>
-
-        <div class="hero-cta-group">
-          <a href="#proyectos" class="btn btn-primary">Explorar Repositorios y Arquitectura</a>
-          <a href="https://tramites.copnia.gov.co/Copnia_Microsite/CertificateOfGoodStanding/WaterMarkmethod?CertificateNumber=151122-0825179%20STD" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-            Verificar Matrícula COPNIA
-          </a>
-          <button type="button" class="btn btn-ghost" onclick="openModal('github-guide')">
-            Estado de Sincronización GitHub
-          </button>
-        </div>
-
-        <!-- BARRA DE ESPECIFICACIONES DE INGENIERÍA -->
-        <div class="spec-strip" role="region" aria-label="Resumen de Trayectoria">
+        <!-- BARRA DE ESPECIFICACIONES CON CONTADORES ANIMADOS -->
+        <div class="spec-strip" role="region" aria-label="Resumen de Trayectoria" data-reveal data-delay="2">
           <div class="spec-item">
             <div class="spec-label">Proyectos en Portafolio</div>
-            <div class="spec-value">07</div>
+            <div class="spec-value" data-count-target="7" data-count-pad="2">07</div>
             <div class="spec-detail">POS, E-Commerce, ERP, Web &amp; RAG</div>
           </div>
           <div class="spec-item">
@@ -82,7 +286,7 @@
           </div>
           <div class="spec-item">
             <div class="spec-label">Continuidad Operativa</div>
-            <div class="spec-value">99.0%</div>
+            <div class="spec-value" data-count-target="99.0" data-count-decimals="1" data-count-suffix="%">99.0%</div>
             <div class="spec-detail">Banca y Estado (Proyectos IBM)</div>
           </div>
           <div class="spec-item">
@@ -97,7 +301,7 @@
     <!-- BENTO GRID DE CAPACIDADES TÉCNICAS -->
     <section id="capacidades" class="section">
       <div class="container">
-        <div class="section-header">
+        <div class="section-header" data-reveal>
           <span class="section-kicker">01 / ARQUITECTURA Y DOMINIO TÉCNICO</span>
           <h2 class="section-title">Cuatro pilares de ejecución técnica.</h2>
           <p class="section-subtitle">
@@ -106,7 +310,7 @@
         </div>
 
         <div class="bento-grid">
-          <article class="bento-card">
+          <article class="bento-card" data-reveal data-delay="1">
             <div>
               <span class="bento-index">ESPECIFICACIÓN 01 · DATA ENGINEERING &amp; BI</span>
               <h3 class="bento-title">Ingeniería y Análisis de Datos</h3>
@@ -114,18 +318,23 @@
                 Extracción, limpieza, depuración y cruce masivo de datos desde Historiales Clínicos Electrónicos (HCE), facturación, laboratorio y farmacia. Diseño de tableros gerenciales para auditoría clínica, financiera y presupuestal.
               </p>
             </div>
-            <div class="tag-list">
-              <span class="tech-tag">SQL Avanzado</span>
-              <span class="tech-tag">PostgreSQL</span>
-              <span class="tech-tag">SQL Server</span>
-              <span class="tech-tag">MySQL</span>
-              <span class="tech-tag">Python (Pandas / ETL)</span>
-              <span class="tech-tag">Power BI</span>
-              <span class="tech-tag">Tableau</span>
+            <div class="bento-footer">
+              <div class="tag-list">
+                <span class="tech-tag">SQL Avanzado</span>
+                <span class="tech-tag">PostgreSQL</span>
+                <span class="tech-tag">SQL Server</span>
+                <span class="tech-tag">MySQL</span>
+                <span class="tech-tag">Python (Pandas / ETL)</span>
+                <span class="tech-tag">Power BI</span>
+                <span class="tech-tag">Tableau</span>
+              </div>
+              <button type="button" class="bento-jump-btn" onclick="jumpToSection('experiencia')">
+                Ver experiencia en ESE Hospital y ORINTECH <span class="arrow-shift">→</span>
+              </button>
             </div>
           </article>
 
-          <article class="bento-card">
+          <article class="bento-card" data-reveal data-delay="2">
             <div>
               <span class="bento-index">ESPECIFICACIÓN 02 · INTEROPERABILITY &amp; COMPLIANCE</span>
               <h3 class="bento-title">Interoperabilidad y Normativa</h3>
@@ -133,17 +342,22 @@
                 Automatización mediante scripts en Python para el diagnóstico, validación y corrección masiva de estructuras XML de Facturación Electrónica bajo estándar UBL 2.1 (DIAN) y reportes normativos JSON/RIPS del Ministerio de Salud.
               </p>
             </div>
-            <div class="tag-list">
-              <span class="tech-tag">XML UBL 2.1 (DIAN)</span>
-              <span class="tech-tag">JSON / RIPS (MinSalud)</span>
-              <span class="tech-tag">APIs RESTful</span>
-              <span class="tech-tag">SOAP</span>
-              <span class="tech-tag">Validación Estructural</span>
-              <span class="tech-tag">Integridad de Datos</span>
+            <div class="bento-footer">
+              <div class="tag-list">
+                <span class="tech-tag">XML UBL 2.1 (DIAN)</span>
+                <span class="tech-tag">JSON / RIPS (MinSalud)</span>
+                <span class="tech-tag">APIs RESTful</span>
+                <span class="tech-tag">SOAP</span>
+                <span class="tech-tag">Validación Estructural</span>
+                <span class="tech-tag">Integridad de Datos</span>
+              </div>
+              <button type="button" class="bento-jump-btn" onclick="jumpToFilter('data-llm')">
+                Ver proyectos de procesamiento documental <span class="arrow-shift">→</span>
+              </button>
             </div>
           </article>
 
-          <article class="bento-card">
+          <article class="bento-card" data-reveal data-delay="1">
             <div>
               <span class="bento-index">ESPECIFICACIÓN 03 · FULL STACK SOFTWARE</span>
               <h3 class="bento-title">Desarrollo de Software Full Stack</h3>
@@ -151,19 +365,24 @@
                 Construcción de sistemas transaccionales POS, plataformas de comercio electrónico con pasarelas de pago y ERPs administrativos a medida con arquitecturas monolíticas o desacopladas e instaladores autónomos offline.
               </p>
             </div>
-            <div class="tag-list">
-              <span class="tech-tag">Python</span>
-              <span class="tech-tag">Django / DRF</span>
-              <span class="tech-tag">FastAPI</span>
-              <span class="tech-tag">Vue 3 (Vite)</span>
-              <span class="tech-tag">React</span>
-              <span class="tech-tag">TypeScript</span>
-              <span class="tech-tag">Node.js</span>
-              <span class="tech-tag">Spring Boot</span>
+            <div class="bento-footer">
+              <div class="tag-list">
+                <span class="tech-tag">Python</span>
+                <span class="tech-tag">Django / DRF</span>
+                <span class="tech-tag">FastAPI</span>
+                <span class="tech-tag">Vue 3 (Vite)</span>
+                <span class="tech-tag">React</span>
+                <span class="tech-tag">TypeScript</span>
+                <span class="tech-tag">Node.js</span>
+                <span class="tech-tag">Spring Boot</span>
+              </div>
+              <button type="button" class="bento-jump-btn" onclick="jumpToFilter('erp-pos')">
+                Ver sistemas POS, ERP y E-Commerce <span class="arrow-shift">→</span>
+              </button>
             </div>
           </article>
 
-          <article class="bento-card">
+          <article class="bento-card" data-reveal data-delay="2">
             <div>
               <span class="bento-index">ESPECIFICACIÓN 04 · AUTOMATION, INFRASTRUCTURE &amp; LLM PIPELINES</span>
               <h3 class="bento-title">Automatización, Infraestructura y Flujos LLM</h3>
@@ -171,13 +390,18 @@
                 Implementación de pipelines documentales con recuperación aumentada (RAG), evaluación estructurada con Pydantic, bots operativos en Telegram, copias de seguridad corporativas automatizadas y gestión de SLA.
               </p>
             </div>
-            <div class="tag-list">
-              <span class="tech-tag">LangChain</span>
-              <span class="tech-tag">LangGraph</span>
-              <span class="tech-tag">Pydantic Structured Output</span>
-              <span class="tech-tag">Docker</span>
-              <span class="tech-tag">Git / GitHub</span>
-              <span class="tech-tag">AWS / Azure Basics</span>
+            <div class="bento-footer">
+              <div class="tag-list">
+                <span class="tech-tag">LangChain</span>
+                <span class="tech-tag">LangGraph</span>
+                <span class="tech-tag">Pydantic Structured Output</span>
+                <span class="tech-tag">Docker</span>
+                <span class="tech-tag">Git / GitHub</span>
+                <span class="tech-tag">AWS / Azure Basics</span>
+              </div>
+              <button type="button" class="bento-jump-btn" onclick="jumpToFilter('data-llm')">
+                Ver Evaluador CV &amp; Asistente Legal RAG <span class="arrow-shift">→</span>
+              </button>
             </div>
           </article>
         </div>
@@ -187,46 +411,52 @@
     <!-- SHOWCASE DE PROYECTOS Y REPOSITORIOS GITHUB -->
     <section id="proyectos" class="section">
       <div class="container">
-        <div class="section-header">
+        <div class="section-header" data-reveal>
           <span class="section-kicker">02 / INGENIERÍA DE SOFTWARE &amp; REPOSITORIOS</span>
           <h2 class="section-title">Sistemas construidos y documentados.</h2>
           <p class="section-subtitle">
-            Proyectos desarrollados y auditados localmente en tu estación de trabajo, sanitizados sin credenciales ni bases de datos privadas para publicación directa en GitHub.
+            Explora cada proyecto directamente por pestañas (Resumen, Arquitectura y Árbol de Código) o filtra por dominio técnico. Todos los repositorios cuentan con protocolo de sanitización sin credenciales ni bases privadas.
           </p>
         </div>
 
-        <div class="projects-toolbar">
-          <div class="filter-tabs" role="tablist" aria-label="Filtrar proyectos por categoría">
-            <button type="button" class="filter-btn active" data-filter="all">Todos (07)</button>
-            <button type="button" class="filter-btn" data-filter="erp-pos">Sistemas POS &amp; ERP (03)</button>
-            <button type="button" class="filter-btn" data-filter="ecommerce-web">E-Commerce &amp; Web (03)</button>
-            <button type="button" class="filter-btn" data-filter="data-llm">Datos &amp; Procesamiento Documental (01)</button>
+        <div class="projects-toolbar" data-reveal>
+          <div class="segmented-control" id="project-filter-control" role="tablist" aria-label="Filtrar proyectos por categoría">
+            <div class="segmented-slider" id="filter-slider" aria-hidden="true"></div>
+            <button type="button" class="filter-btn active" role="tab" aria-selected="true" data-filter="all">Todos (07)</button>
+            <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="erp-pos">POS &amp; ERP (03)</button>
+            <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="ecommerce-web">E-Commerce &amp; Web (03)</button>
+            <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="data-llm">Datos &amp; RAG (01)</button>
           </div>
 
-          <div class="github-config-bar">
-            <label for="github-user-input" class="github-config-label">USUARIO GITHUB:</label>
-            <input
-              id="github-user-input"
-              type="text"
-              class="github-input"
-              value="johanrozo"
-              aria-label="Nombre de usuario de GitHub"
-              placeholder="tu-usuario"
-            />
+          <div class="projects-toolbar-meta">
+            <span id="projects-visible-count" class="projects-count-badge">MOSTRANDO 07 DE 07</span>
+            <button type="button" class="btn btn-secondary btn-xs" onclick="openModal('github-guide')">
+              Configurar GitHub
+            </button>
           </div>
         </div>
 
-        <!-- TARJETAS DE LOS 5 PROYECTOS PRINCIPALES -->
+        <!-- TARJETAS INTERACTIVAS DE LOS 5 PROYECTOS PRINCIPALES -->
         <div class="projects-grid" id="projects-container">
 
           <!-- PROYECTO 01: CAFETERIA POS -->
-          <article class="project-card" data-category="erp-pos">
+          <article class="project-card" data-category="erp-pos" data-project-key="proj-cafeteria" data-reveal>
             <div class="project-top">
               <div class="project-id-group">
                 <span class="project-number">PROYECTO 01</span>
                 <span class="project-category">SISTEMA TRANSACCIONAL POS · PRODUCCIÓN LOCAL</span>
               </div>
-              <span class="project-repo-path" data-repo-slug="cafeteria-pos-mantecados">github.com/johanrozo/cafeteria-pos-mantecados</span>
+              <button
+                type="button"
+                class="repo-copy-chip"
+                data-repo-slug="cafeteria-pos-mantecados"
+                data-copy="https://github.com/johanrozo/cafeteria-pos-mantecados"
+                data-copy-label="URL del repositorio"
+                title="Clic para copiar enlace del repositorio"
+              >
+                <span class="project-repo-path" data-repo-slug="cafeteria-pos-mantecados">github.com/johanrozo/cafeteria-pos-mantecados</span>
+                <span>COPIAR</span>
+              </button>
             </div>
 
             <h3 class="project-title">Sistema POS &amp; Gestión Operativa "Mantecados"</h3>
@@ -234,18 +464,52 @@
               Sistema integral de Punto de Venta (POS) y administración para pastelería y cafetería desarrollado en Django y HTMX. Opera 100% offline sobre estaciones Windows, integrando impresión térmica directa ESC/POS (XPrinter XP80), notificaciones en tiempo real vía Bot de Telegram y empaquetado de instalación desatendida con dependencias locales.
             </p>
 
-            <div class="project-specs-grid">
-              <div class="project-spec-box">
-                <h4>Arquitectura &amp; Módulos</h4>
-                <p>8 aplicaciones modulares: Ventas, Caja, Inventario, Productos, Pedidos de Tortas, Fidelidad, Usuarios (PIN Auth) y Bot Telegram.</p>
+            <div class="project-card-tabs" role="tablist" aria-label="Vistas del proyecto Mantecados">
+              <button type="button" class="project-tab-btn active" data-card-tab="resumen">Resumen</button>
+              <button type="button" class="project-tab-btn" data-card-tab="arquitectura">Arquitectura</button>
+              <button type="button" class="project-tab-btn" data-card-tab="arbol">Árbol de Código</button>
+            </div>
+
+            <div class="project-tab-panel active" data-card-panel="resumen">
+              <div class="project-specs-grid">
+                <div class="project-spec-box">
+                  <h4>Arquitectura &amp; Módulos</h4>
+                  <p>8 aplicaciones modulares: Ventas, Caja, Inventario, Productos, Pedidos de Tortas, Fidelidad, Usuarios (PIN Auth) y Bot Telegram.</p>
+                </div>
+                <div class="project-spec-box">
+                  <h4>Ingeniería de Continuidad</h4>
+                  <p>Respaldos automáticos fechados de SQLite en cada inicio e instalador offline con binarios precompilados (<code>wheels/</code>).</p>
+                </div>
+                <div class="project-spec-box">
+                  <h4>Integración Hardware</h4>
+                  <p>Comunicación directa con impresoras térmicas de 80mm para comandas y recibos de caja sin depender del navegador.</p>
+                </div>
               </div>
-              <div class="project-spec-box">
-                <h4>Ingeniería de Continuidad</h4>
-                <p>Respaldos automáticos fechados de SQLite en cada inicio e instalador offline con binarios precompilados (wheels).</p>
+            </div>
+
+            <div class="project-tab-panel" data-card-panel="arquitectura">
+              <div class="project-arch-box">
+                <ul class="exp-bullets">
+                  <li>Autenticación dual: <code>ModelBackend</code> estándar para administración y <code>ventas.auth.NoPasswordBackend</code> para operación ágil de cajeros en mostrador.</li>
+                  <li>Respaldo automático: Cada arranque de <code>iniciar_sistema.bat</code> genera copia fechada de <code>db.sqlite3</code> en <code>backups/</code> garantizando cero pérdida transaccional.</li>
+                  <li>Sanitización GitHub: Token de Telegram externalizado a variable de entorno (<code>TELEGRAM_BOT_TOKEN</code>) y exclusión de bases SQLite de clientes.</li>
+                </ul>
               </div>
-              <div class="project-spec-box">
-                <h4>Integración Hardware</h4>
-                <p>Comunicación directa con impresoras térmicas de 80mm para comandas y recibos de caja sin depender del navegador.</p>
+            </div>
+
+            <div class="project-tab-panel" data-card-panel="arbol">
+              <div class="project-tree-box">
+                <div class="code-block">Cafeteria/
+├── bot/                 # Integración Telegram Bot API (handlers.py, notify.py)
+├── caja/                # Apertura, arqueo y cierre de turnos de caja
+├── config/              # Configuración central Django (es-co, America/Bogota)
+├── fidelidad/           # Acumulación de puntos y redención por cliente
+├── inventario/          # Control de insumos y alertas de stock mínimo
+├── productos/           # Catálogo y categorías de cafetería
+├── tortas/              # Gestión de encargos, abonos y entregas programadas
+├── usuarios/            # Autenticación por roles y acceso rápido por PIN
+├── ventas/              # Motor POS con django_htmx y notificaciones
+└── impresion.py         # Driver ESC/POS directo para impresora XPrinter XP80</div>
               </div>
             </div>
 
@@ -260,23 +524,33 @@
               </div>
               <div class="project-actions">
                 <button type="button" class="btn btn-secondary btn-sm" onclick="openModal('proj-cafeteria')">
-                  Especificación Técnica
+                  Vista Ampliada
                 </button>
                 <a href="https://github.com/johanrozo/cafeteria-pos-mantecados" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm repo-link" data-repo="cafeteria-pos-mantecados">
-                  Ver Repositorio
+                  Ver Repositorio <span class="arrow-shift">→</span>
                 </a>
               </div>
             </div>
           </article>
 
           <!-- PROYECTO 02: E-COMMERCE CELULARES -->
-          <article class="project-card" data-category="ecommerce-web">
+          <article class="project-card" data-category="ecommerce-web" data-project-key="proj-celulares" data-reveal>
             <div class="project-top">
               <div class="project-id-group">
                 <span class="project-number">PROYECTO 02</span>
                 <span class="project-category">FULL STACK E-COMMERCE · API REST + SPA</span>
               </div>
-              <span class="project-repo-path" data-repo-slug="celulares-reacondicionados-ecommerce">github.com/johanrozo/celulares-reacondicionados-ecommerce</span>
+              <button
+                type="button"
+                class="repo-copy-chip"
+                data-repo-slug="celulares-reacondicionados-ecommerce"
+                data-copy="https://github.com/johanrozo/celulares-reacondicionados-ecommerce"
+                data-copy-label="URL del repositorio"
+                title="Clic para copiar enlace del repositorio"
+              >
+                <span class="project-repo-path" data-repo-slug="celulares-reacondicionados-ecommerce">github.com/johanrozo/celulares-reacondicionados-ecommerce</span>
+                <span>COPIAR</span>
+              </button>
             </div>
 
             <h3 class="project-title">Plataforma E-Commerce de Celulares Reacondicionados</h3>
@@ -284,18 +558,53 @@
               Arquitectura desacoplada compuesta por un backend en Django REST Framework y un frontend reactivo en Vue 3 + Vite para la comercialización de equipos móviles reacondicionados en Colombia. Incluye motor de categorización por estado físico/batería (Premium, Óptimo, Esencial), cotización logística nacional y sistema promocional de sorteos.
             </p>
 
-            <div class="project-specs-grid">
-              <div class="project-spec-box">
-                <h4>Backend RESTful (DRF)</h4>
-                <p>Módulos independientes para `products`, `inventory`, `sales`, `shipping`, `warranties`, `raffles` y `store_config`.</p>
+            <div class="project-card-tabs" role="tablist" aria-label="Vistas del proyecto Celulares">
+              <button type="button" class="project-tab-btn active" data-card-tab="resumen">Resumen</button>
+              <button type="button" class="project-tab-btn" data-card-tab="arquitectura">Arquitectura</button>
+              <button type="button" class="project-tab-btn" data-card-tab="arbol">Árbol de Código</button>
+            </div>
+
+            <div class="project-tab-panel active" data-card-panel="resumen">
+              <div class="project-specs-grid">
+                <div class="project-spec-box">
+                  <h4>Backend RESTful (DRF)</h4>
+                  <p>Módulos independientes para <code>products</code>, <code>inventory</code>, <code>sales</code>, <code>shipping</code>, <code>warranties</code>, <code>raffles</code> y <code>store_config</code>.</p>
+                </div>
+                <div class="project-spec-box">
+                  <h4>Pagos &amp; Logística</h4>
+                  <p>Integración de webhooks transaccionales (Wompi), cotización de transportadoras (Envía / TCC) y generación de guías.</p>
+                </div>
+                <div class="project-spec-box">
+                  <h4>Frontend SPA</h4>
+                  <p>Vue 3 + Vue Router + Pinia stores con filtros multicriterio en tiempo real, gestión de SKUs de 5 dígitos y conversión WhatsApp.</p>
+                </div>
               </div>
-              <div class="project-spec-box">
-                <h4>Pagos &amp; Logística</h4>
-                <p>Integración de webhooks transaccionales (Wompi), cotización de transportadoras (Envía / TCC) y generación de guías.</p>
+            </div>
+
+            <div class="project-tab-panel" data-card-panel="arquitectura">
+              <div class="project-arch-box">
+                <ul class="exp-bullets">
+                  <li>Motor de precios transparente: Cálculo dinámico de descuento porcentual y clasificación estandarizada de estado de batería (&gt;90%, &gt;80%, &gt;70%).</li>
+                  <li>Integración logística y pagos: Scripts y servicios de validación de webhooks para Wompi y cotizadores de transportadoras nacionales (Envía / TCC).</li>
+                  <li>Sanitización GitHub: Exclusión de <code>.env</code>, caché local <code>django_cache/</code> y <code>node_modules/</code>.</li>
+                </ul>
               </div>
-              <div class="project-spec-box">
-                <h4>Frontend SPA</h4>
-                <p>Vue 3 + Vue Router + Pinia stores con filtros multicriterio en tiempo real, gestión de SKUs de 5 dígitos y conversión WhatsApp.</p>
+            </div>
+
+            <div class="project-tab-panel" data-card-panel="arbol">
+              <div class="project-tree-box">
+                <div class="code-block">Celulares/
+├── backend/
+│   ├── config/          # Configuración ASGI/WSGI y rutas de la API
+│   ├── inventory/       # Control de existencias y SKUs de 5 dígitos
+│   ├── products/        # Modelos, filtros avanzados y gamas
+│   ├── raffles/         # Sorteos promocionales vinculados a lotería
+│   ├── sales/           # Órdenes, facturación secuencial y estados
+│   ├── shipping/        # Cotización y guías con Envía y TCC
+│   ├── store_config/    # Configuración dinámica y plantillas WhatsApp
+│   └── warranties/      # Gestión de garantías de 30 días por IMEI/SKU
+└── frontend/
+    └── src/             # Vue 3 + Vite + Pinia + Router + Wompi</div>
               </div>
             </div>
 
@@ -310,23 +619,33 @@
               </div>
               <div class="project-actions">
                 <button type="button" class="btn btn-secondary btn-sm" onclick="openModal('proj-celulares')">
-                  Especificación Técnica
+                  Vista Ampliada
                 </button>
                 <a href="https://github.com/johanrozo/celulares-reacondicionados-ecommerce" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm repo-link" data-repo="celulares-reacondicionados-ecommerce">
-                  Ver Repositorio
+                  Ver Repositorio <span class="arrow-shift">→</span>
                 </a>
               </div>
             </div>
           </article>
 
           <!-- PROYECTO 03: THE BROTHER'S GYM -->
-          <article class="project-card" data-category="erp-pos">
+          <article class="project-card" data-category="erp-pos" data-project-key="proj-gym" data-reveal>
             <div class="project-top">
               <div class="project-id-group">
                 <span class="project-number">PROYECTO 03</span>
                 <span class="project-category">ERP DE GESTIÓN &amp; ANALÍTICA · BUILD PORTABLE</span>
               </div>
-              <span class="project-repo-path" data-repo-slug="the-brothers-gym-erp">github.com/johanrozo/the-brothers-gym-erp</span>
+              <button
+                type="button"
+                class="repo-copy-chip"
+                data-repo-slug="the-brothers-gym-erp"
+                data-copy="https://github.com/johanrozo/the-brothers-gym-erp"
+                data-copy-label="URL del repositorio"
+                title="Clic para copiar enlace del repositorio"
+              >
+                <span class="project-repo-path" data-repo-slug="the-brothers-gym-erp">github.com/johanrozo/the-brothers-gym-erp</span>
+                <span>COPIAR</span>
+              </button>
             </div>
 
             <h3 class="project-title">The Brother's Gym — Sistema de Gestión, Caja y Auditoría</h3>
@@ -334,18 +653,51 @@
               Sistema administrativo desarrollado en Django 6 para el control integral de centros de acondicionamiento físico. Gestiona planes de membresía por calendario y valeras por descuento de visitas, cuadre diario de caja (efectivo, consignación y pagos mixtos), analítica financiera protegida por sesión y distribución portable auto-contenida.
             </p>
 
-            <div class="project-specs-grid">
-              <div class="project-spec-box">
-                <h4>Motor de Membresías</h4>
-                <p>Cálculo automático de estados (`ACTIVO`, `POR_VENCER`, `VENCIDO`, `VALERA_ACTIVA`), tarifas dinámicas y alertas de cumpleaños.</p>
+            <div class="project-card-tabs" role="tablist" aria-label="Vistas del proyecto Gym">
+              <button type="button" class="project-tab-btn active" data-card-tab="resumen">Resumen</button>
+              <button type="button" class="project-tab-btn" data-card-tab="arquitectura">Arquitectura</button>
+              <button type="button" class="project-tab-btn" data-card-tab="arbol">Árbol de Código</button>
+            </div>
+
+            <div class="project-tab-panel active" data-card-panel="resumen">
+              <div class="project-specs-grid">
+                <div class="project-spec-box">
+                  <h4>Motor de Membresías</h4>
+                  <p>Cálculo automático de estados (<code>ACTIVO</code>, <code>POR_VENCER</code>, <code>VENCIDO</code>, <code>VALERA_ACTIVA</code>), tarifas dinámicas y alertas de cumpleaños.</p>
+                </div>
+                <div class="project-spec-box">
+                  <h4>Seguridad &amp; Analítica</h4>
+                  <p>Middlewares propios (<code>EstadisticasSessionMiddleware</code>, <code>LicenciaMiddleware</code>), gráficos con ApexCharts y exportación PDF.</p>
+                </div>
+                <div class="project-spec-box">
+                  <h4>Migración &amp; Empaquetado</h4>
+                  <p>Comando CLI (<code>importar_excel</code>) para ETL de datos históricos desde Excel y script PowerShell para generar edición portable.</p>
+                </div>
               </div>
-              <div class="project-spec-box">
-                <h4>Seguridad &amp; Analítica</h4>
-                <p>Middlewares propios (`EstadisticasSessionMiddleware`, `LicenciaMiddleware`), gráficos con ApexCharts y exportación PDF.</p>
+            </div>
+
+            <div class="project-tab-panel" data-card-panel="arquitectura">
+              <div class="project-arch-box">
+                <ul class="exp-bullets">
+                  <li>Lógica híbrida de membresías: Soporte simultáneo para planes por vigencia de calendario (Mensualidad, Quincena, Estudiante) y planes por descuento de tiquetera (<code>VALERA_15</code>).</li>
+                  <li>Seguridad de indicadores: Protección por sesión mediante middleware dedicado para el módulo financiero de estadísticas y reportes de rango.</li>
+                  <li>Sanitización GitHub: Exclusión del binario embebido <code>Gym_Portable/python/</code>, archivos <code>.xlsx</code> de clientes y <code>db.sqlite3</code>.</li>
+                </ul>
               </div>
-              <div class="project-spec-box">
-                <h4>Migración &amp; Empaquetado</h4>
-                <p>Comando CLI (`importar_excel`) para ETL de datos históricos desde Excel y script PowerShell para generar edición portable.</p>
+            </div>
+
+            <div class="project-tab-panel" data-card-panel="arbol">
+              <div class="project-tree-box">
+                <div class="code-block">Gym/
+├── gym/
+│   ├── management/commands/importar_excel.py  # Pipeline ETL desde Excel
+│   ├── middleware.py    # EstadisticasSessionMiddleware &amp; LicenciaMiddleware
+│   ├── models.py        # UsuarioGym, Membresia (Calendario/Valera), Renovacion
+│   ├── views.py         # Dashboard, Caja del día, Alertas, Estadísticas
+│   └── utils.py         # Cálculo de estados de membresías
+├── static/              # Tailwind CSS local, ApexCharts, Flatpickr, jsPDF
+├── templates/gym/       # Vistas modulares de caja, usuarios y reportes
+└── crear_portable.ps1   # Empaquetador automático con Python embebido</div>
               </div>
             </div>
 
@@ -360,23 +712,33 @@
               </div>
               <div class="project-actions">
                 <button type="button" class="btn btn-secondary btn-sm" onclick="openModal('proj-gym')">
-                  Especificación Técnica
+                  Vista Ampliada
                 </button>
                 <a href="https://github.com/johanrozo/the-brothers-gym-erp" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm repo-link" data-repo="the-brothers-gym-erp">
-                  Ver Repositorio
+                  Ver Repositorio <span class="arrow-shift">→</span>
                 </a>
               </div>
             </div>
           </article>
 
           <!-- PROYECTO 04: HASHI WEB PLATFORM -->
-          <article class="project-card" data-category="ecommerce-web">
+          <article class="project-card" data-category="ecommerce-web" data-project-key="proj-hashi" data-reveal>
             <div class="project-top">
               <div class="project-id-group">
                 <span class="project-number">PROYECTO 04</span>
                 <span class="project-category">FRONTEND ARCHITECTURE · VUE 3 + TYPESCRIPT</span>
               </div>
-              <span class="project-repo-path" data-repo-slug="hashi-ecosystem-web">github.com/johanrozo/hashi-ecosystem-web</span>
+              <button
+                type="button"
+                class="repo-copy-chip"
+                data-repo-slug="hashi-ecosystem-web"
+                data-copy="https://github.com/johanrozo/hashi-ecosystem-web"
+                data-copy-label="URL del repositorio"
+                title="Clic para copiar enlace del repositorio"
+              >
+                <span class="project-repo-path" data-repo-slug="hashi-ecosystem-web">github.com/johanrozo/hashi-ecosystem-web</span>
+                <span>COPIAR</span>
+              </button>
             </div>
 
             <h3 class="project-title">HASHI (まもる) — Plataforma de Ecosistema, Adopción y Localización GPS</h3>
@@ -384,18 +746,55 @@
               Aplicación web tipada construida con Vue 3 (Composition API), TypeScript, Vite y Tailwind CSS para articular fundaciones de protección animal, comercios aliados y localización inteligente por GPS. Estructurada en 11 componentes modulares con flujo interactivo de postulación a adopción y lista de espera.
             </p>
 
-            <div class="project-specs-grid">
-              <div class="project-spec-box">
-                <h4>Arquitectura de Componentes</h4>
-                <p>Secciones desacopladas para Localizador GPS, Estadísticas de Fundaciones, Ecosistema, Tiendas Aliadas y Modales reactivos.</p>
+            <div class="project-card-tabs" role="tablist" aria-label="Vistas del proyecto Hashi">
+              <button type="button" class="project-tab-btn active" data-card-tab="resumen">Resumen</button>
+              <button type="button" class="project-tab-btn" data-card-tab="arquitectura">Arquitectura</button>
+              <button type="button" class="project-tab-btn" data-card-tab="arbol">Árbol de Código</button>
+            </div>
+
+            <div class="project-tab-panel active" data-card-panel="resumen">
+              <div class="project-specs-grid">
+                <div class="project-spec-box">
+                  <h4>Arquitectura de Componentes</h4>
+                  <p>Secciones desacopladas para Localizador GPS, Estadísticas de Fundaciones, Ecosistema, Tiendas Aliadas y Modales reactivos.</p>
+                </div>
+                <div class="project-spec-box">
+                  <h4>Tipado Estricto</h4>
+                  <p>Configuración dual <code>tsconfig.app.json</code> y <code>tsconfig.node.json</code> con validación en tiempo de compilación y despliegue en Vercel.</p>
+                </div>
+                <div class="project-spec-box">
+                  <h4>Experiencia de Usuario</h4>
+                  <p>Navegación fluida con carruseles controlados, formularios de adopción integrados sin recarga y canal directo por WhatsApp.</p>
+                </div>
               </div>
-              <div class="project-spec-box">
-                <h4>Tipado Estricto</h4>
-                <p>Configuración dual `tsconfig.app.json` y `tsconfig.node.json` con validación en tiempo de compilación y despliegue en Vercel.</p>
+            </div>
+
+            <div class="project-tab-panel" data-card-panel="arquitectura">
+              <div class="project-arch-box">
+                <ul class="exp-bullets">
+                  <li>Arquitectura basada en componentes desacoplados con Vue 3 Composition API (<code>&lt;script setup lang="ts"&gt;</code>).</li>
+                  <li>Flujos modales sin pérdida de contexto para postulación de adopción y registro en lista de espera.</li>
+                  <li>Sanitización GitHub: Exclusión de artefactos temporales (<code>temp_docx.zip</code>, <code>dist/</code> y <code>.vercel/</code>).</li>
+                </ul>
               </div>
-              <div class="project-spec-box">
-                <h4>Experiencia de Usuario</h4>
-                <p>Navegación fluida con carruseles controlados, formularios de adopción integrados sin recarga y canal directo por WhatsApp.</p>
+            </div>
+
+            <div class="project-tab-panel" data-card-panel="arbol">
+              <div class="project-tree-box">
+                <div class="code-block">H/
+├── src/
+│   ├── components/
+│   │   ├── SeccionPrincipal.vue
+│   │   ├── SeccionLocalizadorGPS.vue
+│   │   ├── SeccionFundaciones.vue
+│   │   ├── SeccionEstadisticasFundaciones.vue
+│   │   ├── SeccionTiendasAliadas.vue
+│   │   ├── ModalFormularioAdopcion.vue
+│   │   ├── ModalListaDeEspera.vue
+│   │   └── WidgetWhatsApp.vue
+│   ├── App.vue
+│   └── main.ts
+└── vite.config.ts</div>
               </div>
             </div>
 
@@ -409,42 +808,83 @@
               </div>
               <div class="project-actions">
                 <button type="button" class="btn btn-secondary btn-sm" onclick="openModal('proj-hashi')">
-                  Especificación Técnica
+                  Vista Ampliada
                 </button>
                 <a href="https://github.com/johanrozo/hashi-ecosystem-web" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm repo-link" data-repo="hashi-ecosystem-web">
-                  Ver Repositorio
+                  Ver Repositorio <span class="arrow-shift">→</span>
                 </a>
               </div>
             </div>
           </article>
 
           <!-- PROYECTO 05: LANGCHAIN CV EVALUATOR & LEGAL RAG -->
-          <article class="project-card" data-category="data-llm">
+          <article class="project-card" data-category="data-llm" data-project-key="proj-langchain" data-reveal>
             <div class="project-top">
               <div class="project-id-group">
                 <span class="project-number">PROYECTO 05</span>
                 <span class="project-category">PROCESAMIENTO DOCUMENTAL · LANGCHAIN &amp; PYDANTIC</span>
               </div>
-              <span class="project-repo-path" data-repo-slug="langchain-cv-evaluator-rag">github.com/johanrozo/langchain-cv-evaluator-rag</span>
+              <button
+                type="button"
+                class="repo-copy-chip"
+                data-repo-slug="langchain-cv-evaluator-rag"
+                data-copy="https://github.com/johanrozo/langchain-cv-evaluator-rag"
+                data-copy-label="URL del repositorio"
+                title="Clic para copiar enlace del repositorio"
+              >
+                <span class="project-repo-path" data-repo-slug="langchain-cv-evaluator-rag">github.com/johanrozo/langchain-cv-evaluator-rag</span>
+                <span>COPIAR</span>
+              </button>
             </div>
 
             <h3 class="project-title">Evaluador Estructurado de Hojas de Vida &amp; Asistente Legal RAG</h3>
             <p class="project-summary">
-              Suite en Python orientada a la extracción y evaluación automatizada de documentos en formato PDF. El módulo `ProyectoHV` procesa hojas de vida frente a descripciones técnicas de cargos emitiendo un esquema validado con Pydantic (`AnalisisCV`), complementado con un flujo de Generación Aumentada por Recuperación (RAG) para consulta normativa y jurídica.
+              Suite en Python orientada a la extracción y evaluación automatizada de documentos en formato PDF. El módulo <code>ProyectoHV</code> procesa hojas de vida frente a descripciones técnicas de cargos emitiendo un esquema validado con Pydantic (<code>AnalisisCV</code>), complementado con un flujo de Generación Aumentada por Recuperación (RAG) para consulta normativa y jurídica.
             </p>
 
-            <div class="project-specs-grid">
-              <div class="project-spec-box">
-                <h4>Salidas Estructuradas</h4>
-                <p>Uso de `.with_structured_output(AnalisisCV)` sobre cadenas LCEL (`chat_prompt | modelo_estructurado`) para garantizar esquemas tipados.</p>
+            <div class="project-card-tabs" role="tablist" aria-label="Vistas del proyecto LangChain">
+              <button type="button" class="project-tab-btn active" data-card-tab="resumen">Resumen</button>
+              <button type="button" class="project-tab-btn" data-card-tab="arquitectura">Arquitectura</button>
+              <button type="button" class="project-tab-btn" data-card-tab="arbol">Árbol de Código</button>
+            </div>
+
+            <div class="project-tab-panel active" data-card-panel="resumen">
+              <div class="project-specs-grid">
+                <div class="project-spec-box">
+                  <h4>Salidas Estructuradas</h4>
+                  <p>Uso de <code>.with_structured_output(AnalisisCV)</code> sobre cadenas LCEL (<code>chat_prompt | modelo_estructurado</code>) para garantizar esquemas tipados.</p>
+                </div>
+                <div class="project-spec-box">
+                  <h4>Procesamiento PDF</h4>
+                  <p>Extracción de texto limpio desde documentos multipágina (<code>pdf_processor.py</code>) con manejo resiliente de errores de formato.</p>
+                </div>
+                <div class="project-spec-box">
+                  <h4>Interfaz Analítica</h4>
+                  <p>Interfaz ejecutiva en Streamlit (<code>streamlit_ui.py</code>) para carga de documentos, visualización de porcentaje de ajuste y brechas técnicas.</p>
+                </div>
               </div>
-              <div class="project-spec-box">
-                <h4>Procesamiento PDF</h4>
-                <p>Extracción de texto limpio desde documentos multipágina (`pdf_processor.py`) con manejo resiliente de errores de formato.</p>
+            </div>
+
+            <div class="project-tab-panel" data-card-panel="arquitectura">
+              <div class="project-arch-box">
+                <ul class="exp-bullets">
+                  <li>Determinismo estructural: Uso de <code>.with_structured_output(AnalisisCV)</code> con temperatura controlada (<code>0.2</code>) y bloque de contingencia ante PDFs corruptos.</li>
+                  <li>Separación limpia de responsabilidades entre ingesta PDF, definición de modelos de dominio, ingeniería de prompts e interfaz de usuario.</li>
+                  <li>Sanitización GitHub: Exclusión estricta de <code>credentials.json</code> y entornos virtuales <code>venv/</code>.</li>
+                </ul>
               </div>
-              <div class="project-spec-box">
-                <h4>Interfaz Analítica</h4>
-                <p>Interfaz ejecutiva en Streamlit (`streamlit_ui.py`) para carga de documentos, visualización de porcentaje de ajuste y brechas técnicas.</p>
+            </div>
+
+            <div class="project-tab-panel" data-card-panel="arbol">
+              <div class="project-tree-box">
+                <div class="code-block">LangChain/
+├── ProyectoHV/
+│   ├── cv_model.py       # Esquema Pydantic (AnalisisCV: ajuste, fortalezas, brechas)
+│   ├── cv_prompts.py     # Sistema de prompts estructurados de evaluación
+│   ├── cv_evaluator.py   # Cadena LCEL: chat_prompt | modelo.with_structured_output()
+│   ├── pdf_processor.py  # Extracción y normalización de texto desde PDF
+│   └── streamlit_ui.py   # Interfaz interactiva para análisis de candidatos
+└── asistente_legal_RAG/  # Recuperación Aumentada (RAG) sobre corpus legal</div>
               </div>
             </div>
 
@@ -459,10 +899,10 @@
               </div>
               <div class="project-actions">
                 <button type="button" class="btn btn-secondary btn-sm" onclick="openModal('proj-langchain')">
-                  Especificación Técnica
+                  Vista Ampliada
                 </button>
                 <a href="https://github.com/johanrozo/langchain-cv-evaluator-rag" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm repo-link" data-repo="langchain-cv-evaluator-rag">
-                  Ver Repositorio
+                  Ver Repositorio <span class="arrow-shift">→</span>
                 </a>
               </div>
             </div>
@@ -471,58 +911,60 @@
         </div>
 
         <!-- TABLA TÉCNICA DE PROYECTOS COMPLEMENTARIOS (06 Y 07) -->
-        <div class="secondary-projects-block">
+        <div class="secondary-projects-block" id="secondary-projects-block" data-reveal>
           <div class="secondary-block-title">PROYECTOS COMPLEMENTARIOS EN ESTACIÓN DE TRABAJO (06 — 07)</div>
-          <table class="tech-table">
-            <thead>
-              <tr>
-                <th>Índice</th>
-                <th>Proyecto</th>
-                <th>Categoría</th>
-                <th>Stack Técnico</th>
-                <th>Repositorio</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr data-category="erp-pos">
-                <td style="font-family: var(--font-mono); color: var(--text-muted);">06</td>
-                <td>
-                  <strong>Sistema de Gestión de Parqueadero</strong><br />
-                  <span style="color: var(--text-secondary); font-size: 0.8125rem;">Control de ingreso/salida vehicular, liquidación de tarifas y lanzador automatizado (<code>Aplicaciones.GestionParqueadero</code>).</span>
-                </td>
-                <td>Operación Local</td>
-                <td style="font-family: var(--font-mono); font-size: 0.78rem;">Python · Django 5.0 · SQLite · Batch</td>
-                <td>
-                  <a href="https://github.com/johanrozo/sistema-gestion-parqueadero" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm repo-link" data-repo="sistema-gestion-parqueadero">
-                    GitHub
-                  </a>
-                </td>
-              </tr>
-              <tr data-category="ecommerce-web">
-                <td style="font-family: var(--font-mono); color: var(--text-muted);">07</td>
-                <td>
-                  <strong>GRIND — Reto de Precisión 10.00 Segundos</strong><br />
-                  <span style="color: var(--text-secondary); font-size: 0.8125rem;">Aplicación web interactiva para activación comercial en punto físico con cronometraje de alta resolución (<code>performance.now()</code> y <code>requestAnimationFrame</code>).</span>
-                </td>
-                <td>Web Interactiva</td>
-                <td style="font-family: var(--font-mono); font-size: 0.78rem;">HTML5 · CSS3 · JS Vanilla · Canvas 2D</td>
-                <td>
-                  <a href="https://github.com/johanrozo/grind-precision-challenge" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm repo-link" data-repo="grind-precision-challenge">
-                    GitHub
-                  </a>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <div class="table-scroll">
+            <table class="tech-table">
+              <thead>
+                <tr>
+                  <th>Índice</th>
+                  <th>Proyecto</th>
+                  <th>Categoría</th>
+                  <th>Stack Técnico</th>
+                  <th>Repositorio</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-category="erp-pos">
+                  <td style="font-family: var(--font-mono); color: var(--text-muted);">06</td>
+                  <td>
+                    <strong>Sistema de Gestión de Parqueadero</strong><br />
+                    <span style="color: var(--text-secondary); font-size: 0.8125rem;">Control de ingreso/salida vehicular, liquidación de tarifas y lanzador automatizado (<code>Aplicaciones.GestionParqueadero</code>).</span>
+                  </td>
+                  <td>Operación Local</td>
+                  <td style="font-family: var(--font-mono); font-size: 0.78rem;">Python · Django 5.0 · SQLite · Batch</td>
+                  <td>
+                    <a href="https://github.com/johanrozo/sistema-gestion-parqueadero" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm repo-link" data-repo="sistema-gestion-parqueadero">
+                      GitHub <span class="arrow-shift">→</span>
+                    </a>
+                  </td>
+                </tr>
+                <tr data-category="ecommerce-web">
+                  <td style="font-family: var(--font-mono); color: var(--text-muted);">07</td>
+                  <td>
+                    <strong>GRIND — Reto de Precisión 10.00 Segundos</strong><br />
+                    <span style="color: var(--text-secondary); font-size: 0.8125rem;">Aplicación web interactiva para activación comercial en punto físico con cronometraje de alta resolución (<code>performance.now()</code> y <code>requestAnimationFrame</code>).</span>
+                  </td>
+                  <td>Web Interactiva</td>
+                  <td style="font-family: var(--font-mono); font-size: 0.78rem;">HTML5 · CSS3 · JS Vanilla · Canvas 2D</td>
+                  <td>
+                    <a href="https://github.com/johanrozo/grind-precision-challenge" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm repo-link" data-repo="grind-precision-challenge">
+                      GitHub <span class="arrow-shift">→</span>
+                    </a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
 
       </div>
     </section>
 
-    <!-- EXPERIENCIA PROFESIONAL -->
+    <!-- EXPERIENCIA PROFESIONAL CON TIMELINE PROGRESIVO -->
     <section id="experiencia" class="section">
       <div class="container">
-        <div class="section-header">
+        <div class="section-header" data-reveal>
           <span class="section-kicker">03 / TRAYECTORIA PROFESIONAL COMPROBABLE</span>
           <h2 class="section-title">Experiencia en salud, banca, sector público y educación.</h2>
           <p class="section-subtitle">
@@ -530,75 +972,85 @@
           </p>
         </div>
 
-        <div class="experience-list">
+        <div class="experience-timeline" id="experience-timeline">
+          <div class="timeline-rail" aria-hidden="true">
+            <div class="timeline-progress" id="timeline-progress"></div>
+          </div>
 
-          <!-- ESE HOSPITAL REGIONAL DE CHIQUINQUIRÁ -->
-          <article class="experience-card">
-            <div class="exp-meta">
-              <span class="exp-period">JULIO 2026 — ACTUALIDAD</span>
-              <h3 class="exp-company">ESE Hospital Regional de Chiquinquirá</h3>
-              <span class="exp-location">Chiquinquirá, Boyacá · (Vía COMPAS PRO-STAFF S.A.S.)</span>
-            </div>
-            <div>
-              <h4 class="exp-role">Analista de Datos</h4>
-              <ul class="exp-bullets">
-                <li>Extracción, limpieza, depuración y cruce de datos mediante consultas avanzadas <strong>SQL y Python (ETL)</strong> desde Historiales Clínicos Electrónicos (HCE), sistemas de facturación, bases de datos de laboratorio y registros de farmacia.</li>
-                <li>Diagnóstico y solución de rechazos en reportes obligatorios del <strong>Ministerio de Salud (RIPS)</strong> y corrección estructural de archivos <strong>XML de Facturación Electrónica DIAN (UBL 2.1)</strong>, garantizando el cumplimiento normativo e integridad contable.</li>
-                <li>Diseño de tableros visuales e interactivos en <strong>Power BI y Tableau</strong> para el análisis de indicadores clínicos y financieros (estancia hospitalaria, tasas de reingreso, ocupación de camas/quirófanos, costos e insumos) para decisiones directivas y auditorías.</li>
-              </ul>
-            </div>
-          </article>
+          <div class="experience-list">
 
-          <!-- ORINTECH S.A.S. -->
-          <article class="experience-card">
-            <div class="exp-meta">
-              <span class="exp-period">MARZO 2024 — SEPTIEMBRE 2026</span>
-              <h3 class="exp-company">ORINTECH S.A.S.</h3>
-              <span class="exp-location">Tunja / Chiquinquirá, Boyacá · NIT 901.813.407-1</span>
-            </div>
-            <div>
-              <h4 class="exp-role">Consultor de Soluciones TI, Datos e Infraestructura</h4>
-              <ul class="exp-bullets">
-                <li>Ejecución de proyectos tecnológicos y soporte especializado de misión crítica (<strong>asociados a IBM</strong>) para entidades financieras y estatales de alto nivel: <strong>Banco AV Villas, Fiscalía General de la Nación y Superintendencia de Notariado y Registro</strong>.</li>
-                <li>Automatización de copias de seguridad corporativas (backups), migración y depuración segura de datos mediante scripts en <strong>Python y consultas SQL</strong>, asegurando integridad y trazabilidad de la información.</li>
-                <li>Desarrollo de herramientas internas para diagnóstico automatizado de red, control de inventario TI y análisis de métricas de atención de incidentes (<strong>SLA</strong>), garantizando un <strong>99% de continuidad operativa</strong> bajo estándares de seguridad bancaria y gubernamental.</li>
-              </ul>
-            </div>
-          </article>
+            <!-- ESE HOSPITAL REGIONAL DE CHIQUINQUIRÁ -->
+            <article class="experience-card is-active-node" data-reveal>
+              <span class="timeline-node" aria-hidden="true"></span>
+              <div class="exp-meta">
+                <span class="exp-period">JULIO 2026 — ACTUALIDAD</span>
+                <h3 class="exp-company">ESE Hospital Regional de Chiquinquirá</h3>
+                <span class="exp-location">Chiquinquirá, Boyacá · (Vía COMPAS PRO-STAFF S.A.S.)</span>
+              </div>
+              <div>
+                <h4 class="exp-role">Analista de Datos</h4>
+                <ul class="exp-bullets">
+                  <li>Extracción, limpieza, depuración y cruce de datos mediante consultas avanzadas <strong>SQL y Python (ETL)</strong> desde Historiales Clínicos Electrónicos (HCE), sistemas de facturación, bases de datos de laboratorio y registros de farmacia.</li>
+                  <li>Diagnóstico y solución de rechazos en reportes obligatorios del <strong>Ministerio de Salud (RIPS)</strong> y corrección estructural de archivos <strong>XML de Facturación Electrónica DIAN (UBL 2.1)</strong>, garantizando el cumplimiento normativo e integridad contable.</li>
+                  <li>Diseño de tableros visuales e interactivos en <strong>Power BI y Tableau</strong> para el análisis de indicadores clínicos y financieros (estancia hospitalaria, tasas de reingreso, ocupación de camas/quirófanos, costos e insumos) para decisiones directivas y auditorías.</li>
+                </ul>
+              </div>
+            </article>
 
-          <!-- INSTITUCIÓN EDUCATIVA JOSÉ MARÍA SILVA SALAZAR -->
-          <article class="experience-card">
-            <div class="exp-meta">
-              <span class="exp-period">FEBRERO 2024 — MAYO 2026</span>
-              <h3 class="exp-company">I.E. José María Silva Salazar</h3>
-              <span class="exp-location">Buenavista, Boyacá · Convenio UNISANGIL</span>
-            </div>
-            <div>
-              <h4 class="exp-role">Administrador de Plataforma Web, Asesor Tecnológico y Docente TIC</h4>
-              <ul class="exp-bullets">
-                <li>Desarrollo, gestión y mantenimiento de las bases de datos institucionales, administración integral de la plataforma web y ejecución de estrategias de transformación digital y automatización administrativa.</li>
-                <li>Formación en programación y pensamiento computacional, así como orientación a personal docente y administrativo en el uso de sistemas de información y plataformas educativas.</li>
-                <li>Soporte técnico preventivo y correctivo de infraestructura tecnológica, redes de conectividad y servidores institucionales.</li>
-              </ul>
-            </div>
-          </article>
+            <!-- ORINTECH S.A.S. -->
+            <article class="experience-card" data-reveal data-delay="1">
+              <span class="timeline-node" aria-hidden="true"></span>
+              <div class="exp-meta">
+                <span class="exp-period">MARZO 2024 — SEPTIEMBRE 2026</span>
+                <h3 class="exp-company">ORINTECH S.A.S.</h3>
+                <span class="exp-location">Tunja / Chiquinquirá, Boyacá · NIT 901.813.407-1</span>
+              </div>
+              <div>
+                <h4 class="exp-role">Consultor de Soluciones TI, Datos e Infraestructura</h4>
+                <ul class="exp-bullets">
+                  <li>Ejecución de proyectos tecnológicos y soporte especializado de misión crítica (<strong>asociados a IBM</strong>) para entidades financieras y estatales de alto nivel: <strong>Banco AV Villas, Fiscalía General de la Nación y Superintendencia de Notariado y Registro</strong>.</li>
+                  <li>Automatización de copias de seguridad corporativas (backups), migración y depuración segura de datos mediante scripts en <strong>Python y consultas SQL</strong>, asegurando integridad y trazabilidad de la información.</li>
+                  <li>Desarrollo de herramientas internas para diagnóstico automatizado de red, control de inventario TI y análisis de métricas de atención de incidentes (<strong>SLA</strong>), garantizando un <strong>99% de continuidad operativa</strong> bajo estándares de seguridad bancaria y gubernamental.</li>
+                </ul>
+              </div>
+            </article>
 
-          <!-- FREELANCER FULL STACK -->
-          <article class="experience-card">
-            <div class="exp-meta">
-              <span class="exp-period">2025 — ACTUALIDAD</span>
-              <h3 class="exp-company">Consultoría Independiente</h3>
-              <span class="exp-location">Colombia · Remoto &amp; Presencial</span>
-            </div>
-            <div>
-              <h4 class="exp-role">Desarrollador de Software Full Stack</h4>
-              <ul class="exp-bullets">
-                <li>Arquitectura y desarrollo de aplicaciones web y sistemas de gestión a medida para comercios, cafeterías, tiendas de tecnología y gimnasios utilizando <strong>Python (Django / FastAPI), Vue.js, React, Node.js y PostgreSQL / SQLite</strong>.</li>
-                <li>Diseño e implementación de módulos de clientes, facturación, ventas POS, control de inventarios, pasarelas de pago y logística integrados mediante <strong>APIs REST</strong>.</li>
-              </ul>
-            </div>
-          </article>
+            <!-- INSTITUCIÓN EDUCATIVA JOSÉ MARÍA SILVA SALAZAR -->
+            <article class="experience-card" data-reveal data-delay="1">
+              <span class="timeline-node" aria-hidden="true"></span>
+              <div class="exp-meta">
+                <span class="exp-period">FEBRERO 2024 — MAYO 2026</span>
+                <h3 class="exp-company">I.E. José María Silva Salazar</h3>
+                <span class="exp-location">Buenavista, Boyacá · Convenio UNISANGIL</span>
+              </div>
+              <div>
+                <h4 class="exp-role">Administrador de Plataforma Web, Asesor Tecnológico y Docente TIC</h4>
+                <ul class="exp-bullets">
+                  <li>Desarrollo, gestión y mantenimiento de las bases de datos institucionales, administración integral de la plataforma web y ejecución de estrategias de transformación digital y automatización administrativa.</li>
+                  <li>Formación en programación y pensamiento computacional, así como orientación a personal docente y administrativo en el uso de sistemas de información y plataformas educativas.</li>
+                  <li>Soporte técnico preventivo y correctivo de infraestructura tecnológica, redes de conectividad y servidores institucionales.</li>
+                </ul>
+              </div>
+            </article>
 
+            <!-- FREELANCER FULL STACK -->
+            <article class="experience-card" data-reveal data-delay="1">
+              <span class="timeline-node" aria-hidden="true"></span>
+              <div class="exp-meta">
+                <span class="exp-period">2025 — ACTUALIDAD</span>
+                <h3 class="exp-company">Consultoría Independiente</h3>
+                <span class="exp-location">Colombia · Remoto &amp; Presencial</span>
+              </div>
+              <div>
+                <h4 class="exp-role">Desarrollador de Software Full Stack</h4>
+                <ul class="exp-bullets">
+                  <li>Arquitectura y desarrollo de aplicaciones web y sistemas de gestión a medida para comercios, cafeterías, tiendas de tecnología y gimnasios utilizando <strong>Python (Django / FastAPI), Vue.js, React, Node.js y PostgreSQL / SQLite</strong>.</li>
+                  <li>Diseño e implementación de módulos de clientes, facturación, ventas POS, control de inventarios, pasarelas de pago y logística integrados mediante <strong>APIs REST</strong>.</li>
+                </ul>
+              </div>
+            </article>
+
+          </div>
         </div>
       </div>
     </section>
@@ -606,7 +1058,7 @@
     <!-- CREDENCIALES, EDUCACIÓN Y MATRÍCULA COPNIA -->
     <section id="credenciales" class="section">
       <div class="container">
-        <div class="section-header">
+        <div class="section-header" data-reveal>
           <span class="section-kicker">04 / FORMACIÓN ACADÉMICA Y REGISTRO OFICIAL</span>
           <h2 class="section-title">Ingeniería titulada y formación continua.</h2>
           <p class="section-subtitle">
@@ -615,7 +1067,7 @@
         </div>
 
         <div class="credentials-layout">
-          <div class="copnia-card">
+          <div class="copnia-card" data-reveal data-delay="1">
             <div>
               <div class="copnia-header">
                 <span class="section-kicker">TÍTULO PROFESIONAL &amp; TARJETA COPNIA</span>
@@ -627,8 +1079,18 @@
               </div>
 
               <div class="copnia-id-box">
-                <div class="copnia-id-label">MATRÍCULA PROFESIONAL COPNIA (RESOLUCIÓN RN2026NALA017320)</div>
-                <div class="copnia-id-number">151122-0825179 STD</div>
+                <div>
+                  <div class="copnia-id-label">MATRÍCULA PROFESIONAL COPNIA (RES. RN2026NALA017320)</div>
+                  <div class="copnia-id-number">151122-0825179 STD</div>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-xs"
+                  data-copy="151122-0825179 STD"
+                  data-copy-label="Matrícula COPNIA"
+                >
+                  Copiar
+                </button>
               </div>
 
               <p style="color: var(--text-secondary); font-size: 0.875rem; line-height: 1.6; margin-bottom: 24px;">
@@ -638,12 +1100,12 @@
 
             <div style="display: flex; flex-wrap: wrap; gap: 10px;">
               <a href="https://tramites.copnia.gov.co/Copnia_Microsite/CertificateOfGoodStanding/WaterMarkmethod?CertificateNumber=151122-0825179%20STD" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
-                Validar Certificado Oficial COPNIA
+                Validar Certificado Oficial COPNIA <span class="arrow-shift">→</span>
               </a>
             </div>
           </div>
 
-          <div class="cert-list">
+          <div class="cert-list" data-reveal data-delay="2">
             <span class="section-kicker">CERTIFICACIONES TÉCNICAS DESTACADAS</span>
 
             <div class="cert-item">
@@ -690,10 +1152,10 @@
       </div>
     </section>
 
-    <!-- CONTACTO EJECUTIVO -->
+    <!-- CONTACTO EJECUTIVO CON COPIADO EN 1 CLIC -->
     <section id="contacto" class="section" style="border-bottom: none;">
       <div class="container">
-        <div class="section-header">
+        <div class="section-header" data-reveal>
           <span class="section-kicker">05 / CONTACTO DIRECTO</span>
           <h2 class="section-title">Disponible para proyectos de ingeniería, datos y desarrollo Full Stack.</h2>
           <p class="section-subtitle">
@@ -702,23 +1164,43 @@
         </div>
 
         <div class="contact-grid">
-          <div class="contact-card">
-            <div class="contact-label">CORREO ELECTRÓNICO</div>
-            <div class="contact-value">
-              <a href="mailto:rozojohan310@gmail.com">rozojohan310@gmail.com</a>
+          <div class="contact-card" data-reveal data-delay="1">
+            <div>
+              <div class="contact-label">CORREO ELECTRÓNICO</div>
+              <div class="contact-value">rozojohan310@gmail.com</div>
+            </div>
+            <div class="contact-card-actions">
+              <a href="mailto:rozojohan310@gmail.com" class="btn btn-primary btn-xs">Escribir Correo →</a>
+              <button type="button" class="btn btn-secondary btn-xs" data-copy="rozojohan310@gmail.com" data-copy-label="Correo electrónico">
+                Copiar
+              </button>
             </div>
           </div>
 
-          <div class="contact-card">
-            <div class="contact-label">TELÉFONO / WHATSAPP</div>
-            <div class="contact-value">
-              <a href="https://wa.me/573222579506" target="_blank" rel="noopener noreferrer">+57 322 257 9506</a>
+          <div class="contact-card" data-reveal data-delay="2">
+            <div>
+              <div class="contact-label">TELÉFONO / WHATSAPP</div>
+              <div class="contact-value">+57 322 257 9506</div>
+            </div>
+            <div class="contact-card-actions">
+              <a href="https://wa.me/573222579506" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-xs">Abrir WhatsApp →</a>
+              <button type="button" class="btn btn-secondary btn-xs" data-copy="+57 322 257 9506" data-copy-label="Número de contacto">
+                Copiar
+              </button>
             </div>
           </div>
 
-          <div class="contact-card">
-            <div class="contact-label">UBICACIÓN &amp; DISPONIBILIDAD</div>
-            <div class="contact-value">Bogotá / Boyacá, Colombia (Remoto o Presencial)</div>
+          <div class="contact-card" data-reveal data-delay="3">
+            <div>
+              <div class="contact-label">UBICACIÓN &amp; DISPONIBILIDAD</div>
+              <div class="contact-value">Bogotá / Boyacá, Colombia</div>
+            </div>
+            <div class="contact-card-actions">
+              <span class="tech-tag">Remoto o Presencial</span>
+              <button type="button" class="btn btn-secondary btn-xs" onclick="openSpotlight()">
+                Comandos [Ctrl+K]
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -733,12 +1215,12 @@
         <strong>Ing. Johan Snayder Rozo Peña</strong> · Matrícula Profesional COPNIA 151122-0825179 STD
       </div>
       <div style="font-family: var(--font-mono); font-size: 0.75rem;">
-        SISTEMA DE DISEÑO SÓLIDO · CERO DEGRADADOS · 2026
+        SISTEMA DE DISEÑO APPLE PRO DARK · CERO DEGRADADOS · 2026
       </div>
     </div>
   </footer>
 
-  <!-- MODAL DE ESPECIFICACIÓN TÉCNICA Y GUÍA GITHUB -->
+  <!-- MODAL DE ESPECIFICACIÓN TÉCNICA Y CONFIGURACIÓN GITHUB -->
   <div id="tech-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-window">
       <div class="modal-header">
@@ -750,6 +1232,34 @@
       </div>
       <div id="modal-body"></div>
     </div>
+  </div>
+
+  <!-- PALETA DE COMANDOS ESTILO SPOTLIGHT (CTRL+K / CMD+K) -->
+  <div id="spotlight-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Paleta de comandos Spotlight">
+    <div class="modal-window spotlight-window">
+      <div class="spotlight-input-wrap">
+        <span class="spotlight-prompt">&gt;_</span>
+        <input
+          id="spotlight-input"
+          type="text"
+          class="spotlight-input"
+          placeholder="Buscar proyecto, sección o acción (ej. COPNIA, Mantecados, copiar correo)..."
+          autocomplete="off"
+        />
+        <button type="button" class="modal-close" onclick="closeSpotlight()">ESC</button>
+      </div>
+      <div id="spotlight-results" class="spotlight-results" role="listbox"></div>
+      <div class="spotlight-footer">
+        <span>↑ ↓ Navegar · Enter Ejecutar</span>
+        <span>ESC Cerrar</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST FLOTANTE DE CONFIRMACIÓN -->
+  <div id="toast-notification" class="toast-notification" role="status" aria-live="polite">
+    <span class="toast-check">✓</span>
+    <span id="toast-message">Copiado al portapapeles</span>
   </div>
 
   <script src="app.js"></script>
