@@ -66,7 +66,7 @@ def main() -> int:
         if item.lower() not in html.lower() and item.lower() not in js.lower():
             errors.append(f"Missing required content in portfolio: {item}")
 
-    # 5. Required interactive components (Approach B: Apple Pro Interactive)
+    # 5. Required interactive components (including Skill Pixel-Matrix Analyzer)
     required_interactive_markers = [
         "reading-progress",
         "hero-inspector",
@@ -75,6 +75,10 @@ def main() -> int:
         "toast-notification",
         "experience-timeline",
         "project-card-tabs",
+        "skill-matrix-card",
+        "skill-matrix-canvas",
+        "matrix-legend-grid",
+        "matrix-rescan-btn",
         "data-reveal",
         "data-copy",
     ]
@@ -82,15 +86,27 @@ def main() -> int:
         if marker not in html:
             errors.append(f"Missing interactive component/marker in index.html: {marker}")
 
-    # 6. No raw Markdown backticks leaked inside visible HTML content
+    # 6. Verify 9 pure technical skills in SKILL_MATRIX_ITEMS (and no DIAN/RIPS inside it)
+    matrix_match = re.search(r"const\s+SKILL_MATRIX_ITEMS\s*=\s*\[(.*?)\];", js, re.DOTALL)
+    if not matrix_match:
+        errors.append("Missing SKILL_MATRIX_ITEMS definition in app.js")
+    else:
+        matrix_block = matrix_match.group(1)
+        for code in ['"PY"', '"DJ"', '"SQL"', '"JS"', '"VUE"', '"API"', '"BI"', '"IA"', '"OPS"']:
+            if code not in matrix_block:
+                errors.append(f"Missing skill block code {code} in SKILL_MATRIX_ITEMS")
+        if re.search(r"\b(DIAN|RIPS)\b", matrix_block, re.IGNORECASE):
+            errors.append("SKILL_MATRIX_ITEMS must not include DIAN or RIPS per user instruction")
+
+    # 7. No raw Markdown backticks leaked inside visible HTML content
     if re.search(r"`[^`]+`", html):
         errors.append("Found raw Markdown backticks in index.html; use <code> tags instead")
 
-    # 7. GitHub username input should NOT clutter the main projects toolbar
+    # 8. GitHub username input should NOT clutter the main projects toolbar
     if 'id="github-user-input"' in html:
         errors.append("github-user-input should live inside the GitHub config modal, not the main page")
 
-    # 8. DOM / JS interactive wiring verification
+    # 9. DOM / JS interactive wiring verification
     ids = set(re.findall(r'id="([^"]+)"', html))
     for anchor in re.findall(r'href="#([^"]+)"', html):
         if anchor not in ids:
@@ -109,7 +125,7 @@ def main() -> int:
         if f"{layer}:" not in js:
             errors.append(f"Inspector stack layer '{layer}' not defined in INSPECTOR_STACK in app.js")
 
-    # 9. Privacy check: ensure personal references' private phone numbers (page 3 of CV) are not leaked
+    # 10. Privacy check: ensure personal references' private phone numbers (page 3 of CV) are not leaked
     forbidden_private_phones = ["3107912817", "3117602192", "3167750381", "3204947884"]
     for phone in forbidden_private_phones:
         if phone in html or phone in js:
@@ -120,7 +136,7 @@ def main() -> int:
             print(f"[FAIL] {err}")
         return 1
 
-    print("[PASS] All portfolio design, interactivity, DOM wiring, content, and security checks passed.")
+    print("[PASS] All portfolio design, skill pixel-matrix, interactivity, DOM wiring, and security checks passed.")
     return 0
 
 

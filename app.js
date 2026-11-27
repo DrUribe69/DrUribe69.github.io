@@ -5,6 +5,111 @@
    Timeline Progresivo, Spotlight (Ctrl+K), Menú Móvil y Toast de Copiado
    ========================================================================== */
 
+const SKILL_MATRIX_ITEMS = [
+  {
+    code: "PY",
+    name: "Python",
+    hex: "#4A8FE7",
+    rgb: [74, 143, 231],
+    score: 96,
+    weight: 16,
+    group: "backend-data",
+    detail: "Automatización, procesos ETL con Pandas, scripting corporativo y backends transaccionales.",
+  },
+  {
+    code: "DJ",
+    name: "Django & DRF",
+    hex: "#52C465",
+    rgb: [82, 196, 101],
+    score: 94,
+    weight: 13,
+    group: "backend-data",
+    detail: "4 sistemas completos (POS Mantecados, E-Commerce API, The Brother's Gym ERP y Parqueadero).",
+  },
+  {
+    code: "SQL",
+    name: "SQL & PostgreSQL",
+    hex: "#D9579F",
+    rgb: [217, 87, 159],
+    score: 95,
+    weight: 12,
+    group: "backend-data",
+    detail: "Consultas complejas, optimización relacional en PostgreSQL, SQL Server, MySQL y SQLite.",
+  },
+  {
+    code: "JS",
+    name: "JavaScript & TS",
+    hex: "#8B5CF6",
+    rgb: [139, 92, 246],
+    score: 90,
+    weight: 10,
+    group: "frontend-ai",
+    detail: "Desarrollo moderno ES6+, tipado estricto con TypeScript, servicios Node.js y DOM de alta precisión.",
+  },
+  {
+    code: "VUE",
+    name: "Vue 3 & React",
+    hex: "#4BC0D9",
+    rgb: [75, 192, 217],
+    score: 89,
+    weight: 10,
+    group: "frontend-ai",
+    detail: "SPAs reactivas con Composition API, Vite, estado en Pinia, componentes modulares y Tailwind CSS.",
+  },
+  {
+    code: "API",
+    name: "FastAPI & REST",
+    hex: "#E5B842",
+    rgb: [229, 184, 66],
+    score: 87,
+    weight: 7,
+    group: "backend-data",
+    detail: "Microservicios asíncronos, webhooks de pasarelas de pago (Wompi), logística y bots en Telegram.",
+  },
+  {
+    code: "BI",
+    name: "Power BI & ETL",
+    hex: "#A1A1AA",
+    rgb: [161, 161, 170],
+    score: 91,
+    weight: 7,
+    group: "backend-data",
+    detail: "Tableros gerenciales interactivos, Tableau, depuración masiva de fuentes y analítica de KPIs.",
+  },
+  {
+    code: "IA",
+    name: "LangChain & RAG",
+    hex: "#E68A3E",
+    rgb: [230, 138, 62],
+    score: 86,
+    weight: 6,
+    group: "frontend-ai",
+    detail: "Cadenas LCEL, LangGraph, salidas estructuradas con Pydantic, Streamlit y recuperación documental.",
+  },
+  {
+    code: "OPS",
+    name: "Docker & Git",
+    hex: "#E05252",
+    rgb: [224, 82, 82],
+    score: 85,
+    weight: 5,
+    group: "frontend-ai",
+    detail: "Control de versiones en GitHub, contenedores, empaquetados portables offline y respaldos automáticos.",
+  },
+];
+
+const MATRIX_SCAN_PATHS = [
+  "~/Cafeteria/ventas/views.py",
+  "~/Cafeteria/impresion.py",
+  "~/Celulares/backend/products/serializers.py",
+  "~/Celulares/frontend/src/App.vue",
+  "~/Gym/gym/models.py",
+  "~/Gym/gym/management/commands/importar_excel.py",
+  "~/Hashi/src/components/SeccionLocalizadorGPS.vue",
+  "~/LangChain/ProyectoHV/cv_evaluator.py",
+  "~/Parqueadero/Aplicaciones/GestionParqueadero/models.py",
+];
+
 const INSPECTOR_STACK = {
   backend: {
     tags: ["Python", "Django 5/6", "Django REST Framework", "FastAPI", "Node.js", "Spring Boot", "APIs REST / SOAP"],
@@ -835,6 +940,679 @@ function setupMobileMenu() {
 }
 
 /* ==========================================================================
+   MATRIZ INTERACTIVA DE PÍXELES (<CANVAS> 60FPS + PARTÍCULAS + RESCAN)
+   ========================================================================== */
+
+function setupSkillPixelMatrix() {
+  const card = document.getElementById("skill-matrix-card");
+  const canvas = document.getElementById("skill-matrix-canvas");
+  const legendGrid = document.getElementById("matrix-legend-grid");
+  const rescanBtn = document.getElementById("matrix-rescan-btn");
+  const mainValEl = document.getElementById("matrix-main-value");
+  const mainUnitEl = document.getElementById("matrix-main-unit");
+  const statusLineEl = document.getElementById("matrix-status-line");
+  const footerTextEl = document.getElementById("matrix-footer-text");
+  const modeBtns = document.querySelectorAll(".matrix-mode-btn");
+
+  if (!card || !canvas || !legendGrid) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const prefersReduced =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const state = {
+    width: 800,
+    height: 144,
+    dpr: Math.min(window.devicePixelRatio || 1, 2),
+    hoveredIdx: -1,
+    lockedIdx: -1,
+    mode: "all",
+    isScanning: false,
+    scanPhase: "idle", // "collapse" | "sweep" | "idle"
+    scanStart: 0,
+    scanProgress: 1,
+    lastPathIdx: -1,
+    inView: true,
+    lastTime: performance.now(),
+    particles: [],
+    segmentBounds: [],
+    items: SKILL_MATRIX_ITEMS.map((item) => ({
+      ...item,
+      currentWeight: item.weight,
+      targetWeight: item.weight,
+      focusAlpha: 1,
+      isShrinking: false,
+    })),
+  };
+
+  // Renderizar grilla 3x3 inferior
+  legendGrid.innerHTML = state.items
+    .map(
+      (item, idx) => `
+      <button type="button" class="matrix-legend-item" role="listitem" data-skill-idx="${idx}">
+        <span class="matrix-legend-left">
+          <span class="matrix-skill-chip" style="color: ${item.hex}; background-color: rgba(${item.rgb[0]}, ${item.rgb[1]}, ${item.rgb[2]}, 0.12);">${item.code}</span>
+          <span class="matrix-skill-name">${item.name}</span>
+        </span>
+        <span class="matrix-skill-val" data-skill-val="${idx}">${item.score}%</span>
+      </button>
+    `
+    )
+    .join("");
+
+  const legendButtons = Array.from(legendGrid.querySelectorAll(".matrix-legend-item"));
+  const legendValueEls = Array.from(legendGrid.querySelectorAll("[data-skill-val]"));
+
+  function getActiveIdx() {
+    return state.hoveredIdx !== -1 ? state.hoveredIdx : state.lockedIdx;
+  }
+
+  function syncLegendAndStatus() {
+    const activeIdx = getActiveIdx();
+
+    legendButtons.forEach((btn, idx) => {
+      const item = state.items[idx];
+      const isHiddenByMode = item.targetWeight === 0;
+      const isActive = activeIdx === idx;
+      const isMuted = isHiddenByMode || (activeIdx !== -1 && !isActive);
+      btn.classList.toggle("is-highlighted", isActive);
+      btn.classList.toggle("is-muted", isMuted);
+    });
+
+    if (state.isScanning || !statusLineEl) return;
+
+    if (activeIdx !== -1) {
+      const item = state.items[activeIdx];
+      statusLineEl.innerHTML = `
+        <span class="matrix-status-dot" style="background-color: ${item.hex};"></span>
+        <span class="matrix-status-name">${item.name}</span>
+        <span class="matrix-status-metric">${item.score}% · ${item.code}</span>
+        <span>${item.detail}</span>
+      `;
+    } else if (state.mode === "backend-data") {
+      statusLineEl.innerHTML = `
+        <span class="status-dot"></span>
+        <span>Enfoque activo: <strong>Backend, Bases de Datos &amp; Analítica</strong> (5 tecnologías aisladas).</span>
+      `;
+    } else if (state.mode === "frontend-ai") {
+      statusLineEl.innerHTML = `
+        <span class="status-dot"></span>
+        <span>Enfoque activo: <strong>Frontend Tipado, Agentes IA &amp; DevOps</strong> (4 tecnologías aisladas).</span>
+      `;
+    } else {
+      statusLineEl.innerHTML = `
+        <span class="status-dot"></span>
+        <span>Pasa el cursor sobre cualquier recuadro de píxeles o habilidad para inspeccionar su aplicación real.</span>
+      `;
+    }
+  }
+
+  function updateHeadlineNumbers(progressMultiplier) {
+    const activeItems = state.items.filter((it) => it.currentWeight > 0.2);
+    const count = state.items.filter((it) => it.targetWeight > 0).length;
+    const avg =
+      activeItems.length > 0
+        ? activeItems.reduce((acc, it) => acc + it.score * it.currentWeight, 0) /
+          activeItems.reduce((acc, it) => acc + it.currentWeight, 0)
+        : 0;
+    const shownAvg = (avg * progressMultiplier).toFixed(1);
+
+    if (mainValEl) mainValEl.textContent = `${shownAvg}%`;
+    if (mainUnitEl) {
+      mainUnitEl.textContent =
+        count === 9
+          ? "dominio ponderado · 9 tecnologías core"
+          : `dominio ponderado · ${count} de 9 tecnologías activas`;
+    }
+
+    legendValueEls.forEach((el, idx) => {
+      const it = state.items[idx];
+      if (it.targetWeight === 0 && it.currentWeight < 0.3) {
+        el.textContent = "—";
+      } else {
+        const val = Math.round(it.score * progressMultiplier);
+        el.textContent = `${val}%`;
+      }
+    });
+  }
+
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width) return;
+    state.width = rect.width;
+    state.height = 144;
+    state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(state.width * state.dpr);
+    canvas.height = Math.round(state.height * state.dpr);
+  }
+
+  function triggerRescan(fromScratch) {
+    if (prefersReduced) {
+      state.scanProgress = 1;
+      state.isScanning = false;
+      updateHeadlineNumbers(1);
+      syncLegendAndStatus();
+      return;
+    }
+    state.isScanning = true;
+    state.scanPhase = fromScratch ? "sweep" : "collapse";
+    state.scanStart = performance.now();
+    if (fromScratch) state.scanProgress = 0.02;
+    if (rescanBtn) rescanBtn.classList.add("is-scanning");
+  }
+
+  function applyMode(newMode) {
+    state.mode = newMode;
+    state.lockedIdx = -1;
+
+    modeBtns.forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-matrix-mode") === newMode);
+    });
+
+    state.items.forEach((item) => {
+      if (newMode === "all") {
+        item.targetWeight = item.weight;
+      } else {
+        item.targetWeight = item.group === newMode ? item.weight : 0;
+      }
+    });
+
+    if (footerTextEl) {
+      if (newMode === "backend-data") {
+        footerTextEl.textContent = "Aislando Python, Django, SQL, FastAPI y Power BI (arquitectura de datos y servidores).";
+      } else if (newMode === "frontend-ai") {
+        footerTextEl.textContent = "Aislando JavaScript/TS, Vue 3/React, LangChain RAG y Docker/Git.";
+      } else {
+        footerTextEl.textContent = "9 lenguajes y tecnologías verificadas en 7 sistemas construidos.";
+      }
+    }
+
+    if (prefersReduced) {
+      state.items.forEach((it) => {
+        it.currentWeight = it.targetWeight;
+      });
+      updateHeadlineNumbers(1);
+    }
+    syncLegendAndStatus();
+  }
+
+  function drawRoundedRectPath(context, x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2);
+    context.beginPath();
+    context.moveTo(x + radius, y);
+    context.lineTo(x + w - radius, y);
+    context.quadraticCurveTo(x + w, y, x + w, y + radius);
+    context.lineTo(x + w, y + h - radius);
+    context.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+    context.lineTo(x + radius, y + h);
+    context.quadraticCurveTo(x, y + h, x, y + h - radius);
+    context.lineTo(x, y + radius);
+    context.quadraticCurveTo(x, y, x + radius, y);
+    context.closePath();
+  }
+
+  function drawSegmentStroke(context, x, y, w, h, rLeft, rRight) {
+    const rl = Math.min(rLeft, w / 2, h / 2);
+    const rr = Math.min(rRight, w / 2, h / 2);
+    context.beginPath();
+    context.moveTo(x + rl, y);
+    context.lineTo(x + w - rr, y);
+    if (rr > 0) context.quadraticCurveTo(x + w, y, x + w, y + rr);
+    else context.lineTo(x + w, y);
+    context.lineTo(x + w, y + h - rr);
+    if (rr > 0) context.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    else context.lineTo(x + w, y + h);
+    context.lineTo(x + rl, y + h);
+    if (rl > 0) context.quadraticCurveTo(x, y + h, x, y + h - rl);
+    else context.lineTo(x, y + h);
+    context.lineTo(x, y + rl);
+    if (rl > 0) context.quadraticCurveTo(x, y, x + rl, y);
+    else context.lineTo(x, y);
+    context.closePath();
+    context.stroke();
+  }
+
+  function spawnDisintegrationParticles(segX0, segX1, barTop, barHeight, item) {
+    if (prefersReduced || state.particles.length > 260) return;
+    const count = 4;
+    for (let i = 0; i < count; i++) {
+      const px = segX1 - Math.random() * Math.min(18, Math.max(4, segX1 - segX0));
+      const py = barTop + 6 + Math.random() * (barHeight - 12);
+      const isWhite = Math.random() < 0.35;
+      state.particles.push({
+        x: px,
+        y: py,
+        vx: (Math.random() - 0.5) * 16,
+        vy: -(24 + Math.random() * 48),
+        life: 0,
+        maxLife: 0.45 + Math.random() * 0.45,
+        r: isWhite ? 255 : item.rgb[0],
+        g: isWhite ? 255 : item.rgb[1],
+        b: isWhite ? 255 : item.rgb[2],
+      });
+    }
+  }
+
+  function renderFrame(now) {
+    const dt = Math.min((now - state.lastTime) / 1000, 0.05);
+    state.lastTime = now;
+
+    // Actualizar animación de Rescan
+    if (state.isScanning) {
+      const elapsed = now - state.scanStart;
+      if (state.scanPhase === "collapse") {
+        const t = Math.min(elapsed / 280, 1);
+        state.scanProgress = 1 - t * 0.96;
+        updateHeadlineNumbers(state.scanProgress);
+        if (statusLineEl) {
+          statusLineEl.innerHTML = `<span class="matrix-status-name">Reiniciando matriz</span><span class="matrix-status-path">~/stack/clearing-buffers...</span>`;
+        }
+        if (t >= 1) {
+          state.scanPhase = "sweep";
+          state.scanStart = now;
+        }
+      } else if (state.scanPhase === "sweep") {
+        const duration = 1850;
+        const t = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - t, 2.6);
+        state.scanProgress = 0.04 + eased * 0.96;
+        updateHeadlineNumbers(state.scanProgress);
+
+        const pathIdx = Math.min(
+          Math.floor(t * MATRIX_SCAN_PATHS.length),
+          MATRIX_SCAN_PATHS.length - 1
+        );
+        if (pathIdx !== state.lastPathIdx && statusLineEl) {
+          state.lastPathIdx = pathIdx;
+          statusLineEl.innerHTML = `<span class="matrix-status-name">Calculando</span><span class="matrix-status-path">${MATRIX_SCAN_PATHS[pathIdx]}</span>`;
+        }
+
+        if (t >= 1) {
+          state.isScanning = false;
+          state.scanPhase = "idle";
+          state.scanProgress = 1;
+          state.lastPathIdx = -1;
+          if (rescanBtn) rescanBtn.classList.remove("is-scanning");
+          updateHeadlineNumbers(1);
+          syncLegendAndStatus();
+        }
+      }
+    }
+
+    const activeIdx = getActiveIdx();
+    let weightsChanging = false;
+
+    state.items.forEach((item, idx) => {
+      const diff = item.targetWeight - item.currentWeight;
+      if (Math.abs(diff) > 0.03) {
+        weightsChanging = true;
+        if (diff < 0) {
+          item.isShrinking = true;
+          item.currentWeight = Math.max(item.targetWeight, item.currentWeight - dt * 12.5);
+        } else {
+          item.isShrinking = false;
+          item.currentWeight = Math.min(item.targetWeight, item.currentWeight + dt * 16.0);
+        }
+      } else {
+        item.currentWeight = item.targetWeight;
+        item.isShrinking = false;
+      }
+
+      const targetAlpha = activeIdx === -1 ? 1 : activeIdx === idx ? 1 : 0.24;
+      item.focusAlpha += (targetAlpha - item.focusAlpha) * Math.min(1, dt * 14);
+    });
+
+    if (weightsChanging && !state.isScanning) {
+      updateHeadlineNumbers(1);
+      if (statusLineEl && activeIdx === -1) {
+        const shrinkingItem = state.items.find((it) => it.isShrinking);
+        if (shrinkingItem) {
+          statusLineEl.innerHTML = `<span class="matrix-status-name">Filtrando módulos</span><span class="matrix-status-path">~/stack/compactando-${shrinkingItem.code.toLowerCase()}...</span>`;
+        }
+      }
+    } else if (!weightsChanging && !state.isScanning && activeIdx === -1) {
+      // Asegurar mensaje limpio al terminar compactación
+      if (statusLineEl && statusLineEl.textContent.includes("Filtrando módulos")) {
+        syncLegendAndStatus();
+      }
+    }
+
+    // Geometría de barra y grilla de píxeles
+    const W = state.width;
+    const H = state.height;
+    const barTop = 28;
+    const barHeight = 108;
+    const barLeft = 2;
+    const barWidth = Math.max(120, W - 4);
+    const barRadius = 13;
+
+    const cell = 3.6;
+    const gap = 2.4;
+    const pitch = cell + gap;
+    const padX = 7;
+    const padY = 6;
+    const cols = Math.floor((barWidth - padX * 2 + gap) / pitch);
+    const rows = Math.floor((barHeight - padY * 2 + gap) / pitch);
+    const gridStartX = barLeft + (barWidth - (cols * pitch - gap)) / 2;
+    const gridStartY = barTop + (barHeight - (rows * pitch - gap)) / 2;
+
+    ctx.save();
+    ctx.scale(state.dpr, state.dpr);
+    ctx.clearRect(0, 0, W, H);
+
+    // 1. Pista base redondeada y matriz completa de puntos oscuros
+    ctx.save();
+    drawRoundedRectPath(ctx, barLeft, barTop, barWidth, barHeight, barRadius);
+    ctx.fillStyle = "#0B0B0D";
+    ctx.fill();
+    ctx.clip();
+
+    ctx.fillStyle = "#19191E";
+    for (let c = 0; c < cols; c++) {
+      const cx = gridStartX + c * pitch;
+      for (let r = 0; r < rows; r++) {
+        const cy = gridStartY + r * pitch;
+        ctx.fillRect(cx, cy, cell, cell);
+      }
+    }
+
+    // 2. Calcular límites horizontales de los recuadros activos (capacidad total = 100 unidades)
+    const totalCapacity = 100;
+    const visibleSegments = [];
+    let cursorPx = barLeft;
+
+    state.items.forEach((item, idx) => {
+      const effectiveW = item.currentWeight * state.scanProgress;
+      if (effectiveW <= 0.05) return;
+      const widthPx = (effectiveW / totalCapacity) * barWidth;
+      const x0 = cursorPx;
+      const x1 = cursorPx + widthPx;
+      cursorPx = x1;
+      visibleSegments.push({ item, idx, x0, x1, widthPx });
+    });
+
+    state.segmentBounds = visibleSegments.map((s) => ({
+      idx: s.idx,
+      x0: s.x0,
+      x1: s.x1,
+      y0: barTop,
+      y1: barTop + barHeight,
+    }));
+
+    const frontierX = cursorPx;
+
+    // 3. Pintar tinte interior y micro-píxeles tipo Halftone por segmento
+    visibleSegments.forEach((seg) => {
+      const { item, idx, x0, x1 } = seg;
+      const [cr, cg, cb] = item.rgb;
+      const isFocused = activeIdx === idx;
+      const baseTint = isFocused ? 0.14 : 0.07;
+
+      ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${(baseTint * item.focusAlpha).toFixed(3)})`;
+      ctx.fillRect(x0, barTop, x1 - x0, barHeight);
+
+      if (item.isShrinking) {
+        spawnDisintegrationParticles(x0, x1, barTop, barHeight, item);
+      }
+    });
+
+    // Celdas encendidas dentro de cada recuadro
+    for (let c = 0; c < cols; c++) {
+      const cx = gridStartX + c * pitch;
+      const center = cx + cell * 0.5;
+      if (center > frontierX) break;
+
+      let matchedSeg = null;
+      for (let s = 0; s < visibleSegments.length; s++) {
+        if (center >= visibleSegments[s].x0 && center <= visibleSegments[s].x1) {
+          matchedSeg = visibleSegments[s];
+          break;
+        }
+      }
+      if (!matchedSeg) continue;
+
+      const { item, idx, x1 } = matchedSeg;
+      const isFocused = activeIdx === idx;
+      const distScanFront = state.isScanning ? frontierX - center : 999;
+      const scanHot = distScanFront >= 0 && distScanFront < 36 ? Math.pow(1 - distScanFront / 36, 1.5) : 0;
+      const shrinkDist = item.isShrinking ? x1 - center : 999;
+      const shrinkHot = shrinkDist >= 0 && shrinkDist < 14 ? Math.pow(1 - shrinkDist / 14, 1.4) : 0;
+      const whiteMix = Math.max(scanHot, shrinkHot);
+
+      for (let r = 0; r < rows; r++) {
+        const hash = (((c + 11) * 73856093) ^ ((r + 7) * 19349663) ^ ((idx + 3) * 83492791)) >>> 0;
+        const rand = (hash % 1000) / 1000;
+
+        let threshold = 0.38;
+        if (r === 0 || r === rows - 1) threshold = 0.82;
+        else if (r === 1 || r === rows - 2) threshold = 0.52;
+        if (isFocused) threshold += 0.14;
+        if (whiteMix > 0.15) threshold = Math.max(threshold, 0.9);
+
+        if (rand > threshold) continue;
+
+        const tier = (hash >> 4) % 4;
+        let intensity = tier === 0 ? 0.98 : tier === 1 ? 0.72 : tier === 2 ? 0.46 : 0.28;
+        if (r === 0 || r === rows - 1) intensity = Math.max(intensity, 0.78);
+
+        const shimmer = prefersReduced
+          ? 1
+          : 0.86 + 0.14 * Math.sin(now * 0.0028 + (hash % 89));
+        let alpha = Math.min(1, intensity * shimmer * item.focusAlpha * (isFocused ? 1.22 : 1));
+        if (whiteMix > 0) alpha = Math.max(alpha, whiteMix * 0.98);
+
+        const pr = Math.round(item.rgb[0] + (255 - item.rgb[0]) * whiteMix);
+        const pg = Math.round(item.rgb[1] + (255 - item.rgb[1]) * whiteMix);
+        const pb = Math.round(item.rgb[2] + (255 - item.rgb[2]) * whiteMix);
+
+        ctx.fillStyle = `rgba(${pr}, ${pg}, ${pb}, ${alpha.toFixed(3)})`;
+        ctx.fillRect(cx, gridStartY + r * pitch, cell, cell);
+      }
+    }
+
+    // 4. Bordes perimetrales finos de cada recuadro + línea blanca láser de desintegración + etiquetas PY/DJ/etc.
+    visibleSegments.forEach((seg, vIdx) => {
+      const { item, idx, x0, x1, widthPx } = seg;
+      const isFirst = vIdx === 0;
+      const isLast = vIdx === visibleSegments.length - 1;
+      const isFocused = activeIdx === idx;
+      const strokeAlpha = (isFocused ? 0.98 : 0.68) * item.focusAlpha;
+
+      ctx.lineWidth = isFocused ? 1.6 : 1.15;
+      ctx.strokeStyle = `rgba(${item.rgb[0]}, ${item.rgb[1]}, ${item.rgb[2]}, ${strokeAlpha.toFixed(3)})`;
+      drawSegmentStroke(
+        ctx,
+        x0 + 0.6,
+        barTop + 0.6,
+        Math.max(2, widthPx - 1.2),
+        barHeight - 1.2,
+        isFirst ? barRadius - 1 : 0,
+        isLast ? barRadius - 1 : 0
+      );
+
+      if (item.isShrinking) {
+        ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+        ctx.fillRect(x1 - 2, barTop + 1, 2.2, barHeight - 2);
+      }
+
+      // Píldora de código (PY, DJ, SQL...) dentro del recuadro
+      if (widthPx >= 34 && state.scanProgress > 0.35) {
+        ctx.font = '600 10px "SF Mono", "JetBrains Mono", monospace';
+        const textW = ctx.measureText(item.code).width;
+        const pillW = textW + 10;
+        const pillH = 18;
+        const px = x0 + (widthPx - pillW) / 2;
+        const py = barTop + (barHeight - pillH) / 2;
+
+        ctx.fillStyle = `rgba(11, 11, 13, ${(0.84 * Math.max(0.55, item.focusAlpha)).toFixed(3)})`;
+        drawRoundedRectPath(ctx, px, py, pillW, pillH, 4);
+        ctx.fill();
+
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = `rgba(${item.rgb[0]}, ${item.rgb[1]}, ${item.rgb[2]}, ${(0.65 * item.focusAlpha).toFixed(3)})`;
+        ctx.stroke();
+
+        ctx.fillStyle = isFocused
+          ? "#FFFFFF"
+          : `rgba(245, 245, 247, ${Math.max(0.35, item.focusAlpha).toFixed(3)})`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(item.code, x0 + widthPx / 2, barTop + barHeight / 2 + 0.5);
+      }
+    });
+
+    ctx.restore(); // Fin de clip interno de la barra
+
+    // Borde estructural externo de la pista completa
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "#252529";
+    drawRoundedRectPath(ctx, barLeft + 0.5, barTop + 0.5, barWidth - 1, barHeight - 1, barRadius);
+    ctx.stroke();
+
+    // 5. Partículas cuadradas ascendentes (desintegración por encima de la barra)
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.life += dt;
+      if (p.life >= p.maxLife) {
+        state.particles.splice(i, 1);
+        continue;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      const alpha = Math.pow(1 - p.life / p.maxLife, 1.3);
+      ctx.fillStyle = `rgba(${p.r}, ${p.g}, ${p.b}, ${alpha.toFixed(3)})`;
+      ctx.fillRect(p.x, p.y, 3.4, 3.4);
+    }
+
+    ctx.restore();
+
+    if (state.inView || state.isScanning || weightsChanging || state.particles.length > 0) {
+      requestAnimationFrame(renderFrame);
+    }
+  }
+
+  // Eventos sobre Canvas (Spotlight por recuadro)
+  canvas.addEventListener("mousemove", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    let found = -1;
+    for (let i = 0; i < state.segmentBounds.length; i++) {
+      const b = state.segmentBounds[i];
+      if (mx >= b.x0 && mx <= b.x1 && my >= b.y0 && my <= b.y1) {
+        found = b.idx;
+        break;
+      }
+    }
+    if (found !== state.hoveredIdx) {
+      state.hoveredIdx = found;
+      syncLegendAndStatus();
+    }
+  });
+
+  canvas.addEventListener("mouseleave", () => {
+    if (state.hoveredIdx !== -1) {
+      state.hoveredIdx = -1;
+      syncLegendAndStatus();
+    }
+  });
+
+  canvas.addEventListener("click", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    for (let i = 0; i < state.segmentBounds.length; i++) {
+      const b = state.segmentBounds[i];
+      if (mx >= b.x0 && mx <= b.x1 && my >= b.y0 && my <= b.y1) {
+        state.lockedIdx = state.lockedIdx === b.idx ? -1 : b.idx;
+        syncLegendAndStatus();
+        return;
+      }
+    }
+    state.lockedIdx = -1;
+    syncLegendAndStatus();
+  });
+
+  // Eventos sobre Grilla 3x3 (Spotlight bidireccional)
+  legendButtons.forEach((btn, idx) => {
+    btn.addEventListener("mouseenter", () => {
+      if (state.items[idx].targetWeight === 0) return;
+      state.hoveredIdx = idx;
+      syncLegendAndStatus();
+    });
+    btn.addEventListener("mouseleave", () => {
+      state.hoveredIdx = -1;
+      syncLegendAndStatus();
+    });
+    btn.addEventListener("focus", () => {
+      if (state.items[idx].targetWeight === 0) return;
+      state.hoveredIdx = idx;
+      syncLegendAndStatus();
+    });
+    btn.addEventListener("blur", () => {
+      state.hoveredIdx = -1;
+      syncLegendAndStatus();
+    });
+    btn.addEventListener("click", () => {
+      if (state.items[idx].targetWeight === 0) {
+        applyMode("all");
+      }
+      state.lockedIdx = state.lockedIdx === idx ? -1 : idx;
+      syncLegendAndStatus();
+    });
+  });
+
+  if (rescanBtn) {
+    rescanBtn.addEventListener("click", () => triggerRescan(false));
+  }
+
+  modeBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      applyMode(btn.getAttribute("data-matrix-mode") || "all");
+    });
+  });
+
+  resizeCanvas();
+  if ("ResizeObserver" in window) {
+    const ro = new ResizeObserver(() => resizeCanvas());
+    ro.observe(canvas);
+  } else {
+    window.addEventListener("resize", resizeCanvas);
+  }
+
+  let hasInitialScanned = false;
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const wasInView = state.inView;
+          state.inView = entry.isIntersecting;
+          if (entry.isIntersecting) {
+            if (!hasInitialScanned) {
+              hasInitialScanned = true;
+              triggerRescan(true);
+            }
+            if (!wasInView) {
+              state.lastTime = performance.now();
+              requestAnimationFrame(renderFrame);
+            }
+          }
+        });
+      },
+      { threshold: 0.15 }
+    );
+    io.observe(card);
+  } else {
+    triggerRescan(true);
+  }
+
+  updateHeadlineNumbers(1);
+  syncLegendAndStatus();
+  requestAnimationFrame(renderFrame);
+}
+
+/* ==========================================================================
    INICIALIZACIÓN GLOBAL
    ========================================================================== */
 
@@ -849,6 +1627,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupMetricCounters();
   setupScrollTelemetry();
   setupHeroInspector();
+  setupSkillPixelMatrix();
   setupSegmentedFilters();
   setupProjectCardTabs();
   setupCopyButtons();

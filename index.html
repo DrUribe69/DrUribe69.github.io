@@ -309,6 +309,46 @@
           </p>
         </div>
 
+        <!-- ANALIZADOR INTERACTIVO DE HABILIDADES EN MATRIZ DE PÍXELES -->
+        <div id="skill-matrix-card" class="skill-matrix-card" data-reveal="scale" aria-label="Matriz interactiva de dominio de lenguajes y tecnologías">
+          <div class="matrix-header">
+            <div class="matrix-headline-group">
+              <span id="matrix-main-value" class="matrix-main-value">90.3%</span>
+              <span id="matrix-main-unit" class="matrix-main-unit">dominio promedio · 9 tecnologías core</span>
+            </div>
+            <button type="button" id="matrix-rescan-btn" class="matrix-rescan-btn" aria-label="Re-escanear matriz de habilidades">
+              <svg class="matrix-rescan-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M13.5 8a5.5 5.5 0 1 1-1.45-3.72" />
+                <polyline points="13.5 2.5 13.5 5.5 10.5 5.5" />
+              </svg>
+              <span>Re-escanear</span>
+            </button>
+          </div>
+
+          <div id="matrix-status-line" class="matrix-status-line" aria-live="polite">
+            <span class="status-dot"></span>
+            <span>Pasa el cursor sobre cualquier recuadro de píxeles o habilidad para inspeccionar su aplicación real.</span>
+          </div>
+
+          <div class="matrix-canvas-wrap">
+            <canvas id="skill-matrix-canvas" class="skill-matrix-canvas" height="144"></canvas>
+          </div>
+
+          <div id="matrix-legend-grid" class="matrix-legend-grid" role="list"></div>
+
+          <div class="matrix-footer">
+            <div id="matrix-footer-status" class="matrix-footer-status">
+              <span class="toast-check">✓</span>
+              <span id="matrix-footer-text">9 lenguajes y tecnologías verificadas en 7 sistemas construidos.</span>
+            </div>
+            <div class="matrix-footer-actions" role="group" aria-label="Filtrar bloques de habilidades">
+              <button type="button" class="matrix-mode-btn active" data-matrix-mode="all">Stack Completo</button>
+              <button type="button" class="matrix-mode-btn" data-matrix-mode="backend-data">Aislar Backend &amp; Datos</button>
+              <button type="button" class="matrix-mode-btn" data-matrix-mode="frontend-ai">Aislar Frontend &amp; IA</button>
+            </div>
+          </div>
+        </div>
+
         <div class="bento-grid">
           <article class="bento-card" data-reveal data-delay="1">
             <div>
