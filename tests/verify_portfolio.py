@@ -119,6 +119,18 @@ def main() -> int:
     if "desarrollo de software full stack" not in html.lower():
         errors.append("Missing Dev-first headline/hierarchy in index.html")
 
+    # 6d. Regression checks: Hero COPNIA CTA, Header non-overlapping flex, and Light Mode vivid pigments
+    hero_match = re.search(r'<div class="hero-cta-group">(.*?)</div>', html, re.DOTALL)
+    if not hero_match or "tramites.copnia.gov.co" not in hero_match.group(1):
+        errors.append("Hero CTA group must include direct COPNIA verification link")
+
+    brand_css_match = re.search(r"\.brand-identity\s*\{([^}]*)\}", css)
+    if not brand_css_match or "min-width: 0" in brand_css_match.group(1) or "flex-shrink: 0" not in brand_css_match.group(1):
+        errors.append(".brand-identity must have flex-shrink: 0 and must not have min-width: 0 (causes header overlap)")
+
+    if "getThemeRgb" not in js:
+        errors.append("Missing getThemeRgb high-contrast Light Mode color booster in app.js")
+
     # 7. No raw Markdown backticks leaked inside visible HTML content
     if re.search(r"`[^`]+`", html):
         errors.append("Found raw Markdown backticks in index.html; use <code> tags instead")

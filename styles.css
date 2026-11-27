@@ -316,22 +316,26 @@ code {
   will-change: transform;
 }
 
+.site-header .header-inner {
+  max-width: 1360px;
+}
+
 .header-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 16px;
 }
 
 .brand-identity {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-width: 0;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
 .brand-name {
-  font-size: 0.9375rem;
+  font-size: 0.9rem;
   font-weight: 600;
   letter-spacing: -0.015em;
   color: var(--text-primary);
@@ -375,7 +379,8 @@ code {
 .main-nav {
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: 18px;
+  flex-shrink: 0;
 }
 
 .nav-link {
@@ -384,6 +389,7 @@ code {
   font-weight: 400;
   color: var(--text-secondary);
   padding: 6px 0;
+  white-space: nowrap;
 }
 
 .nav-link::after {
@@ -411,7 +417,8 @@ code {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 /* Interruptor Animado Oscuro/Claro en Matriz de Píxeles (Video 8) */
@@ -2617,6 +2624,27 @@ code {
    RESPONSIVE DESIGN
    ========================================================================== */
 
+@media (max-width: 1340px) {
+  .brand-badge {
+    display: none;
+  }
+}
+
+@media (max-width: 1200px) {
+  .cmd-trigger .cmd-text {
+    display: none;
+  }
+}
+
+@media (max-width: 1080px) {
+  .main-nav {
+    display: none;
+  }
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+}
+
 @media (max-width: 1040px) {
   .hero-layout {
     grid-template-columns: 1fr;
@@ -2634,14 +2662,6 @@ code {
   }
   .matrix-legend-grid {
     grid-template-columns: repeat(2, 1fr);
-  }
-  .main-nav,
-  .brand-badge,
-  .cmd-trigger .cmd-text {
-    display: none;
-  }
-  .mobile-menu-btn {
-    display: inline-flex;
   }
   .spec-strip {
     grid-template-columns: repeat(2, 1fr);

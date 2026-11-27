@@ -98,6 +98,57 @@ const SKILL_MATRIX_ITEMS = [
   },
 ];
 
+/* Pigmentos profundos de alto contraste para Modo Claro (Apple Light) */
+const LIGHT_MODE_PIGMENTS = {
+  "74,143,231": [0, 86, 206],     // Azul Cobalto intenso (#0056CE)
+  "82,196,101": [10, 136, 46],    // Verde Esmeralda profundo (#0A882E)
+  "217,87,159": [182, 18, 108],   // Magenta intenso (#B6126C)
+  "139,92,246": [96, 32, 216],    // Violeta profundo (#6020D8)
+  "75,192,217": [0, 118, 162],    // Cian Océano profundo (#0076A2)
+  "229,184,66": [180, 98, 0],     // Ámbar oscuro legible (#B46200)
+  "161,161,170": [58, 64, 82],    // Pizarra nítido para BI (#3A4052)
+  "230,138,62": [198, 70, 4],     // Naranja quemado vivo (#C64604)
+  "224,82,82": [194, 26, 34],     // Rojo Carmesí profundo (#C21A22)
+};
+
+function getThemeRgb(rgb, isLight) {
+  if (!isLight) return rgb;
+  const key = `${rgb[0]},${rgb[1]},${rgb[2]}`;
+  if (LIGHT_MODE_PIGMENTS[key]) return LIGHT_MODE_PIGMENTS[key];
+  return [
+    Math.round(rgb[0] * 0.66),
+    Math.round(rgb[1] * 0.66),
+    Math.round(rgb[2] * 0.66),
+  ];
+}
+
+function rgbToCssHex(rgb) {
+  return (
+    "#" +
+    rgb
+      .map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0"))
+      .join("")
+      .toUpperCase()
+  );
+}
+
+function mixHighlightRgb(rgb, highlightMix, isLight) {
+  if (highlightMix <= 0) return rgb;
+  if (!isLight) {
+    return [
+      Math.round(rgb[0] + (255 - rgb[0]) * highlightMix),
+      Math.round(rgb[1] + (255 - rgb[1]) * highlightMix),
+      Math.round(rgb[2] + (255 - rgb[2]) * highlightMix),
+    ];
+  }
+  const darkFactor = 1 - highlightMix * 0.44;
+  return [
+    Math.round(rgb[0] * darkFactor),
+    Math.round(rgb[1] * darkFactor),
+    Math.round(rgb[2] * darkFactor),
+  ];
+}
+
 const MATRIX_SCAN_PATHS = [
   "~/Cafeteria/ventas/views.py",
   "~/Cafeteria/impresion.py",
@@ -937,7 +988,7 @@ function setupMobileMenu() {
   });
 
   window.addEventListener("resize", () => {
-    if (window.innerWidth > 960) closeMobileMenu();
+    if (window.innerWidth > 1080) closeMobileMenu();
   });
 }
 
@@ -1017,7 +1068,19 @@ function setupSkillPixelMatrix() {
     .join("");
 
   const legendButtons = Array.from(legendGrid.querySelectorAll(".matrix-legend-item"));
+  const legendChips = Array.from(legendGrid.querySelectorAll(".matrix-skill-chip"));
   const legendValueEls = Array.from(legendGrid.querySelectorAll("[data-skill-val]"));
+
+  function syncMatrixChipThemeColors() {
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    legendChips.forEach((chip, idx) => {
+      const item = state.items[idx];
+      if (!item) return;
+      const tRgb = getThemeRgb(item.rgb, isLight);
+      chip.style.color = rgbToCssHex(tRgb);
+      chip.style.backgroundColor = `rgba(${tRgb[0]}, ${tRgb[1]}, ${tRgb[2]}, ${isLight ? 0.15 : 0.12})`;
+    });
+  }
 
   function getActiveIdx() {
     return state.hoveredIdx !== -1 ? state.hoveredIdx : state.lockedIdx;
@@ -1025,6 +1088,7 @@ function setupSkillPixelMatrix() {
 
   function syncLegendAndStatus() {
     const activeIdx = getActiveIdx();
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
 
     legendButtons.forEach((btn, idx) => {
       const item = state.items[idx];
@@ -1039,8 +1103,9 @@ function setupSkillPixelMatrix() {
 
     if (activeIdx !== -1) {
       const item = state.items[activeIdx];
+      const dotHex = rgbToCssHex(getThemeRgb(item.rgb, isLight));
       statusLineEl.innerHTML = `
-        <span class="matrix-status-dot" style="background-color: ${item.hex};"></span>
+        <span class="matrix-status-dot" style="background-color: ${dotHex};"></span>
         <span class="matrix-status-name">${item.name}</span>
         <span class="matrix-status-metric">${item.score}% · ${item.code}</span>
         <span>${item.detail}</span>
@@ -1188,13 +1253,14 @@ function setupSkillPixelMatrix() {
     context.stroke();
   }
 
-  function spawnDisintegrationParticles(segX0, segX1, barTop, barHeight, item) {
+  function spawnDisintegrationParticles(segX0, segX1, barTop, barHeight, item, isLight) {
     if (prefersReduced || state.particles.length > 260) return;
+    const tRgb = getThemeRgb(item.rgb, isLight);
     const count = 4;
     for (let i = 0; i < count; i++) {
       const px = segX1 - Math.random() * Math.min(18, Math.max(4, segX1 - segX0));
       const py = barTop + 6 + Math.random() * (barHeight - 12);
-      const isWhite = Math.random() < 0.35;
+      const isAccent = Math.random() < 0.35;
       state.particles.push({
         x: px,
         y: py,
@@ -1202,9 +1268,9 @@ function setupSkillPixelMatrix() {
         vy: -(24 + Math.random() * 48),
         life: 0,
         maxLife: 0.45 + Math.random() * 0.45,
-        r: isWhite ? 255 : item.rgb[0],
-        g: isWhite ? 255 : item.rgb[1],
-        b: isWhite ? 255 : item.rgb[2],
+        r: isAccent ? (isLight ? 29 : 255) : tRgb[0],
+        g: isAccent ? (isLight ? 29 : 255) : tRgb[1],
+        b: isAccent ? (isLight ? 31 : 255) : tRgb[2],
       });
     }
   }
@@ -1255,6 +1321,7 @@ function setupSkillPixelMatrix() {
       }
     }
 
+    const isLightTheme = document.documentElement.getAttribute("data-theme") === "light";
     const activeIdx = getActiveIdx();
     let weightsChanging = false;
 
@@ -1274,7 +1341,8 @@ function setupSkillPixelMatrix() {
         item.isShrinking = false;
       }
 
-      const targetAlpha = activeIdx === -1 ? 1 : activeIdx === idx ? 1 : 0.24;
+      const unfocusedFloor = isLightTheme ? 0.48 : 0.24;
+      const targetAlpha = activeIdx === -1 ? 1 : activeIdx === idx ? 1 : unfocusedFloor;
       item.focusAlpha += (targetAlpha - item.focusAlpha) * Math.min(1, dt * 14);
 
       const targetHover = activeIdx === idx ? 1 : 0;
@@ -1336,8 +1404,6 @@ function setupSkillPixelMatrix() {
     const gridStartX = barLeft + (barWidth - (cols * pitch - gap)) / 2;
     const gridStartY = barTop + (barHeight - (rows * pitch - gap)) / 2;
 
-    const isLightTheme = document.documentElement.getAttribute("data-theme") === "light";
-
     ctx.save();
     ctx.scale(state.dpr, state.dpr);
     ctx.clearRect(0, 0, W, H);
@@ -1345,11 +1411,11 @@ function setupSkillPixelMatrix() {
     // 1. Pista base redondeada y matriz completa de puntos (oscura o clara según tema)
     ctx.save();
     drawRoundedRectPath(ctx, barLeft, barTop, barWidth, barHeight, barRadius);
-    ctx.fillStyle = isLightTheme ? "#EFEFF4" : "#0B0B0D";
+    ctx.fillStyle = isLightTheme ? "#F4F4F8" : "#0B0B0D";
     ctx.fill();
     ctx.clip();
 
-    ctx.fillStyle = isLightTheme ? "#D8D8E2" : "#19191E";
+    ctx.fillStyle = isLightTheme ? "#E5E5EE" : "#19191E";
     for (let c = 0; c < cols; c++) {
       const cx = gridStartX + c * pitch;
       for (let r = 0; r < rows; r++) {
@@ -1370,7 +1436,7 @@ function setupSkillPixelMatrix() {
       const x0 = cursorPx;
       const x1 = cursorPx + widthPx;
       cursorPx = x1;
-      visibleSegments.push({ item, idx, x0, x1, widthPx });
+      visibleSegments.push({ item, idx, x0, x1, widthPx, tRgb: getThemeRgb(item.rgb, isLightTheme) });
     });
 
     state.segmentBounds = visibleSegments.map((s) => ({
@@ -1386,9 +1452,9 @@ function setupSkillPixelMatrix() {
 
     // 3. Pintar tinte interior y calcular posiciones de paquetes de datos móviles (runners) por segmento
     visibleSegments.forEach((seg) => {
-      const { item, x0, x1, widthPx } = seg;
-      const [cr, cg, cb] = item.rgb;
-      const baseTint = 0.06 + 0.09 * item.hoverMix;
+      const { item, x0, x1, widthPx, tRgb } = seg;
+      const [cr, cg, cb] = tRgb;
+      const baseTint = isLightTheme ? 0.12 + 0.12 * item.hoverMix : 0.06 + 0.09 * item.hoverMix;
 
       ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${(baseTint * item.focusAlpha).toFixed(3)})`;
       ctx.fillRect(x0, barTop, widthPx, barHeight);
@@ -1410,7 +1476,7 @@ function setupSkillPixelMatrix() {
       seg.specR = (0.52 + 0.32 * Math.cos(tSec * 1.5 + seg.idx * 2.1)) * (rows - 1);
 
       if (item.isShrinking) {
-        spawnDisintegrationParticles(x0, x1, barTop, barHeight, item);
+        spawnDisintegrationParticles(x0, x1, barTop, barHeight, item, isLightTheme);
       }
     });
 
@@ -1429,7 +1495,7 @@ function setupSkillPixelMatrix() {
       }
       if (!matchedSeg) continue;
 
-      const { item, idx, x1, runnerCells, specC, specR } = matchedSeg;
+      const { item, idx, x1, runnerCells, specC, specR, tRgb } = matchedSeg;
       const hMix = item.hoverMix;
       const distScanFront = state.isScanning ? frontierX - center : 999;
       const scanHot = distScanFront >= 0 && distScanFront < 38 ? Math.pow(1 - distScanFront / 38, 1.5) : 0;
@@ -1451,11 +1517,11 @@ function setupSkillPixelMatrix() {
         const flowField = waveNorm * 0.75 + rand * 0.25;
 
         // Umbral por fila: bordes superior/inferior densos y centro con olas + espacio para runners
-        let cutoff = 0.61 - hMix * 0.33;
+        let cutoff = (isLightTheme ? 0.56 : 0.61) - hMix * 0.33;
         if (r === 0 || r === rows - 1) {
-          cutoff = 0.23 - hMix * 0.12;
+          cutoff = 0.21 - hMix * 0.12;
         } else if (r === 1 || r === rows - 2) {
-          cutoff = 0.45 - hMix * 0.22;
+          cutoff = (isLightTheme ? 0.41 : 0.45) - hMix * 0.22;
         }
 
         // Comprobar si pasa un paquete de datos móvil (runner) por esta celda (c, r)
@@ -1465,11 +1531,11 @@ function setupSkillPixelMatrix() {
           if (c === rc.headC && r === rc.headR) {
             runnerBoost = Math.max(runnerBoost, rc.brightness);
           } else if (c === rc.tailC && r === rc.tailR) {
-            runnerBoost = Math.max(runnerBoost, rc.brightness * 0.48);
+            runnerBoost = Math.max(runnerBoost, rc.brightness * (isLightTheme ? 0.68 : 0.48));
           }
         }
 
-        // Brillo especular móvil en hover (núcleo claro que recorre el bloque activo)
+        // Brillo especular móvil en hover (núcleo activo que recorre el bloque)
         let hoverSpec = 0;
         if (hMix > 0.02) {
           const dc = c - specC;
@@ -1486,20 +1552,20 @@ function setupSkillPixelMatrix() {
 
         if (!isLitByWave && runnerBoost === 0 && !isLitByFront) continue;
 
-        let intensity = 0.25;
+        let intensity = isLightTheme ? 0.58 : 0.25;
         if (isLitByWave) {
           const excess = Math.min(1, (flowField - cutoff) / Math.max(0.12, 1 - cutoff));
-          intensity = 0.26 + excess * 0.72;
-          if (r === 0 || r === rows - 1) intensity = Math.max(intensity, 0.72 * waveNorm + 0.25);
+          intensity = isLightTheme ? 0.62 + excess * 0.38 : 0.26 + excess * 0.72;
+          if (r === 0 || r === rows - 1) {
+            intensity = Math.max(intensity, isLightTheme ? 0.84 * waveNorm + 0.16 : 0.72 * waveNorm + 0.25);
+          }
         }
         intensity = Math.max(intensity, runnerBoost);
 
         let alpha = Math.min(1, intensity * item.focusAlpha * (1 + 0.24 * hMix));
         if (whiteMix > 0) alpha = Math.max(alpha, whiteMix * 0.98);
 
-        const pr = Math.round(item.rgb[0] + (255 - item.rgb[0]) * whiteMix);
-        const pg = Math.round(item.rgb[1] + (255 - item.rgb[1]) * whiteMix);
-        const pb = Math.round(item.rgb[2] + (255 - item.rgb[2]) * whiteMix);
+        const [pr, pg, pb] = mixHighlightRgb(tRgb, whiteMix, isLightTheme);
 
         ctx.fillStyle = `rgba(${pr}, ${pg}, ${pb}, ${alpha.toFixed(3)})`;
         ctx.fillRect(cx, gridStartY + r * pitch, cell, cell);
@@ -1508,20 +1574,20 @@ function setupSkillPixelMatrix() {
 
     // 4. Bordes perimetrales finos de cada recuadro + halo sutil en hover + etiquetas PY/DJ/etc.
     visibleSegments.forEach((seg, vIdx) => {
-      const { item, idx, x0, x1, widthPx } = seg;
+      const { item, idx, x0, x1, widthPx, tRgb } = seg;
       const isFirst = vIdx === 0;
       const isLast = vIdx === visibleSegments.length - 1;
       const isFocused = activeIdx === idx;
       const hMix = item.hoverMix;
-      const strokeAlpha = (0.68 + 0.3 * hMix) * item.focusAlpha;
+      const strokeAlpha = (isLightTheme ? 0.86 + 0.14 * hMix : 0.68 + 0.3 * hMix) * item.focusAlpha;
 
       ctx.save();
       if (hMix > 0.08) {
-        ctx.shadowColor = `rgba(${item.rgb[0]}, ${item.rgb[1]}, ${item.rgb[2]}, ${(0.55 * hMix).toFixed(3)})`;
+        ctx.shadowColor = `rgba(${tRgb[0]}, ${tRgb[1]}, ${tRgb[2]}, ${(0.48 * hMix).toFixed(3)})`;
         ctx.shadowBlur = 10 * hMix;
       }
-      ctx.lineWidth = 1.15 + 0.5 * hMix;
-      ctx.strokeStyle = `rgba(${item.rgb[0]}, ${item.rgb[1]}, ${item.rgb[2]}, ${strokeAlpha.toFixed(3)})`;
+      ctx.lineWidth = (isLightTheme ? 1.35 : 1.15) + 0.5 * hMix;
+      ctx.strokeStyle = `rgba(${tRgb[0]}, ${tRgb[1]}, ${tRgb[2]}, ${strokeAlpha.toFixed(3)})`;
       drawSegmentStroke(
         ctx,
         x0 + 0.6,
@@ -1534,7 +1600,7 @@ function setupSkillPixelMatrix() {
       ctx.restore();
 
       if (item.isShrinking) {
-        ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+        ctx.fillStyle = isLightTheme ? "rgba(29, 29, 31, 0.85)" : "rgba(255, 255, 255, 0.95)";
         ctx.fillRect(x1 - 2, barTop + 1, 2.2, barHeight - 2);
       }
 
@@ -1548,17 +1614,17 @@ function setupSkillPixelMatrix() {
         const py = barTop + (barHeight - pillH) / 2;
 
         ctx.fillStyle = isLightTheme
-          ? `rgba(255, 255, 255, ${(0.9 * Math.max(0.65, item.focusAlpha)).toFixed(3)})`
+          ? `rgba(255, 255, 255, ${(0.95 * Math.max(0.75, item.focusAlpha)).toFixed(3)})`
           : `rgba(11, 11, 13, ${(0.84 * Math.max(0.55, item.focusAlpha)).toFixed(3)})`;
         drawRoundedRectPath(ctx, px, py, pillW, pillH, 4);
         ctx.fill();
 
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = `rgba(${item.rgb[0]}, ${item.rgb[1]}, ${item.rgb[2]}, ${(0.65 * item.focusAlpha).toFixed(3)})`;
+        ctx.lineWidth = isLightTheme ? 1.2 : 1;
+        ctx.strokeStyle = `rgba(${tRgb[0]}, ${tRgb[1]}, ${tRgb[2]}, ${((isLightTheme ? 0.85 : 0.65) * item.focusAlpha).toFixed(3)})`;
         ctx.stroke();
 
         ctx.fillStyle = isLightTheme
-          ? `rgba(29, 29, 31, ${Math.max(0.5, item.focusAlpha).toFixed(3)})`
+          ? `rgba(${tRgb[0]}, ${tRgb[1]}, ${tRgb[2]}, ${Math.max(0.72, item.focusAlpha).toFixed(3)})`
           : isFocused
           ? "#FFFFFF"
           : `rgba(245, 245, 247, ${Math.max(0.35, item.focusAlpha).toFixed(3)})`;
@@ -1572,7 +1638,7 @@ function setupSkillPixelMatrix() {
 
     // Borde estructural externo de la pista completa
     ctx.lineWidth = 1;
-    ctx.strokeStyle = isLightTheme ? "#D2D2D7" : "#252529";
+    ctx.strokeStyle = isLightTheme ? "#CFCFD8" : "#252529";
     drawRoundedRectPath(ctx, barLeft + 0.5, barTop + 0.5, barWidth - 1, barHeight - 1, barRadius);
     ctx.stroke();
 
@@ -1713,11 +1779,14 @@ function setupSkillPixelMatrix() {
     triggerRescan(true);
   }
 
+  syncMatrixChipThemeColors();
   updateHeadlineNumbers(1);
   syncLegendAndStatus();
   requestAnimationFrame(renderFrame);
 
   window.addEventListener("portfolio-theme-change", () => {
+    syncMatrixChipThemeColors();
+    syncLegendAndStatus();
     state.lastTime = performance.now();
     requestAnimationFrame(renderFrame);
   });
@@ -2344,11 +2413,11 @@ function setupTelemetryDashboard() {
   };
 
   // Inicializar paquetes continuos en el pipeline
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 14; i++) {
     state.packets.push({
-      u: (i / 10) % 1,
+      u: (i / 14) % 1,
       lane: i % 3,
-      speed: 0.16 + (i % 4) * 0.03,
+      speed: 0.17 + (i % 4) * 0.032,
       layerIdx: i % 3,
       isBurst: false,
     });
@@ -2392,8 +2461,37 @@ function setupTelemetryDashboard() {
     }
   }
 
+  function syncTelemetryThemeColors() {
+    const cfg = TELEMETRY_MODES[state.mode];
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+
+    cfg.kpis.forEach((kpi, idx) => {
+      const bdg = document.getElementById(`telemetry-kpi-badge-${idx}`);
+      if (bdg) {
+        const tRgb = getThemeRgb(kpi.rgb, isLight);
+        bdg.style.color = rgbToCssHex(tRgb);
+        bdg.style.backgroundColor = `rgba(${tRgb[0]}, ${tRgb[1]}, ${tRgb[2]}, ${isLight ? 0.15 : 0.12})`;
+      }
+    });
+
+    if (legendEl) {
+      legendEl.innerHTML = cfg.layers
+        .map((l) => {
+          const swatchHex = rgbToCssHex(getThemeRgb(l.rgb, isLight));
+          return `
+          <span class="telemetry-layer-item">
+            <span class="telemetry-layer-swatch" style="background-color: ${swatchHex};"></span>
+            <span>${l.name}</span>
+          </span>
+        `;
+        })
+        .join("");
+    }
+  }
+
   function syncDomForMode(spawnParticlesNow) {
     const cfg = TELEMETRY_MODES[state.mode];
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
 
     if (chartTitleEl) chartTitleEl.textContent = cfg.chartTitle;
     if (pipeTitleEl) pipeTitleEl.textContent = cfg.pipelineTitle;
@@ -2405,11 +2503,7 @@ function setupTelemetryDashboard() {
       const val = document.getElementById(`telemetry-kpi-val-${idx}`);
       const sub = document.getElementById(`telemetry-kpi-sub-${idx}`);
       if (lbl) lbl.textContent = kpi.label;
-      if (bdg) {
-        bdg.textContent = kpi.badge;
-        bdg.style.color = kpi.hex;
-        bdg.style.backgroundColor = `rgba(${kpi.rgb[0]}, ${kpi.rgb[1]}, ${kpi.rgb[2]}, 0.12)`;
-      }
+      if (bdg) bdg.textContent = kpi.badge;
       if (val) val.textContent = state.burstTimer > 0 ? kpi.burstVal : kpi.val;
       if (sub) sub.textContent = kpi.sub;
 
@@ -2420,19 +2514,7 @@ function setupTelemetryDashboard() {
       }
     });
 
-    // Actualizar leyenda de 3 capas
-    if (legendEl) {
-      legendEl.innerHTML = cfg.layers
-        .map(
-          (l) => `
-          <span class="telemetry-layer-item">
-            <span class="telemetry-layer-swatch" style="background-color: ${l.hex};"></span>
-            <span>${l.name}</span>
-          </span>
-        `
-        )
-        .join("");
-    }
+    syncTelemetryThemeColors();
 
     // Actualizar ticks del eje X
     if (axisEl) {
@@ -2483,6 +2565,7 @@ function setupTelemetryDashboard() {
       } else if (spawnParticlesNow && state.colBars[i].bounds.x1 > state.colBars[i].bounds.x0) {
         const b = state.colBars[i].bounds;
         const topLayer = cfg.layers[i % cfg.layers.length];
+        const partRgb = getThemeRgb(topLayer.rgb, isLight);
         for (let k = 0; k < 4; k++) {
           state.particles.push({
             x: b.x0 + Math.random() * (b.x1 - b.x0),
@@ -2491,7 +2574,7 @@ function setupTelemetryDashboard() {
             vy: -(24 + Math.random() * 44),
             life: 0,
             maxLife: 0.45 + Math.random() * 0.4,
-            rgb: topLayer.rgb,
+            rgb: partRgb,
           });
         }
       }
@@ -2564,15 +2647,16 @@ function setupTelemetryDashboard() {
   }
 
   function renderSparks(tSec, dt, isLight) {
-    const trackBg = isLight ? "#EFEFF4" : "#0B0B0D";
-    const unlitDot = isLight ? "#D8D8E2" : "#19191E";
-    const borderCol = isLight ? "#D2D2D7" : "#252529";
+    const trackBg = isLight ? "#F4F4F8" : "#0B0B0D";
+    const unlitDot = isLight ? "#E5E5EE" : "#19191E";
+    const borderCol = isLight ? "#CFCFD8" : "#252529";
 
     state.sparks.forEach((sp, sIdx) => {
       if (!sp.ctx) return;
       const ctx = sp.ctx;
       const W = sp.w;
       const H = sp.h;
+      const baseRgb = getThemeRgb(sp.rgb, isLight);
 
       for (let i = 0; i < sp.curCurve.length; i++) {
         sp.curCurve[i] += (sp.targetCurve[i] - sp.curCurve[i]) * Math.min(1, dt * 9);
@@ -2628,12 +2712,16 @@ function setupTelemetryDashboard() {
           const wave = prefersReduced
             ? 0.85
             : 0.58 + 0.42 * Math.sin(c * 0.45 - tSec * 3.2 + r * 0.5 + sIdx);
-          const alpha = isCrest ? 0.95 : Math.max(0.28, wave * 0.72);
+          const alpha = isLight
+            ? isCrest
+              ? 1.0
+              : Math.max(0.58, wave * 0.9)
+            : isCrest
+            ? 0.95
+            : Math.max(0.28, wave * 0.72);
           const whiteMix = isRunner ? 0.78 : isCrest ? 0.18 : 0;
 
-          const pr = Math.round(sp.rgb[0] + (255 - sp.rgb[0]) * whiteMix);
-          const pg = Math.round(sp.rgb[1] + (255 - sp.rgb[1]) * whiteMix);
-          const pb = Math.round(sp.rgb[2] + (255 - sp.rgb[2]) * whiteMix);
+          const [pr, pg, pb] = mixHighlightRgb(baseRgb, whiteMix, isLight);
 
           ctx.fillStyle = `rgba(${pr}, ${pg}, ${pb}, ${alpha.toFixed(3)})`;
           ctx.fillRect(cx, cy, cell, cell);
@@ -2663,11 +2751,12 @@ function setupTelemetryDashboard() {
     const gy0 = topPad + (barH - (rows * pitch - gap)) / 2;
 
     const activeCol = getActiveCol();
+    const unfocusedColFloor = isLight ? 0.54 : 0.26;
     state.colBars.forEach((cb, i) => {
       for (let k = 0; k < 3; k++) {
         cb.cur[k] += (cb.target[k] - cb.cur[k]) * Math.min(1, dt * 8.5);
       }
-      const targetA = activeCol === -1 ? 1 : activeCol === i ? 1 : 0.26;
+      const targetA = activeCol === -1 ? 1 : activeCol === i ? 1 : unfocusedColFloor;
       cb.focusAlpha += (targetA - cb.focusAlpha) * Math.min(1, dt * 14);
     });
 
@@ -2678,11 +2767,11 @@ function setupTelemetryDashboard() {
     // Pista base redondeada
     mainCtx.save();
     roundPath(mainCtx, barLeft, topPad, barW, barH, barR);
-    mainCtx.fillStyle = isLight ? "#EFEFF4" : "#0B0B0D";
+    mainCtx.fillStyle = isLight ? "#F4F4F8" : "#0B0B0D";
     mainCtx.fill();
     mainCtx.clip();
 
-    mainCtx.fillStyle = isLight ? "#D8D8E2" : "#19191E";
+    mainCtx.fillStyle = isLight ? "#E5E5EE" : "#19191E";
     for (let c = 0; c < cols; c++) {
       const cx = gx0 + c * pitch;
       for (let r = 0; r < rows; r++) {
@@ -2725,12 +2814,14 @@ function setupTelemetryDashboard() {
         if (lEnd <= lStart) continue;
 
         const layer = cfg.layers[l];
-        const [lr, lg, lb] = layer.rgb;
+        const baseRgb = getThemeRgb(layer.rgb, isLight);
+        const [lr, lg, lb] = baseRgb;
 
         // Tinte de bloque apilado
         const yTop = gy0 + (rows - lEnd) * pitch - 0.8;
         const yBot = gy0 + (rows - lStart) * pitch - gap + 0.8;
-        mainCtx.fillStyle = `rgba(${lr}, ${lg}, ${lb}, ${((isFocused ? 0.16 : 0.07) * cb.focusAlpha).toFixed(3)})`;
+        const tintAlpha = isLight ? (isFocused ? 0.2 : 0.12) : isFocused ? 0.16 : 0.07;
+        mainCtx.fillStyle = `rgba(${lr}, ${lg}, ${lb}, ${(tintAlpha * cb.focusAlpha).toFixed(3)})`;
         mainCtx.fillRect(x0, yTop, x1 - x0, Math.max(2, yBot - yTop));
 
         for (let c = startC; c <= endC; c++) {
@@ -2748,35 +2839,38 @@ function setupTelemetryDashboard() {
 
             const isEdge = rb === lStart || rb === lEnd - 1 || c === startC || c === endC;
             const isRunnerHit = rb === runnerRow && c === startC + ((g + l) % innerCols);
-            const cutoff = isEdge ? 0.22 : isFocused ? 0.32 : 0.52;
+            const cutoff = isEdge ? 0.18 : isFocused ? 0.28 : isLight ? 0.44 : 0.52;
 
             if (flow < cutoff && !isRunnerHit) continue;
 
             const whiteMix = isRunnerHit ? 0.72 : isFocused && rb === lEnd - 1 ? 0.28 : 0;
-            const alpha = Math.min(
-              1,
-              (isEdge ? 0.88 : 0.35 + flow * 0.62) * cb.focusAlpha * (isFocused ? 1.2 : 1)
-            );
+            const rawIntensity = isEdge
+              ? isLight
+                ? 0.96
+                : 0.88
+              : isLight
+              ? 0.64 + flow * 0.36
+              : 0.35 + flow * 0.62;
+            const alpha = Math.min(1, rawIntensity * cb.focusAlpha * (isFocused ? 1.2 : 1));
 
-            const pr = Math.round(lr + (255 - lr) * whiteMix);
-            const pg = Math.round(lg + (255 - lg) * whiteMix);
-            const pb = Math.round(lb + (255 - lb) * whiteMix);
+            const [pr, pg, pb] = mixHighlightRgb(baseRgb, whiteMix, isLight);
 
             mainCtx.fillStyle = `rgba(${pr}, ${pg}, ${pb}, ${alpha.toFixed(3)})`;
             mainCtx.fillRect(cx, gy0 + r * pitch, cell, cell);
           }
         }
 
-        // Borde fino de 1px alrededor de cada sub-bloque apilado
-        mainCtx.strokeStyle = `rgba(${lr}, ${lg}, ${lb}, ${((isFocused ? 0.96 : 0.62) * cb.focusAlpha).toFixed(3)})`;
-        mainCtx.lineWidth = isFocused ? 1.45 : 1;
+        // Borde fino alrededor de cada sub-bloque apilado
+        const borderBase = isLight ? (isFocused ? 1.0 : 0.84) : isFocused ? 0.96 : 0.62;
+        mainCtx.strokeStyle = `rgba(${lr}, ${lg}, ${lb}, ${(borderBase * cb.focusAlpha).toFixed(3)})`;
+        mainCtx.lineWidth = isFocused ? 1.5 : isLight ? 1.15 : 1;
         mainCtx.strokeRect(x0 + 0.5, yTop + 0.5, Math.max(2, x1 - x0 - 1), Math.max(2, yBot - yTop - 1));
       }
 
       // Línea guía vertical (Crosshair) en la columna seleccionada
       if (isFocused) {
         const midX = (x0 + x1) / 2;
-        mainCtx.strokeStyle = isLight ? "rgba(29, 29, 31, 0.35)" : "rgba(245, 245, 247, 0.35)";
+        mainCtx.strokeStyle = isLight ? "rgba(29, 29, 31, 0.42)" : "rgba(245, 245, 247, 0.35)";
         mainCtx.lineWidth = 1;
         mainCtx.setLineDash([3, 3]);
         mainCtx.beginPath();
@@ -2790,7 +2884,7 @@ function setupTelemetryDashboard() {
     mainCtx.restore();
 
     mainCtx.lineWidth = 1;
-    mainCtx.strokeStyle = isLight ? "#D2D2D7" : "#252529";
+    mainCtx.strokeStyle = isLight ? "#CFCFD8" : "#252529";
     roundPath(mainCtx, barLeft + 0.5, topPad + 0.5, barW - 1, barH - 1, barR);
     mainCtx.stroke();
 
@@ -2860,14 +2954,14 @@ function setupTelemetryDashboard() {
     pipeCtx.clearRect(0, 0, W, H);
 
     roundPath(pipeCtx, 1, 1, W - 2, H - 2, 10);
-    pipeCtx.fillStyle = isLight ? "#EFEFF4" : "#0B0B0D";
+    pipeCtx.fillStyle = isLight ? "#F4F4F8" : "#0B0B0D";
     pipeCtx.fill();
-    pipeCtx.strokeStyle = isLight ? "#D2D2D7" : "#252529";
+    pipeCtx.strokeStyle = isLight ? "#CFCFD8" : "#252529";
     pipeCtx.lineWidth = 1;
     pipeCtx.stroke();
 
     // Puntos base de la matriz
-    pipeCtx.fillStyle = isLight ? "#D8D8E2" : "#19191E";
+    pipeCtx.fillStyle = isLight ? "#E5E5EE" : "#19191E";
     for (let c = 0; c < cols; c++) {
       const cx = gx0 + c * pitch;
       for (let r = 0; r < rows; r++) {
@@ -2878,29 +2972,29 @@ function setupTelemetryDashboard() {
     // Divisores de las 4 etapas (25%, 50%, 75%)
     [0.25, 0.5, 0.75].forEach((mark) => {
       const mx = Math.round(W * mark) + 0.5;
-      pipeCtx.strokeStyle = isLight ? "#C8C8D0" : "#2A2A30";
+      pipeCtx.strokeStyle = isLight ? "#C2C2CE" : "#2A2A30";
       pipeCtx.beginPath();
       pipeCtx.moveTo(mx, 5);
       pipeCtx.lineTo(mx, H - 5);
       pipeCtx.stroke();
     });
 
-    // Dibujar paquetes viajeros y su estela de 3 celdas
+    // Dibujar paquetes viajeros y su estela de 5 celdas con alto contraste
+    const lightAlphas = [1.0, 0.9, 0.72, 0.48, 0.26];
+    const darkAlphas = [1.0, 0.8, 0.5, 0.26, 0.12];
     state.packets.forEach((pkt) => {
       if (pkt.u < -0.02 || pkt.u > 1.02) return;
       const headC = Math.floor(pkt.u * (cols - 1));
       const r = laneRows[pkt.lane % laneRows.length];
       const layer = cfg.layers[pkt.layerIdx % cfg.layers.length];
-      const [lr, lg, lb] = layer.rgb;
+      const baseRgb = getThemeRgb(layer.rgb, isLight);
 
-      for (let tail = 0; tail < 4; tail++) {
+      for (let tail = 0; tail < 5; tail++) {
         const c = headC - tail;
         if (c < 0 || c >= cols) continue;
-        const alpha = tail === 0 ? 1 : tail === 1 ? 0.78 : tail === 2 ? 0.46 : 0.22;
-        const wMix = tail === 0 ? 0.75 : 0;
-        const pr = Math.round(lr + (255 - lr) * wMix);
-        const pg = Math.round(lg + (255 - lg) * wMix);
-        const pb = Math.round(lb + (255 - lb) * wMix);
+        const alpha = isLight ? lightAlphas[tail] : darkAlphas[tail];
+        const wMix = tail === 0 ? 0.72 : 0;
+        const [pr, pg, pb] = mixHighlightRgb(baseRgb, wMix, isLight);
         pipeCtx.fillStyle = `rgba(${pr}, ${pg}, ${pb}, ${alpha})`;
         pipeCtx.fillRect(gx0 + c * pitch, gy0 + r * pitch, cell, cell);
       }
@@ -3040,6 +3134,7 @@ function setupTelemetryDashboard() {
   }
 
   window.addEventListener("portfolio-theme-change", () => {
+    syncTelemetryThemeColors();
     state.lastTime = performance.now();
     requestAnimationFrame(tickTelemetry);
   });
