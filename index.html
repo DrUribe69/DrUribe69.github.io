@@ -35,6 +35,17 @@
       </nav>
 
       <div class="header-actions">
+        <button
+          type="button"
+          id="theme-toggle-btn"
+          class="theme-toggle-btn"
+          role="switch"
+          aria-checked="false"
+          aria-label="Alternar entre modo oscuro y modo claro"
+          title="Cambiar entre modo oscuro y modo claro"
+        >
+          <canvas id="theme-toggle-canvas" class="theme-toggle-canvas" width="84" height="48"></canvas>
+        </button>
         <button type="button" class="cmd-trigger" onclick="openSpotlight()" aria-label="Abrir paleta de comandos">
           <span class="cmd-text">Buscar</span>
           <kbd class="kbd-hint" id="cmd-shortcut-hint">Ctrl K</kbd>

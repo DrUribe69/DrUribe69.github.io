@@ -276,6 +276,7 @@ const SPOTLIGHT_ACTIONS = [
   { group: "Proyectos", title: "Arquitectura: The Brother's Gym ERP", sub: "Django 6 · ApexCharts · Build Portable", keywords: "gym erp membresias django apexcharts excel", run: () => openModal("proj-gym") },
   { group: "Proyectos", title: "Arquitectura: HASHI (まもる) Web Platform", sub: "Vue 3 · TypeScript · Localizador GPS", keywords: "hashi vue typescript gps adopcion", run: () => openModal("proj-hashi") },
   { group: "Proyectos", title: "Arquitectura: Evaluador CV & Asistente Legal RAG", sub: "Python · LangChain · Pydantic · Streamlit", keywords: "langchain rag ia cv evaluador pydantic streamlit", run: () => openModal("proj-langchain") },
+  { group: "Acciones Rápidas", title: "Alternar Modo Oscuro / Modo Claro", sub: "Cambiar apariencia visual de la página", keywords: "tema claro oscuro light dark sol luna modo", run: () => togglePortfolioTheme() },
   { group: "Acciones Rápidas", title: "Copiar Correo Electrónico", sub: "rozojohan310@gmail.com", keywords: "copiar email correo", run: () => copyText("rozojohan310@gmail.com", "Correo electrónico") },
   { group: "Acciones Rápidas", title: "Copiar Teléfono / WhatsApp", sub: "+57 322 257 9506", keywords: "copiar telefono celular whatsapp", run: () => copyText("+57 322 257 9506", "Número de contacto") },
   { group: "Acciones Rápidas", title: "Copiar Matrícula Profesional COPNIA", sub: "151122-0825179 STD", keywords: "copiar matricula tarjeta copnia", run: () => copyText("151122-0825179 STD", "Matrícula COPNIA") },
@@ -1334,18 +1335,20 @@ function setupSkillPixelMatrix() {
     const gridStartX = barLeft + (barWidth - (cols * pitch - gap)) / 2;
     const gridStartY = barTop + (barHeight - (rows * pitch - gap)) / 2;
 
+    const isLightTheme = document.documentElement.getAttribute("data-theme") === "light";
+
     ctx.save();
     ctx.scale(state.dpr, state.dpr);
     ctx.clearRect(0, 0, W, H);
 
-    // 1. Pista base redondeada y matriz completa de puntos oscuros
+    // 1. Pista base redondeada y matriz completa de puntos (oscura o clara según tema)
     ctx.save();
     drawRoundedRectPath(ctx, barLeft, barTop, barWidth, barHeight, barRadius);
-    ctx.fillStyle = "#0B0B0D";
+    ctx.fillStyle = isLightTheme ? "#EFEFF4" : "#0B0B0D";
     ctx.fill();
     ctx.clip();
 
-    ctx.fillStyle = "#19191E";
+    ctx.fillStyle = isLightTheme ? "#D8D8E2" : "#19191E";
     for (let c = 0; c < cols; c++) {
       const cx = gridStartX + c * pitch;
       for (let r = 0; r < rows; r++) {
@@ -1543,7 +1546,9 @@ function setupSkillPixelMatrix() {
         const px = x0 + (widthPx - pillW) / 2;
         const py = barTop + (barHeight - pillH) / 2;
 
-        ctx.fillStyle = `rgba(11, 11, 13, ${(0.84 * Math.max(0.55, item.focusAlpha)).toFixed(3)})`;
+        ctx.fillStyle = isLightTheme
+          ? `rgba(255, 255, 255, ${(0.9 * Math.max(0.65, item.focusAlpha)).toFixed(3)})`
+          : `rgba(11, 11, 13, ${(0.84 * Math.max(0.55, item.focusAlpha)).toFixed(3)})`;
         drawRoundedRectPath(ctx, px, py, pillW, pillH, 4);
         ctx.fill();
 
@@ -1551,7 +1556,9 @@ function setupSkillPixelMatrix() {
         ctx.strokeStyle = `rgba(${item.rgb[0]}, ${item.rgb[1]}, ${item.rgb[2]}, ${(0.65 * item.focusAlpha).toFixed(3)})`;
         ctx.stroke();
 
-        ctx.fillStyle = isFocused
+        ctx.fillStyle = isLightTheme
+          ? `rgba(29, 29, 31, ${Math.max(0.5, item.focusAlpha).toFixed(3)})`
+          : isFocused
           ? "#FFFFFF"
           : `rgba(245, 245, 247, ${Math.max(0.35, item.focusAlpha).toFixed(3)})`;
         ctx.textAlign = "center";
@@ -1564,7 +1571,7 @@ function setupSkillPixelMatrix() {
 
     // Borde estructural externo de la pista completa
     ctx.lineWidth = 1;
-    ctx.strokeStyle = "#252529";
+    ctx.strokeStyle = isLightTheme ? "#D2D2D7" : "#252529";
     drawRoundedRectPath(ctx, barLeft + 0.5, barTop + 0.5, barWidth - 1, barHeight - 1, barRadius);
     ctx.stroke();
 
@@ -1708,6 +1715,421 @@ function setupSkillPixelMatrix() {
   updateHeadlineNumbers(1);
   syncLegendAndStatus();
   requestAnimationFrame(renderFrame);
+
+  window.addEventListener("portfolio-theme-change", () => {
+    state.lastTime = performance.now();
+    requestAnimationFrame(renderFrame);
+  });
+}
+
+/* ==========================================================================
+   INTERRUPTOR ANIMADO DE TEMA EN ENJAMBRE DE PÍXELES (VIDEO 8 · 50MS SPEC)
+   ========================================================================== */
+
+let togglePortfolioTheme = () => {};
+
+function buildThemeGlyphPairs() {
+  // 1. Sol pixelado (núcleo redondeado 7x7 + 8 rayos cardinales y diagonales)
+  const sunPts = [];
+  for (let gy = -3; gy <= 3; gy++) {
+    for (let gx = -3; gx <= 3; gx++) {
+      if (Math.abs(gx) === 3 && Math.abs(gy) === 3) continue;
+      if (Math.abs(gx) === 3 && Math.abs(gy) === 2) continue;
+      if (Math.abs(gx) === 2 && Math.abs(gy) === 3) continue;
+      sunPts.push({ x: gx, y: gy, alpha: 0.96 });
+    }
+  }
+  const sunRays = [
+    [0, -5], [0, -6],
+    [0, 5], [0, 6],
+    [-5, 0], [-6, 0],
+    [5, 0], [6, 0],
+    [-4, -4], [-5, -5],
+    [4, -4], [5, -5],
+    [-4, 4], [-5, 5],
+    [4, 4], [5, 5],
+  ];
+  sunRays.forEach(([rx, ry]) => sunPts.push({ x: rx, y: ry, alpha: 0.92 }));
+
+  // 2. Luna creciente + cara oculta checkerboard dither + 3 estrellas pixeladas
+  const moonPts = [];
+  for (let gy = -6; gy <= 6; gy++) {
+    for (let gx = -6; gx <= 6; gx++) {
+      const dxOut = gx + 0.8;
+      const dyOut = gy - 0.6;
+      const inOuter = dxOut * dxOut + dyOut * dyOut <= 4.65 * 4.65;
+      if (!inOuter) continue;
+
+      const dxCut = gx - 1.45;
+      const dyCut = gy + 1.45;
+      const inCut = dxCut * dxCut + dyCut * dyCut <= 3.85 * 3.85;
+
+      if (!inCut) {
+        moonPts.push({ x: gx, y: gy, alpha: 1.0 });
+      } else if (dxOut * dxOut + dyOut * dyOut <= 4.35 * 4.35 && ((gx + gy) & 1) === 0) {
+        moonPts.push({ x: gx, y: gy, alpha: 0.22 });
+      }
+    }
+  }
+  const moonStars = [
+    { x: 4, y: -4, alpha: 0.98 },
+    { x: 3, y: -4, alpha: 0.55 },
+    { x: 5, y: -4, alpha: 0.55 },
+    { x: 4, y: -5, alpha: 0.55 },
+    { x: 4, y: -3, alpha: 0.55 },
+    { x: 1, y: -6, alpha: 0.78 },
+    { x: 6, y: -1, alpha: 0.68 },
+  ];
+  moonStars.forEach((st) => moonPts.push(st));
+
+  const byAngle = (a, b) => Math.atan2(a.y, a.x) - Math.atan2(b.y, b.x);
+  sunPts.sort(byAngle);
+  moonPts.sort(byAngle);
+
+  const count = Math.max(sunPts.length, moonPts.length);
+  const pairs = [];
+  for (let i = 0; i < count; i++) {
+    const m = moonPts[i % moonPts.length];
+    const s = sunPts[i % sunPts.length];
+    const seed = ((i + 1) * 73856093) >>> 0;
+    pairs.push({
+      mx: m.x,
+      my: m.y,
+      ma: m.alpha,
+      sx: s.x,
+      sy: s.y,
+      sa: s.alpha,
+      delay: ((seed % 100) / 100) * 0.24,
+      swirlAngle: ((seed >> 5) % 628) / 100,
+      swirlRadius: 2.2 + (((seed >> 11) % 100) / 100) * 3.8,
+    });
+  }
+  return pairs;
+}
+
+function pointOnRoundedSquare(cx, cy, half, cornerRadius, angle) {
+  const dx = Math.cos(angle);
+  const dy = Math.sin(angle);
+  const inner = Math.max(0, half - cornerRadius);
+  const scale = half / Math.max(Math.abs(dx), Math.abs(dy), 1e-5);
+  const qx = dx * scale;
+  const qy = dy * scale;
+
+  if (Math.abs(qx) > inner && Math.abs(qy) > inner) {
+    const cx0 = Math.sign(dx) * inner;
+    const cy0 = Math.sign(dy) * inner;
+    const b = dx * cx0 + dy * cy0;
+    const c = cx0 * cx0 + cy0 * cy0 - cornerRadius * cornerRadius;
+    const disc = Math.max(0, b * b - c);
+    const t = b + Math.sqrt(disc);
+    return { x: cx + dx * t, y: cy + dy * t };
+  }
+  return { x: cx + qx, y: cy + qy };
+}
+
+function setupPixelThemeSwitch() {
+  const btn = document.getElementById("theme-toggle-btn");
+  const canvas = document.getElementById("theme-toggle-canvas");
+  if (!btn || !canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const prefersReduced =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const glyphPairs = buildThemeGlyphPairs();
+  const cssW = 84;
+  const cssH = 48;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(cssH * dpr);
+
+  let savedTheme = "dark";
+  try {
+    savedTheme = localStorage.getItem("portfolio_theme") || "dark";
+  } catch (_) {}
+  const initialIsLight = savedTheme === "light";
+
+  const state = {
+    isLight: initialIsLight,
+    progress: initialIsLight ? 1 : 0, // 0 = Dark (Luna izquierda), 1 = Light (Sol derecha)
+    animFrom: initialIsLight ? 1 : 0,
+    animTo: initialIsLight ? 1 : 0,
+    animStart: 0,
+    isAnimating: false,
+    hoverActive: false,
+    pointerAngle: initialIsLight ? -0.68 : 2.18,
+    currentArcAngle: initialIsLight ? -0.68 : 2.18,
+    rafRunning: false,
+    lastTime: performance.now(),
+  };
+
+  function applyDomTheme(isLight, animateSurface) {
+    const root = document.documentElement;
+    if (animateSurface && !prefersReduced) {
+      root.classList.add("theme-transitioning");
+      setTimeout(() => root.classList.remove("theme-transitioning"), 480);
+    }
+    if (isLight) {
+      root.setAttribute("data-theme", "light");
+    } else {
+      root.removeAttribute("data-theme");
+    }
+    btn.setAttribute("aria-checked", String(isLight));
+    try {
+      localStorage.setItem("portfolio_theme", isLight ? "light" : "dark");
+    } catch (_) {}
+    window.dispatchEvent(new CustomEvent("portfolio-theme-change"));
+  }
+
+  applyDomTheme(state.isLight, false);
+
+  function roundRect(x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function shortestAngleDelta(from, to) {
+    let diff = ((to - from + Math.PI) % (Math.PI * 2)) - Math.PI;
+    if (diff < -Math.PI) diff += Math.PI * 2;
+    return diff;
+  }
+
+  function startLoop() {
+    if (state.rafRunning) return;
+    state.rafRunning = true;
+    state.lastTime = performance.now();
+    requestAnimationFrame(drawSwitch);
+  }
+
+  function drawSwitch(now) {
+    const dt = Math.min((now - state.lastTime) / 1000, 0.05);
+    state.lastTime = now;
+
+    if (state.isAnimating) {
+      const duration = prefersReduced ? 10 : 520;
+      const rawT = Math.min((now - state.animStart) / duration, 1);
+      const eased = rawT < 0.5
+        ? 4 * rawT * rawT * rawT
+        : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+      state.progress = lerp(state.animFrom, state.animTo, eased);
+      if (rawT >= 1) {
+        state.progress = state.animTo;
+        state.isAnimating = false;
+      }
+    }
+
+    const p = state.progress;
+
+    // Geometría centrada en canvas 84x48 (pista 66x32, margen 9x8 para resplandor externo)
+    const trackX = 9;
+    const trackY = 8;
+    const trackW = 66;
+    const trackH = 32;
+    const trackR = 11.5;
+
+    const thumbSize = 26;
+    const thumbR = 8.5;
+    const thumbX = lerp(trackX + 3, trackX + trackW - thumbSize - 3, p);
+    const thumbY = trackY + 3;
+    const thumbCx = thumbX + thumbSize / 2;
+    const thumbCy = thumbY + thumbSize / 2;
+
+    // Ángulo objetivo del arco luminoso orbital
+    const restDarkAngle = 2.18; // Abajo-izquierda (Luna)
+    const restLightAngle = -0.68; // Arriba-derecha (Sol)
+    let targetAngle = lerp(restDarkAngle, restLightAngle, p);
+    if (state.hoverActive && !state.isAnimating) {
+      const deltaHover = shortestAngleDelta(targetAngle, state.pointerAngle);
+      targetAngle += deltaHover * 0.42;
+    }
+
+    const angleDiff = shortestAngleDelta(state.currentArcAngle, targetAngle);
+    state.currentArcAngle += angleDiff * Math.min(1, dt * 15);
+
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, cssW, cssH);
+
+    // 1. Pista del switch (transición suave carbón #0A0B0E <-> cerámica #EAEAE6)
+    const trR = Math.round(lerp(10, 234, p));
+    const trG = Math.round(lerp(11, 234, p));
+    const trB = Math.round(lerp(14, 230, p));
+    const brR = Math.round(lerp(38, 206, p));
+    const brG = Math.round(lerp(40, 206, p));
+    const brB = Math.round(lerp(48, 200, p));
+
+    roundRect(trackX, trackY, trackW, trackH, trackR);
+    ctx.fillStyle = `rgb(${trR}, ${trG}, ${trB})`;
+    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = `rgb(${brR}, ${brG}, ${brB})`;
+    ctx.stroke();
+
+    // 2. Color del arco y resplandor (Índigo lunar -> Blanco incandescente -> Ámbar solar)
+    const midBoost = Math.sin(p * Math.PI);
+    const baseGlowR = lerp(142, 246, p);
+    const baseGlowG = lerp(164, 196, p);
+    const baseGlowB = lerp(255, 69, p);
+    const glowR = Math.round(lerp(baseGlowR, 255, midBoost * 0.85));
+    const glowG = Math.round(lerp(baseGlowG, 255, midBoost * 0.85));
+    const glowB = Math.round(lerp(baseGlowB, 255, midBoost * 0.85));
+
+    // 3. Botón deslizante (squircle) con halo exterior sutil
+    const thR = Math.round(lerp(36, 248, p));
+    const thG = Math.round(lerp(39, 246, p));
+    const thB = Math.round(lerp(49, 240, p));
+
+    ctx.save();
+    ctx.shadowColor = `rgba(${glowR}, ${glowG}, ${glowB}, 0.42)`;
+    ctx.shadowBlur = 9;
+    roundRect(thumbX, thumbY, thumbSize, thumbH(thumbSize), thumbR);
+    ctx.fillStyle = `rgb(${thR}, ${thG}, ${thB})`;
+    ctx.fill();
+    ctx.restore();
+
+    // Tinte luminoso sutil en el borde del botón hacia donde apunta el arco
+    ctx.save();
+    roundRect(thumbX, thumbY, thumbSize, thumbSize, thumbR);
+    ctx.clip();
+    const rimSpotX = thumbCx + Math.cos(state.currentArcAngle) * (thumbSize * 0.45);
+    const rimSpotY = thumbCy + Math.sin(state.currentArcAngle) * (thumbSize * 0.45);
+    ctx.fillStyle = `rgba(${glowR}, ${glowG}, ${glowB}, ${lerp(0.18, 0.26, p).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(rimSpotX, rimSpotY, thumbSize * 0.62, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Borde especular fino del botón
+    roundRect(thumbX + 0.5, thumbY + 0.5, thumbSize - 1, thumbSize - 1, thumbR - 0.4);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = p > 0.5 ? "rgba(255, 255, 255, 0.85)" : "rgba(255, 255, 255, 0.18)";
+    ctx.stroke();
+
+    // 4. Arco neón orbital de ~118° alrededor del perímetro redondeado del botón
+    const arcHalf = thumbSize / 2 + 1.5;
+    const arcCorner = thumbR + 1.5;
+    const steps = 24;
+    const halfSpan = 1.02;
+
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.shadowColor = `rgba(${glowR}, ${glowG}, ${glowB}, 0.85)`;
+    ctx.shadowBlur = 6;
+
+    for (let i = 0; i < steps; i++) {
+      const s0 = -1 + (2 * i) / steps;
+      const s1 = -1 + (2 * (i + 1)) / steps;
+      const sm = (s0 + s1) * 0.5;
+      const taper = Math.max(0, 1 - sm * sm);
+
+      const pt0 = pointOnRoundedSquare(thumbCx, thumbCy, arcHalf, arcCorner, state.currentArcAngle + s0 * halfSpan);
+      const pt1 = pointOnRoundedSquare(thumbCx, thumbCy, arcHalf, arcCorner, state.currentArcAngle + s1 * halfSpan);
+
+      const coreMix = taper * 0.65;
+      const segR = Math.round(lerp(glowR, 255, coreMix));
+      const segG = Math.round(lerp(glowG, 255, coreMix));
+      const segB = Math.round(lerp(glowB, 255, coreMix));
+
+      ctx.beginPath();
+      ctx.moveTo(pt0.x, pt0.y);
+      ctx.lineTo(pt1.x, pt1.y);
+      ctx.lineWidth = 0.8 + taper * 1.15;
+      ctx.strokeStyle = `rgba(${segR}, ${segG}, ${segB}, ${(taper * 0.96).toFixed(3)})`;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 5. Enjambre de 53 micro-píxeles (Luna + cara oculta + estrellas <-> Sol + rayos)
+    const pxStep = 1.32;
+    const pxSize = 1.12;
+
+    for (let i = 0; i < glyphPairs.length; i++) {
+      const gp = glyphPairs[i];
+      const rawLocal = (p - gp.delay * (1 - Math.abs(2 * p - 1))) / (1 - gp.delay * 0.35);
+      const lp = Math.min(1, Math.max(0, p === 0 ? 0 : p === 1 ? 1 : rawLocal));
+      const smooth = lp * lp * (3 - 2 * lp);
+      const burst = prefersReduced ? 0 : Math.sin(lp * Math.PI);
+
+      const twist = gp.swirlAngle + burst * 1.5;
+      const gx = lerp(gp.mx, gp.sx, smooth) + Math.cos(twist) * gp.swirlRadius * burst;
+      const gy = lerp(gp.my, gp.sy, smooth) + Math.sin(twist) * gp.swirlRadius * burst;
+      const alpha = lerp(gp.ma, gp.sa, smooth);
+
+      // Blanco puro (#FFFFFF) en Luna -> Carbón (#2C2C30) en Sol
+      const cR = Math.round(lerp(255, 44, smooth));
+      const cG = Math.round(lerp(255, 44, smooth));
+      const cB = Math.round(lerp(255, 48, smooth));
+
+      const drawX = thumbCx + gx * pxStep - pxSize / 2;
+      const drawY = thumbCy + gy * pxStep - pxSize / 2;
+
+      ctx.fillStyle = `rgba(${cR}, ${cG}, ${cB}, ${alpha.toFixed(3)})`;
+      ctx.fillRect(drawX, drawY, pxSize, pxSize);
+    }
+
+    ctx.restore();
+
+    const stillSettling = Math.abs(angleDiff) > 0.015;
+    if (state.isAnimating || stillSettling || state.hoverActive) {
+      requestAnimationFrame(drawSwitch);
+    } else {
+      state.rafRunning = false;
+    }
+  }
+
+  function thumbH(size) {
+    return size;
+  }
+
+  function toggleTheme() {
+    state.isLight = !state.isLight;
+    state.animFrom = state.progress;
+    state.animTo = state.isLight ? 1 : 0;
+    state.animStart = performance.now();
+    state.isAnimating = true;
+    applyDomTheme(state.isLight, true);
+    startLoop();
+  }
+
+  togglePortfolioTheme = toggleTheme;
+
+  btn.addEventListener("click", toggleTheme);
+
+  btn.addEventListener("mousemove", (e) => {
+    const rect = btn.getBoundingClientRect();
+    const mx = e.clientX - rect.left + 8;
+    const my = e.clientY - rect.top + 7;
+    const trackX = 9;
+    const trackW = 66;
+    const thumbSize = 26;
+    const thumbCx = lerp(trackX + 3, trackX + trackW - thumbSize - 3, state.progress) + thumbSize / 2;
+    const thumbCy = 8 + 3 + thumbSize / 2;
+    state.pointerAngle = Math.atan2(my - thumbCy, mx - thumbCx);
+    state.hoverActive = true;
+    startLoop();
+  });
+
+  btn.addEventListener("mouseleave", () => {
+    state.hoverActive = false;
+    startLoop();
+  });
+
+  startLoop();
 }
 
 /* ==========================================================================
@@ -1721,6 +2143,7 @@ document.addEventListener("DOMContentLoaded", () => {
   } catch (_) {}
   updateGitHubUsername(savedUser);
 
+  setupPixelThemeSwitch();
   setupScrollReveal();
   setupMetricCounters();
   setupScrollTelemetry();

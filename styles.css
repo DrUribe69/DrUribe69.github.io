@@ -28,6 +28,8 @@
   /* Indicador Exclusivo de Estado Vigente COPNIA */
   --status-verified: #30D158;
   --accent-solid: #F5F5F7;
+  --accent-solid-hover: #DCDCE0;
+  --backdrop-overlay: rgba(0, 0, 0, 0.86);
 
   /* Pilas Tipográficas Apple */
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Inter", system-ui, sans-serif;
@@ -46,6 +48,60 @@
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 18px;
+}
+
+/* Paleta Sólida Monocromática Apple Light (Cero Degradados) */
+html[data-theme="light"] {
+  --bg-primary: #F5F5F7;
+  --bg-secondary: #EAEAEF;
+  --bg-surface: #FFFFFF;
+  --bg-surface-hover: #FAFAFC;
+  --bg-elevated: #ECECEF;
+  --bg-elevated-hover: #E0E0E6;
+  --bg-modal: #FFFFFF;
+
+  --border-subtle: #D2D2D7;
+  --border-focus: #AEAEB2;
+  --border-strong: #86868B;
+
+  --text-primary: #1D1D1F;
+  --text-secondary: #515154;
+  --text-muted: #6E6E73;
+  --text-inverse: #FFFFFF;
+
+  --status-verified: #248A3D;
+  --accent-solid: #1D1D1F;
+  --accent-solid-hover: #333336;
+  --backdrop-overlay: rgba(29, 29, 31, 0.45);
+}
+
+html.theme-transitioning,
+html.theme-transitioning body,
+html.theme-transitioning .site-header,
+html.theme-transitioning .section,
+html.theme-transitioning .hero,
+html.theme-transitioning .hero-inspector,
+html.theme-transitioning .inspector-topbar,
+html.theme-transitioning .inspector-tabs,
+html.theme-transitioning .inspector-footer,
+html.theme-transitioning .spec-strip,
+html.theme-transitioning .bento-card,
+html.theme-transitioning .skill-matrix-card,
+html.theme-transitioning .project-card,
+html.theme-transitioning .project-specs-grid,
+html.theme-transitioning .project-arch-box,
+html.theme-transitioning .code-block,
+html.theme-transitioning .secondary-projects-block,
+html.theme-transitioning .experience-card,
+html.theme-transitioning .copnia-card,
+html.theme-transitioning .copnia-id-box,
+html.theme-transitioning .cert-list,
+html.theme-transitioning .contact-card,
+html.theme-transitioning .site-footer {
+  transition:
+    background-color 440ms var(--ease-apple),
+    border-color 440ms var(--ease-apple),
+    color 440ms var(--ease-apple) !important;
 }
 
 *,
@@ -353,6 +409,29 @@ code {
   gap: 10px;
 }
 
+/* Interruptor Animado Oscuro/Claro en Matriz de Píxeles (Video 8) */
+.theme-toggle-btn {
+  position: relative;
+  width: 68px;
+  height: 34px;
+  padding: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.theme-toggle-canvas {
+  width: 84px;
+  height: 48px;
+  margin: -7px -8px;
+  display: block;
+  pointer-events: none;
+}
+
 .cmd-trigger {
   display: inline-flex;
   align-items: center;
@@ -541,8 +620,8 @@ code {
 }
 
 .btn-primary:hover {
-  background-color: #DCDCE0;
-  border-color: #DCDCE0;
+  background-color: var(--accent-solid-hover);
+  border-color: var(--accent-solid-hover);
 }
 
 .btn-secondary {
@@ -1641,7 +1720,7 @@ code {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(0, 0, 0, 0.86);
+  background-color: var(--backdrop-overlay);
   z-index: 200;
   display: flex;
   align-items: center;
@@ -1971,8 +2050,8 @@ code {
 }
 
 .skill-matrix-card {
-  background-color: #121214;
-  border: 1px solid #262629;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 20px;
   padding: 32px 34px 24px;
   margin-bottom: 32px;
@@ -2125,8 +2204,8 @@ code {
 
 .matrix-legend-item:hover,
 .matrix-legend-item.is-highlighted {
-  background-color: #1E1E22;
-  border-color: #323238;
+  background-color: var(--bg-elevated);
+  border-color: var(--border-focus);
 }
 
 .matrix-legend-item.is-muted {
@@ -2205,7 +2284,7 @@ code {
   font-size: 0.8rem;
   font-weight: 500;
   color: var(--text-secondary);
-  background-color: #1C1C20;
+  background-color: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   padding: 7px 14px;
   border-radius: 8px;
@@ -2219,7 +2298,7 @@ code {
 
 .matrix-mode-btn:hover {
   color: var(--text-primary);
-  background-color: #25252A;
+  background-color: var(--bg-elevated-hover);
   border-color: var(--border-focus);
 }
 

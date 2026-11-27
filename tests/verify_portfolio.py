@@ -79,6 +79,8 @@ def main() -> int:
         "skill-matrix-canvas",
         "matrix-legend-grid",
         "matrix-rescan-btn",
+        "theme-toggle-btn",
+        "theme-toggle-canvas",
         "data-reveal",
         "data-copy",
     ]
@@ -101,6 +103,12 @@ def main() -> int:
     # 6b. Verify continuous internal pixel dot motion (runners + time-varying spatial wave, not static mask)
     if "runners" not in js or "flowField" not in js:
         errors.append("Missing continuous internal dot motion (runners / flowField) in setupSkillPixelMatrix")
+
+    # 6c. Verify Apple Light theme tokens and pixel-swarm theme switch engine
+    if 'html[data-theme="light"]' not in css or "#1d1d1f" not in css.lower():
+        errors.append("Missing Apple Light theme tokens (html[data-theme='light'], #1D1D1F) in styles.css")
+    if "setupPixelThemeSwitch" not in js:
+        errors.append("Missing setupPixelThemeSwitch implementation in app.js")
 
     # 7. No raw Markdown backticks leaked inside visible HTML content
     if re.search(r"`[^`]+`", html):
