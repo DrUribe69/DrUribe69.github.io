@@ -977,12 +977,25 @@ function setupSkillPixelMatrix() {
     lastTime: performance.now(),
     particles: [],
     segmentBounds: [],
-    items: SKILL_MATRIX_ITEMS.map((item) => ({
+    items: SKILL_MATRIX_ITEMS.map((item, idx) => ({
       ...item,
       currentWeight: item.weight,
       targetWeight: item.weight,
       focusAlpha: 1,
+      hoverMix: 0,
       isShrinking: false,
+      runners: Array.from({ length: 5 }, (_, k) => {
+        const seed = (idx + 1) * 13 + (k + 1) * 29;
+        const angle = ((seed * 47) % 360) * (Math.PI / 180);
+        const speed = 0.22 + ((seed * 19) % 18) * 0.014;
+        return {
+          u: ((seed * 31) % 84) / 100 + 0.08,
+          v: ((seed * 53) % 76) / 100 + 0.12,
+          vu: Math.cos(angle) * speed * 1.15,
+          vv: Math.sin(angle) * speed * 1.35,
+          brightness: 0.82 + (k % 3) * 0.09,
+        };
+      }),
     })),
   };
 
@@ -1261,6 +1274,30 @@ function setupSkillPixelMatrix() {
 
       const targetAlpha = activeIdx === -1 ? 1 : activeIdx === idx ? 1 : 0.24;
       item.focusAlpha += (targetAlpha - item.focusAlpha) * Math.min(1, dt * 14);
+
+      const targetHover = activeIdx === idx ? 1 : 0;
+      item.hoverMix += (targetHover - item.hoverMix) * Math.min(1, dt * 11);
+
+      if (!prefersReduced) {
+        item.runners.forEach((runner) => {
+          runner.u += runner.vu * dt;
+          runner.v += runner.vv * dt;
+          if (runner.u < 0.04) {
+            runner.u = 0.04;
+            runner.vu = Math.abs(runner.vu);
+          } else if (runner.u > 0.96) {
+            runner.u = 0.96;
+            runner.vu = -Math.abs(runner.vu);
+          }
+          if (runner.v < 0.08) {
+            runner.v = 0.08;
+            runner.vv = Math.abs(runner.vv);
+          } else if (runner.v > 0.92) {
+            runner.v = 0.92;
+            runner.vv = -Math.abs(runner.vv);
+          }
+        });
+      }
     });
 
     if (weightsChanging && !state.isScanning) {
@@ -1341,23 +1378,39 @@ function setupSkillPixelMatrix() {
     }));
 
     const frontierX = cursorPx;
+    const tSec = prefersReduced ? 0 : now * 0.001;
 
-    // 3. Pintar tinte interior y micro-píxeles tipo Halftone por segmento
+    // 3. Pintar tinte interior y calcular posiciones de paquetes de datos móviles (runners) por segmento
     visibleSegments.forEach((seg) => {
-      const { item, idx, x0, x1 } = seg;
+      const { item, x0, x1, widthPx } = seg;
       const [cr, cg, cb] = item.rgb;
-      const isFocused = activeIdx === idx;
-      const baseTint = isFocused ? 0.14 : 0.07;
+      const baseTint = 0.06 + 0.09 * item.hoverMix;
 
       ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${(baseTint * item.focusAlpha).toFixed(3)})`;
-      ctx.fillRect(x0, barTop, x1 - x0, barHeight);
+      ctx.fillRect(x0, barTop, widthPx, barHeight);
+
+      const cMin = Math.max(0, Math.ceil((x0 - gridStartX) / pitch));
+      const cMax = Math.min(cols - 1, Math.floor((x1 - gridStartX) / pitch));
+      const colSpan = Math.max(1, cMax - cMin);
+
+      seg.runnerCells = item.runners.map((rn) => {
+        const headC = cMin + Math.round(rn.u * colSpan);
+        const headR = 1 + Math.round(rn.v * Math.max(1, rows - 3));
+        const tailC = headC - Math.sign(rn.vu || 1);
+        const tailR = headR - Math.sign(rn.vv || 1);
+        return { headC, headR, tailC, tailR, brightness: rn.brightness };
+      });
+
+      // Núcleo especular móvil cuando el recuadro está activo (hover/click)
+      seg.specC = cMin + (0.5 + 0.34 * Math.sin(tSec * 1.9 + seg.idx * 1.3)) * colSpan;
+      seg.specR = (0.52 + 0.32 * Math.cos(tSec * 1.5 + seg.idx * 2.1)) * (rows - 1);
 
       if (item.isShrinking) {
         spawnDisintegrationParticles(x0, x1, barTop, barHeight, item);
       }
     });
 
-    // Celdas encendidas dentro de cada recuadro
+    // Celdas dinámicas en movimiento continuo dentro de cada recuadro
     for (let c = 0; c < cols; c++) {
       const cx = gridStartX + c * pitch;
       const center = cx + cell * 0.5;
@@ -1372,34 +1425,72 @@ function setupSkillPixelMatrix() {
       }
       if (!matchedSeg) continue;
 
-      const { item, idx, x1 } = matchedSeg;
-      const isFocused = activeIdx === idx;
+      const { item, idx, x1, runnerCells, specC, specR } = matchedSeg;
+      const hMix = item.hoverMix;
       const distScanFront = state.isScanning ? frontierX - center : 999;
-      const scanHot = distScanFront >= 0 && distScanFront < 36 ? Math.pow(1 - distScanFront / 36, 1.5) : 0;
+      const scanHot = distScanFront >= 0 && distScanFront < 38 ? Math.pow(1 - distScanFront / 38, 1.5) : 0;
       const shrinkDist = item.isShrinking ? x1 - center : 999;
       const shrinkHot = shrinkDist >= 0 && shrinkDist < 14 ? Math.pow(1 - shrinkDist / 14, 1.4) : 0;
-      const whiteMix = Math.max(scanHot, shrinkHot);
+
+      const dirX = (idx % 2 === 0 ? 1 : -1) * (1.35 + (idx % 3) * 0.28);
+      const dirY = (idx % 3 === 0 ? -1 : 1) * (1.15 + (idx % 2) * 0.35);
 
       for (let r = 0; r < rows; r++) {
         const hash = (((c + 11) * 73856093) ^ ((r + 7) * 19349663) ^ ((idx + 3) * 83492791)) >>> 0;
         const rand = (hash % 1000) / 1000;
 
-        let threshold = 0.38;
-        if (r === 0 || r === rows - 1) threshold = 0.82;
-        else if (r === 1 || r === rows - 2) threshold = 0.52;
-        if (isFocused) threshold += 0.14;
-        if (whiteMix > 0.15) threshold = Math.max(threshold, 0.9);
+        // Campo de ondas 2D en movimiento continuo + grano espacial para bordes pixelados vivos
+        const w1 = Math.sin(c * 0.36 - tSec * dirX * 2.15 + idx * 1.9);
+        const w2 = Math.cos(r * 0.44 + tSec * dirY * 1.8 + c * 0.16 - idx * 2.4);
+        const w3 = Math.sin((c * 0.24 - r * 0.31) + tSec * 2.5 + idx * 1.1);
+        const waveNorm = (w1 + w2 + w3 + 3) / 6;
+        const flowField = waveNorm * 0.75 + rand * 0.25;
 
-        if (rand > threshold) continue;
+        // Umbral por fila: bordes superior/inferior densos y centro con olas + espacio para runners
+        let cutoff = 0.61 - hMix * 0.33;
+        if (r === 0 || r === rows - 1) {
+          cutoff = 0.23 - hMix * 0.12;
+        } else if (r === 1 || r === rows - 2) {
+          cutoff = 0.45 - hMix * 0.22;
+        }
 
-        const tier = (hash >> 4) % 4;
-        let intensity = tier === 0 ? 0.98 : tier === 1 ? 0.72 : tier === 2 ? 0.46 : 0.28;
-        if (r === 0 || r === rows - 1) intensity = Math.max(intensity, 0.78);
+        // Comprobar si pasa un paquete de datos móvil (runner) por esta celda (c, r)
+        let runnerBoost = 0;
+        for (let k = 0; k < runnerCells.length; k++) {
+          const rc = runnerCells[k];
+          if (c === rc.headC && r === rc.headR) {
+            runnerBoost = Math.max(runnerBoost, rc.brightness);
+          } else if (c === rc.tailC && r === rc.tailR) {
+            runnerBoost = Math.max(runnerBoost, rc.brightness * 0.48);
+          }
+        }
 
-        const shimmer = prefersReduced
-          ? 1
-          : 0.86 + 0.14 * Math.sin(now * 0.0028 + (hash % 89));
-        let alpha = Math.min(1, intensity * shimmer * item.focusAlpha * (isFocused ? 1.22 : 1));
+        // Brillo especular móvil en hover (núcleo claro que recorre el bloque activo)
+        let hoverSpec = 0;
+        if (hMix > 0.02) {
+          const dc = c - specC;
+          const dr = r - specR;
+          const dist = Math.sqrt(dc * dc + dr * dr);
+          if (dist < 6.5) {
+            hoverSpec = Math.pow(1 - dist / 6.5, 1.7) * 0.48 * hMix;
+          }
+        }
+
+        const whiteMix = Math.min(1, Math.max(scanHot, shrinkHot, hoverSpec));
+        const isLitByWave = flowField >= cutoff;
+        const isLitByFront = whiteMix > 0.16;
+
+        if (!isLitByWave && runnerBoost === 0 && !isLitByFront) continue;
+
+        let intensity = 0.25;
+        if (isLitByWave) {
+          const excess = Math.min(1, (flowField - cutoff) / Math.max(0.12, 1 - cutoff));
+          intensity = 0.26 + excess * 0.72;
+          if (r === 0 || r === rows - 1) intensity = Math.max(intensity, 0.72 * waveNorm + 0.25);
+        }
+        intensity = Math.max(intensity, runnerBoost);
+
+        let alpha = Math.min(1, intensity * item.focusAlpha * (1 + 0.24 * hMix));
         if (whiteMix > 0) alpha = Math.max(alpha, whiteMix * 0.98);
 
         const pr = Math.round(item.rgb[0] + (255 - item.rgb[0]) * whiteMix);
@@ -1411,15 +1502,21 @@ function setupSkillPixelMatrix() {
       }
     }
 
-    // 4. Bordes perimetrales finos de cada recuadro + línea blanca láser de desintegración + etiquetas PY/DJ/etc.
+    // 4. Bordes perimetrales finos de cada recuadro + halo sutil en hover + etiquetas PY/DJ/etc.
     visibleSegments.forEach((seg, vIdx) => {
       const { item, idx, x0, x1, widthPx } = seg;
       const isFirst = vIdx === 0;
       const isLast = vIdx === visibleSegments.length - 1;
       const isFocused = activeIdx === idx;
-      const strokeAlpha = (isFocused ? 0.98 : 0.68) * item.focusAlpha;
+      const hMix = item.hoverMix;
+      const strokeAlpha = (0.68 + 0.3 * hMix) * item.focusAlpha;
 
-      ctx.lineWidth = isFocused ? 1.6 : 1.15;
+      ctx.save();
+      if (hMix > 0.08) {
+        ctx.shadowColor = `rgba(${item.rgb[0]}, ${item.rgb[1]}, ${item.rgb[2]}, ${(0.55 * hMix).toFixed(3)})`;
+        ctx.shadowBlur = 10 * hMix;
+      }
+      ctx.lineWidth = 1.15 + 0.5 * hMix;
       ctx.strokeStyle = `rgba(${item.rgb[0]}, ${item.rgb[1]}, ${item.rgb[2]}, ${strokeAlpha.toFixed(3)})`;
       drawSegmentStroke(
         ctx,
@@ -1430,6 +1527,7 @@ function setupSkillPixelMatrix() {
         isFirst ? barRadius - 1 : 0,
         isLast ? barRadius - 1 : 0
       );
+      ctx.restore();
 
       if (item.isShrinking) {
         ctx.fillStyle = "rgba(255, 255, 255, 0.95)";

@@ -98,6 +98,10 @@ def main() -> int:
         if re.search(r"\b(DIAN|RIPS)\b", matrix_block, re.IGNORECASE):
             errors.append("SKILL_MATRIX_ITEMS must not include DIAN or RIPS per user instruction")
 
+    # 6b. Verify continuous internal pixel dot motion (runners + time-varying spatial wave, not static mask)
+    if "runners" not in js or "flowField" not in js:
+        errors.append("Missing continuous internal dot motion (runners / flowField) in setupSkillPixelMatrix")
+
     # 7. No raw Markdown backticks leaked inside visible HTML content
     if re.search(r"`[^`]+`", html):
         errors.append("Found raw Markdown backticks in index.html; use <code> tags instead")
