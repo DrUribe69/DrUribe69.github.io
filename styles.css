@@ -87,6 +87,11 @@ html.theme-transitioning .inspector-footer,
 html.theme-transitioning .spec-strip,
 html.theme-transitioning .bento-card,
 html.theme-transitioning .skill-matrix-card,
+html.theme-transitioning .telemetry-dashboard,
+html.theme-transitioning .telemetry-kpi-card,
+html.theme-transitioning .telemetry-chart-panel,
+html.theme-transitioning .telemetry-pipeline-panel,
+html.theme-transitioning .pipeline-stage-card,
 html.theme-transitioning .project-card,
 html.theme-transitioning .project-specs-grid,
 html.theme-transitioning .project-arch-box,
@@ -2313,6 +2318,302 @@ code {
 }
 
 /* ==========================================================================
+   CONSOLA DE TELEMETRÍA & KPIs EN MATRIZ DE PÍXELES (DEV + DATA ANALYST)
+   ========================================================================== */
+
+.telemetry-dashboard {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.telemetry-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.telemetry-actions-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.telemetry-burst-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-inverse);
+  background-color: var(--accent-solid);
+  border: 1px solid var(--accent-solid);
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-micro),
+    border-color var(--duration-fast) var(--ease-micro),
+    transform var(--duration-fast) var(--ease-apple);
+}
+
+.telemetry-burst-btn:hover {
+  background-color: var(--accent-solid-hover);
+  border-color: var(--accent-solid-hover);
+}
+
+.telemetry-burst-btn:active {
+  transform: scale(0.97);
+}
+
+/* 4 Tarjetas KPI con Sparklines en Matriz de Píxeles */
+.telemetry-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.telemetry-kpi-card {
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 18px 18px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  transition:
+    border-color var(--duration-ui) var(--ease-apple),
+    transform var(--duration-ui) var(--ease-apple);
+}
+
+.telemetry-kpi-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+
+.kpi-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kpi-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.kpi-badge {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.kpi-value {
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-sub {
+  font-size: 0.79rem;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+.kpi-spark-canvas {
+  display: block;
+  width: 100%;
+  height: 50px;
+  margin-top: 2px;
+}
+
+/* Gráfico Principal Multicapa de 12 Columnas con Crosshair */
+.telemetry-chart-panel {
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 22px 22px 18px;
+}
+
+.telemetry-panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.telemetry-panel-title {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+.telemetry-layer-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.telemetry-layer-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.telemetry-layer-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.telemetry-chart-readout {
+  min-height: 24px;
+  margin-bottom: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.telemetry-main-canvas {
+  display: block;
+  width: 100%;
+  height: 220px;
+  cursor: crosshair;
+}
+
+.telemetry-axis-labels {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.telemetry-axis-tick {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 3px 2px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-micro),
+    background-color var(--duration-fast) var(--ease-micro);
+}
+
+.telemetry-axis-tick.active,
+.telemetry-axis-tick:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-elevated);
+}
+
+/* Monitor de Pipeline en Tiempo Real */
+.telemetry-pipeline-panel {
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 20px 22px 22px;
+}
+
+.telemetry-throughput-badge {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-primary);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.telemetry-pipeline-canvas {
+  display: block;
+  width: 100%;
+  height: 60px;
+  margin: 12px 0 14px;
+}
+
+.pipeline-stage-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.pipeline-stage-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 12px 14px;
+  transition:
+    border-color 180ms var(--ease-micro),
+    background-color 180ms var(--ease-micro),
+    transform 180ms var(--ease-apple);
+}
+
+.pipeline-stage-card.is-pulsing {
+  border-color: var(--text-primary);
+  background-color: var(--bg-surface-hover);
+  transform: translateY(-2px);
+}
+
+.pipeline-stage-idx {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--text-muted);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.pipeline-stage-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 3px;
+}
+
+.pipeline-stage-meta {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
    RESPONSIVE DESIGN
    ========================================================================== */
 
@@ -2324,6 +2625,13 @@ code {
 }
 
 @media (max-width: 960px) {
+  .telemetry-kpi-grid,
+  .pipeline-stage-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .telemetry-axis-labels {
+    grid-template-columns: repeat(6, 1fr);
+  }
   .matrix-legend-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -2388,11 +2696,17 @@ code {
   .experience-card,
   .copnia-card,
   .cert-list,
-  .skill-matrix-card {
-    padding: 22px;
+  .skill-matrix-card,
+  .telemetry-dashboard {
+    padding: 20px;
   }
-  .matrix-legend-grid {
+  .matrix-legend-grid,
+  .telemetry-kpi-grid,
+  .pipeline-stage-grid {
     grid-template-columns: 1fr;
+  }
+  .telemetry-axis-labels {
+    grid-template-columns: repeat(4, 1fr);
   }
   .experience-timeline {
     padding-left: 24px;

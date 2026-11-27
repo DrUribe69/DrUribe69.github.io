@@ -28,6 +28,7 @@
 
       <nav class="main-nav" aria-label="Navegación Principal">
         <a href="#capacidades" class="nav-link" data-section="capacidades">Capacidades</a>
+        <a href="#telemetria" class="nav-link" data-section="telemetria">Telemetría</a>
         <a href="#proyectos" class="nav-link" data-section="proyectos">Proyectos</a>
         <a href="#experiencia" class="nav-link" data-section="experiencia">Experiencia</a>
         <a href="#credenciales" class="nav-link" data-section="credenciales">Credenciales</a>
@@ -76,10 +77,11 @@
   <nav id="mobile-nav-drawer" class="mobile-nav-drawer" aria-label="Navegación Móvil">
     <div class="mobile-nav-list">
       <a href="#capacidades" class="mobile-nav-link" data-section="capacidades"><span>01 · Capacidades</span><span>→</span></a>
-      <a href="#proyectos" class="mobile-nav-link" data-section="proyectos"><span>02 · Proyectos</span><span>→</span></a>
-      <a href="#experiencia" class="mobile-nav-link" data-section="experiencia"><span>03 · Experiencia</span><span>→</span></a>
-      <a href="#credenciales" class="mobile-nav-link" data-section="credenciales"><span>04 · Credenciales</span><span>→</span></a>
-      <a href="#contacto" class="mobile-nav-link" data-section="contacto"><span>05 · Contacto</span><span>→</span></a>
+      <a href="#telemetria" class="mobile-nav-link" data-section="telemetria"><span>02 · Telemetría &amp; KPIs</span><span>→</span></a>
+      <a href="#proyectos" class="mobile-nav-link" data-section="proyectos"><span>03 · Proyectos</span><span>→</span></a>
+      <a href="#experiencia" class="mobile-nav-link" data-section="experiencia"><span>04 · Experiencia</span><span>→</span></a>
+      <a href="#credenciales" class="mobile-nav-link" data-section="credenciales"><span>05 · Credenciales</span><span>→</span></a>
+      <a href="#contacto" class="mobile-nav-link" data-section="contacto"><span>06 · Contacto</span><span>→</span></a>
     </div>
     <div class="mobile-nav-actions">
       <button type="button" class="btn btn-secondary btn-sm" onclick="closeMobileMenu(); openSpotlight();">
@@ -99,28 +101,28 @@
         <div class="hero-layout">
           <div class="hero-copy" data-reveal>
             <div class="hero-meta-bar">
-              <span class="meta-pill"><strong>INGENIERO DE SISTEMAS</strong> · UNISANGIL</span>
-              <span class="meta-pill">DATOS · INTEROPERABILIDAD · FULL STACK</span>
+              <span class="meta-pill"><strong>DESARROLLADOR FULL STACK</strong> · ANALISTA DE DATOS</span>
+              <span class="meta-pill">INGENIERO DE SISTEMAS · UNISANGIL</span>
               <span class="meta-pill">BOGOTÁ / BOYACÁ, COLOMBIA</span>
             </div>
 
             <h1 class="hero-title">
-              Ingeniería de datos, sistemas transaccionales y software a escala.
+              Desarrollo de software Full Stack, sistemas transaccionales y analítica de datos.
             </h1>
 
             <p class="hero-lead">
-              Ingeniero de Sistemas titulado con experiencia comprobada en <strong>análisis e ingeniería de datos (SQL, Python ETL, Power BI)</strong>, interoperabilidad normativa en salud y facturación electrónica (<strong>RIPS MinSalud y XML UBL 2.1 DIAN</strong>), operación de infraestructura crítica bancaria y estatal (proyectos asociados a <strong>IBM</strong>) y arquitectura de software <strong>Full Stack con Django, FastAPI, Vue 3 y LangChain</strong>.
+              Ingeniero de Sistemas titulado enfocado primero en <strong>arquitectura y desarrollo de software Full Stack (Python, Django, DRF, FastAPI, Vue 3, TypeScript, React y LangChain)</strong>, y segundo en <strong>ingeniería y análisis de datos (SQL avanzado, ETL con Pandas, Power BI y Tableau)</strong>, respaldado por operación crítica bancaria/estatal (proyectos asociados a <strong>IBM</strong>) e interoperabilidad normativa.
             </p>
 
             <div class="hero-cta-group">
               <a href="#proyectos" class="btn btn-primary">
-                Explorar Repositorios <span class="arrow-shift">→</span>
+                Explorar Sistemas y Código <span class="arrow-shift">→</span>
               </a>
-              <a href="https://tramites.copnia.gov.co/Copnia_Microsite/CertificateOfGoodStanding/WaterMarkmethod?CertificateNumber=151122-0825179%20STD" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-                Verificar COPNIA
+              <a href="#telemetria" class="btn btn-secondary">
+                Ver Dashboard de KPIs <span class="arrow-shift">→</span>
               </a>
               <button type="button" class="btn btn-ghost" onclick="openSpotlight()">
-                Paleta de Comandos <kbd class="kbd-hint">Ctrl K</kbd>
+                Comandos <kbd class="kbd-hint">Ctrl K</kbd>
               </button>
             </div>
           </div>
@@ -140,8 +142,8 @@
             <div class="inspector-tabs" role="tablist" aria-label="Vistas del inspector">
               <div class="inspector-tab-indicator" id="inspector-tab-indicator" aria-hidden="true"></div>
               <button type="button" class="inspector-tab active" role="tab" aria-selected="true" data-inspector-tab="perfil">Perfil</button>
-              <button type="button" class="inspector-tab" role="tab" aria-selected="false" data-inspector-tab="datos">Datos</button>
               <button type="button" class="inspector-tab" role="tab" aria-selected="false" data-inspector-tab="stack">Stack</button>
+              <button type="button" class="inspector-tab" role="tab" aria-selected="false" data-inspector-tab="datos">Datos</button>
               <button type="button" class="inspector-tab" role="tab" aria-selected="false" data-inspector-tab="copnia">COPNIA</button>
             </div>
 
@@ -156,8 +158,12 @@
                     </span>
                   </div>
                   <div class="telemetry-row">
-                    <span class="telemetry-key">Rol Actual</span>
-                    <span class="telemetry-val">Analista de Datos · Sector Salud</span>
+                    <span class="telemetry-key">Perfil #1</span>
+                    <span class="telemetry-val">Desarrollador Software Full Stack</span>
+                  </div>
+                  <div class="telemetry-row">
+                    <span class="telemetry-key">Perfil #2</span>
+                    <span class="telemetry-val">Analista e Ingeniero de Datos</span>
                   </div>
                   <div class="telemetry-row">
                     <span class="telemetry-key">Experiencia IBM</span>
@@ -363,54 +369,7 @@
         <div class="bento-grid">
           <article class="bento-card" data-reveal data-delay="1">
             <div>
-              <span class="bento-index">ESPECIFICACIÓN 01 · DATA ENGINEERING &amp; BI</span>
-              <h3 class="bento-title">Ingeniería y Análisis de Datos</h3>
-              <p class="bento-description">
-                Extracción, limpieza, depuración y cruce masivo de datos desde Historiales Clínicos Electrónicos (HCE), facturación, laboratorio y farmacia. Diseño de tableros gerenciales para auditoría clínica, financiera y presupuestal.
-              </p>
-            </div>
-            <div class="bento-footer">
-              <div class="tag-list">
-                <span class="tech-tag">SQL Avanzado</span>
-                <span class="tech-tag">PostgreSQL</span>
-                <span class="tech-tag">SQL Server</span>
-                <span class="tech-tag">MySQL</span>
-                <span class="tech-tag">Python (Pandas / ETL)</span>
-                <span class="tech-tag">Power BI</span>
-                <span class="tech-tag">Tableau</span>
-              </div>
-              <button type="button" class="bento-jump-btn" onclick="jumpToSection('experiencia')">
-                Ver experiencia en ESE Hospital y ORINTECH <span class="arrow-shift">→</span>
-              </button>
-            </div>
-          </article>
-
-          <article class="bento-card" data-reveal data-delay="2">
-            <div>
-              <span class="bento-index">ESPECIFICACIÓN 02 · INTEROPERABILITY &amp; COMPLIANCE</span>
-              <h3 class="bento-title">Interoperabilidad y Normativa</h3>
-              <p class="bento-description">
-                Automatización mediante scripts en Python para el diagnóstico, validación y corrección masiva de estructuras XML de Facturación Electrónica bajo estándar UBL 2.1 (DIAN) y reportes normativos JSON/RIPS del Ministerio de Salud.
-              </p>
-            </div>
-            <div class="bento-footer">
-              <div class="tag-list">
-                <span class="tech-tag">XML UBL 2.1 (DIAN)</span>
-                <span class="tech-tag">JSON / RIPS (MinSalud)</span>
-                <span class="tech-tag">APIs RESTful</span>
-                <span class="tech-tag">SOAP</span>
-                <span class="tech-tag">Validación Estructural</span>
-                <span class="tech-tag">Integridad de Datos</span>
-              </div>
-              <button type="button" class="bento-jump-btn" onclick="jumpToFilter('data-llm')">
-                Ver proyectos de procesamiento documental <span class="arrow-shift">→</span>
-              </button>
-            </div>
-          </article>
-
-          <article class="bento-card" data-reveal data-delay="1">
-            <div>
-              <span class="bento-index">ESPECIFICACIÓN 03 · FULL STACK SOFTWARE</span>
+              <span class="bento-index">ESPECIFICACIÓN 01 · FULL STACK SOFTWARE ENGINEERING</span>
               <h3 class="bento-title">Desarrollo de Software Full Stack</h3>
               <p class="bento-description">
                 Construcción de sistemas transaccionales POS, plataformas de comercio electrónico con pasarelas de pago y ERPs administrativos a medida con arquitecturas monolíticas o desacopladas e instaladores autónomos offline.
@@ -435,8 +394,8 @@
 
           <article class="bento-card" data-reveal data-delay="2">
             <div>
-              <span class="bento-index">ESPECIFICACIÓN 04 · AUTOMATION, INFRASTRUCTURE &amp; LLM PIPELINES</span>
-              <h3 class="bento-title">Automatización, Infraestructura y Flujos LLM</h3>
+              <span class="bento-index">ESPECIFICACIÓN 02 · AUTOMATION, INFRASTRUCTURE &amp; LLM PIPELINES</span>
+              <h3 class="bento-title">Automatización, Arquitectura y Flujos IA</h3>
               <p class="bento-description">
                 Implementación de pipelines documentales con recuperación aumentada (RAG), evaluación estructurada con Pydantic, bots operativos en Telegram, copias de seguridad corporativas automatizadas y gestión de SLA.
               </p>
@@ -455,6 +414,169 @@
               </button>
             </div>
           </article>
+
+          <article class="bento-card" data-reveal data-delay="1">
+            <div>
+              <span class="bento-index">ESPECIFICACIÓN 03 · DATA ANALYTICS, ETL &amp; BI</span>
+              <h3 class="bento-title">Ingeniería y Análisis de Datos</h3>
+              <p class="bento-description">
+                Extracción, limpieza, depuración y cruce masivo de datos desde Historiales Clínicos Electrónicos (HCE), facturación, laboratorio y farmacia. Diseño de tableros gerenciales de KPIs para auditoría clínica, financiera y presupuestal.
+              </p>
+            </div>
+            <div class="bento-footer">
+              <div class="tag-list">
+                <span class="tech-tag">SQL Avanzado</span>
+                <span class="tech-tag">PostgreSQL</span>
+                <span class="tech-tag">SQL Server</span>
+                <span class="tech-tag">MySQL</span>
+                <span class="tech-tag">Python (Pandas / ETL)</span>
+                <span class="tech-tag">Power BI</span>
+                <span class="tech-tag">Tableau</span>
+              </div>
+              <button type="button" class="bento-jump-btn" onclick="jumpToSection('telemetria')">
+                Abrir consola interactiva de KPIs <span class="arrow-shift">→</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="bento-card" data-reveal data-delay="2">
+            <div>
+              <span class="bento-index">ESPECIFICACIÓN 04 · INTEROPERABILITY &amp; COMPLIANCE</span>
+              <h3 class="bento-title">Interoperabilidad y Sistemas Críticos</h3>
+              <p class="bento-description">
+                Automatización mediante scripts en Python para diagnóstico, validación y corrección masiva de estructuras XML UBL 2.1 (Facturación Electrónica DIAN), reportes JSON/RIPS (MinSalud) e integración de APIs empresariales.
+              </p>
+            </div>
+            <div class="bento-footer">
+              <div class="tag-list">
+                <span class="tech-tag">APIs RESTful</span>
+                <span class="tech-tag">SOAP</span>
+                <span class="tech-tag">XML UBL 2.1 (DIAN)</span>
+                <span class="tech-tag">JSON / RIPS</span>
+                <span class="tech-tag">Validación Estructural</span>
+                <span class="tech-tag">Integridad 99% SLA</span>
+              </div>
+              <button type="button" class="bento-jump-btn" onclick="jumpToSection('experiencia')">
+                Ver experiencia en ESE Hospital y ORINTECH <span class="arrow-shift">→</span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONSOLA INTERACTIVA DE TELEMETRÍA & KPIS EN MATRIZ DE PÍXELES -->
+    <section id="telemetria" class="section">
+      <div class="container">
+        <div class="section-header" data-reveal>
+          <span class="section-kicker">02 / TELEMETRÍA DE INGENIERÍA &amp; ANALÍTICA DE DATOS</span>
+          <h2 class="section-title">Consola viva de sistemas, pipelines y KPIs.</h2>
+          <p class="section-subtitle">
+            Alterna entre tu impacto como <strong>Desarrollador de Software Full Stack</strong> y como <strong>Analista de Datos</strong>. Pasa el cursor sobre las columnas de micro-píxeles para inspeccionar cada módulo o dispara una ráfaga en el pipeline.
+          </p>
+        </div>
+
+        <div id="telemetry-dashboard" class="telemetry-dashboard" data-reveal="scale">
+          <!-- BARRA DE MODO Y RÁFAGA -->
+          <div class="telemetry-toolbar">
+            <div class="segmented-control" id="telemetry-mode-control" role="tablist" aria-label="Cambiar vista del dashboard">
+              <div class="segmented-slider" id="telemetry-mode-slider" aria-hidden="true"></div>
+              <button type="button" class="filter-btn active" role="tab" aria-selected="true" data-telemetry-mode="dev">
+                01 · Vista Desarrollador (Software &amp; APIs)
+              </button>
+              <button type="button" class="filter-btn" role="tab" aria-selected="false" data-telemetry-mode="data">
+                02 · Vista Analista de Datos (ETL, SQL &amp; KPIs)
+              </button>
+            </div>
+
+            <div class="telemetry-actions-right">
+              <button type="button" id="telemetry-burst-btn" class="telemetry-burst-btn">
+                <span>▸</span>
+                <span>Simular Carga en Vivo</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 TARJETAS KPI CON SPARKLINES EN MATRIZ DE PÍXELES -->
+          <div class="telemetry-kpi-grid">
+            <article class="telemetry-kpi-card">
+              <div>
+                <div class="kpi-top-row">
+                  <span class="kpi-label" id="telemetry-kpi-label-0">SISTEMAS EN PRODUCCIÓN</span>
+                  <span class="kpi-badge" id="telemetry-kpi-badge-0">FULL STACK</span>
+                </div>
+                <div class="kpi-value" id="telemetry-kpi-val-0">07 Apps</div>
+                <div class="kpi-sub" id="telemetry-kpi-sub-0">POS, E-Commerce, ERP, Web &amp; RAG</div>
+              </div>
+              <canvas class="kpi-spark-canvas" data-spark-idx="0" height="50"></canvas>
+            </article>
+
+            <article class="telemetry-kpi-card">
+              <div>
+                <div class="kpi-top-row">
+                  <span class="kpi-label" id="telemetry-kpi-label-1">MÓDULOS &amp; ENDPOINTS</span>
+                  <span class="kpi-badge" id="telemetry-kpi-badge-1">REST · HTMX</span>
+                </div>
+                <div class="kpi-value" id="telemetry-kpi-val-1">42+ Mód.</div>
+                <div class="kpi-sub" id="telemetry-kpi-sub-1">Ventas, pagos Wompi, envíos y bots</div>
+              </div>
+              <canvas class="kpi-spark-canvas" data-spark-idx="1" height="50"></canvas>
+            </article>
+
+            <article class="telemetry-kpi-card">
+              <div>
+                <div class="kpi-top-row">
+                  <span class="kpi-label" id="telemetry-kpi-label-2">LATENCIA TRANSACCIONAL</span>
+                  <span class="kpi-badge" id="telemetry-kpi-badge-2">P95 ÓPTIMO</span>
+                </div>
+                <div class="kpi-value" id="telemetry-kpi-val-2">38 ms</div>
+                <div class="kpi-sub" id="telemetry-kpi-sub-2"> Consultas indexadas y caché local</div>
+              </div>
+              <canvas class="kpi-spark-canvas" data-spark-idx="2" height="50"></canvas>
+            </article>
+
+            <article class="telemetry-kpi-card">
+              <div>
+                <div class="kpi-top-row">
+                  <span class="kpi-label" id="telemetry-kpi-label-3">CONTINUIDAD &amp; UPTIME</span>
+                  <span class="kpi-badge" id="telemetry-kpi-badge-3">SLA CRÍTICO</span>
+                </div>
+                <div class="kpi-value" id="telemetry-kpi-val-3">99.0%</div>
+                <div class="kpi-sub" id="telemetry-kpi-sub-3">Backups automáticos y modo offline</div>
+              </div>
+              <canvas class="kpi-spark-canvas" data-spark-idx="3" height="50"></canvas>
+            </article>
+          </div>
+
+          <!-- GRÁFICO PRINCIPAL MULTICAPA DE 12 COLUMNAS CON MIRA (CROSSHAIR) -->
+          <div class="telemetry-chart-panel">
+            <div class="telemetry-panel-header">
+              <h3 class="telemetry-panel-title" id="telemetry-chart-title">
+                Distribución de Arquitectura por Módulo Construido (12 Entregas Reales)
+              </h3>
+              <div class="telemetry-layer-legend" id="telemetry-layer-legend"></div>
+            </div>
+
+            <div class="telemetry-chart-readout" id="telemetry-chart-readout" aria-live="polite"></div>
+
+            <canvas id="telemetry-main-canvas" class="telemetry-main-canvas" height="220"></canvas>
+
+            <div class="telemetry-axis-labels" id="telemetry-axis-labels"></div>
+          </div>
+
+          <!-- MONITOR DE PIPELINE EN TIEMPO REAL -->
+          <div class="telemetry-pipeline-panel">
+            <div class="telemetry-panel-header" style="margin-bottom: 4px;">
+              <h3 class="telemetry-panel-title" id="telemetry-pipeline-title">
+                Flujo de Peticiones y Eventos en Tiempo Real
+              </h3>
+              <span class="telemetry-throughput-badge" id="telemetry-throughput-readout">185 ops/s · FLUJO ACTIVO</span>
+            </div>
+
+            <canvas id="telemetry-pipeline-canvas" class="telemetry-pipeline-canvas" height="60"></canvas>
+
+            <div class="pipeline-stage-grid" id="telemetry-stage-grid"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -463,7 +585,7 @@
     <section id="proyectos" class="section">
       <div class="container">
         <div class="section-header" data-reveal>
-          <span class="section-kicker">02 / INGENIERÍA DE SOFTWARE &amp; REPOSITORIOS</span>
+          <span class="section-kicker">03 / INGENIERÍA DE SOFTWARE &amp; REPOSITORIOS</span>
           <h2 class="section-title">Sistemas construidos y documentados.</h2>
           <p class="section-subtitle">
             Explora cada proyecto directamente por pestañas (Resumen, Arquitectura y Árbol de Código) o filtra por dominio técnico. Todos los repositorios cuentan con protocolo de sanitización sin credenciales ni bases privadas.
@@ -1016,7 +1138,7 @@
     <section id="experiencia" class="section">
       <div class="container">
         <div class="section-header" data-reveal>
-          <span class="section-kicker">03 / TRAYECTORIA PROFESIONAL COMPROBABLE</span>
+          <span class="section-kicker">04 / TRAYECTORIA PROFESIONAL COMPROBABLE</span>
           <h2 class="section-title">Experiencia en salud, banca, sector público y educación.</h2>
           <p class="section-subtitle">
             Historial respaldado por certificaciones laborales oficiales en procesamiento de datos clínicos, infraestructura crítica asociada a IBM y desarrollo de software a medida.
@@ -1110,7 +1232,7 @@
     <section id="credenciales" class="section">
       <div class="container">
         <div class="section-header" data-reveal>
-          <span class="section-kicker">04 / FORMACIÓN ACADÉMICA Y REGISTRO OFICIAL</span>
+          <span class="section-kicker">05 / FORMACIÓN ACADÉMICA Y REGISTRO OFICIAL</span>
           <h2 class="section-title">Ingeniería titulada y formación continua.</h2>
           <p class="section-subtitle">
             Título universitario avalado y Matrícula Profesional expedida por el Consejo Profesional Nacional de Ingeniería (COPNIA).
@@ -1207,7 +1329,7 @@
     <section id="contacto" class="section" style="border-bottom: none;">
       <div class="container">
         <div class="section-header" data-reveal>
-          <span class="section-kicker">05 / CONTACTO DIRECTO</span>
+          <span class="section-kicker">06 / CONTACTO DIRECTO</span>
           <h2 class="section-title">Disponible para proyectos de ingeniería, datos y desarrollo Full Stack.</h2>
           <p class="section-subtitle">
             Comunicación directa para vinculación corporativa, consultoría en interoperabilidad (DIAN / RIPS), ingeniería de datos o desarrollo de sistemas a medida.

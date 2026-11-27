@@ -266,8 +266,9 @@ const PROJECT_SPECS = {
 };
 
 const SPOTLIGHT_ACTIONS = [
-  { group: "Navegación", title: "Ir a Capacidades Técnicas", sub: "01 · Bento Grid de 4 pilares", keywords: "capacidades stack sql python", run: () => jumpToSection("capacidades") },
-  { group: "Navegación", title: "Ir a Proyectos y Repositorios", sub: "02 · 07 sistemas documentados", keywords: "proyectos github repositorios codigo", run: () => jumpToSection("proyectos") },
+  { group: "Navegación", title: "Ir a Capacidades Técnicas", sub: "01 · Matriz de 9 tecnologías y Bento Grid", keywords: "capacidades stack sql python", run: () => jumpToSection("capacidades") },
+  { group: "Navegación", title: "Ir a Consola de Telemetría & KPIs", sub: "02 · Dashboard interactivo Desarrollador / Datos", keywords: "telemetria kpis dashboard metricas etl", run: () => jumpToSection("telemetria") },
+  { group: "Navegación", title: "Ir a Proyectos y Repositorios", sub: "03 · 07 sistemas documentados", keywords: "proyectos github repositorios codigo", run: () => jumpToSection("proyectos") },
   { group: "Navegación", title: "Ir a Experiencia Profesional", sub: "03 · Hospital, ORINTECH IBM, Docencia", keywords: "experiencia trabajo hospital ibm orintech av villas", run: () => jumpToSection("experiencia") },
   { group: "Navegación", title: "Ir a Credenciales y COPNIA", sub: "04 · Título UNISANGIL & Certificaciones", keywords: "credenciales copnia titulo certificaciones udemy mintic", run: () => jumpToSection("credenciales") },
   { group: "Navegación", title: "Ir a Contacto Directo", sub: "05 · Correo, WhatsApp y Ubicación", keywords: "contacto correo telefono whatsapp", run: () => jumpToSection("contacto") },
@@ -464,7 +465,7 @@ function setupMetricCounters() {
 function setupScrollTelemetry() {
   const progressBar = document.getElementById("reading-progress");
   const navLinks = document.querySelectorAll(".nav-link[data-section], .mobile-nav-link[data-section]");
-  const sections = ["capacidades", "proyectos", "experiencia", "credenciales", "contacto"]
+  const sections = ["capacidades", "telemetria", "proyectos", "experiencia", "credenciales", "contacto"]
     .map((id) => document.getElementById(id))
     .filter(Boolean);
 
@@ -2133,6 +2134,920 @@ function setupPixelThemeSwitch() {
 }
 
 /* ==========================================================================
+   CONSOLA DE TELEMETRÍA & KPIS EN MATRIZ DE PÍXELES (DEV #1 + DATA #2)
+   ========================================================================== */
+
+const TELEMETRY_MODES = {
+  dev: {
+    chartTitle: "Distribución de Arquitectura por Módulo Construido (12 Entregas Reales)",
+    pipelineTitle: "Flujo de Peticiones, Webhooks y Eventos de Software en Tiempo Real",
+    baseOps: 185,
+    burstOps: 1420,
+    opsUnit: "ops/s · ARQUITECTURA FULL STACK",
+    kpis: [
+      {
+        label: "SISTEMAS EN PRODUCCIÓN",
+        badge: "FULL STACK",
+        val: "07 Apps",
+        burstVal: "07 Activas",
+        sub: "POS, E-Commerce, ERP, Web & RAG",
+        hex: "#4A8FE7",
+        rgb: [74, 143, 231],
+        curve: [0.42, 0.48, 0.55, 0.52, 0.64, 0.7, 0.68, 0.78, 0.82, 0.88, 0.92, 0.96],
+      },
+      {
+        label: "MÓDULOS & ENDPOINTS",
+        badge: "REST · HTMX",
+        val: "42+ Mód.",
+        burstVal: "58 req/s",
+        sub: "Ventas, pagos Wompi, envíos y bots",
+        hex: "#52C465",
+        rgb: [82, 196, 101],
+        curve: [0.35, 0.44, 0.5, 0.58, 0.62, 0.69, 0.74, 0.72, 0.81, 0.86, 0.9, 0.95],
+      },
+      {
+        label: "LATENCIA TRANSACCIONAL",
+        badge: "P95 ÓPTIMO",
+        val: "38 ms",
+        burstVal: "24 ms",
+        sub: "Consultas indexadas y caché local",
+        hex: "#4BC0D9",
+        rgb: [75, 192, 217],
+        curve: [0.68, 0.62, 0.65, 0.58, 0.54, 0.59, 0.52, 0.48, 0.51, 0.46, 0.44, 0.42],
+      },
+      {
+        label: "CONTINUIDAD & UPTIME",
+        badge: "SLA CRÍTICO",
+        val: "99.0%",
+        burstVal: "99.9%",
+        sub: "Backups automáticos y modo offline",
+        hex: "#8B5CF6",
+        rgb: [139, 92, 246],
+        curve: [0.84, 0.86, 0.88, 0.87, 0.9, 0.91, 0.92, 0.94, 0.93, 0.95, 0.96, 0.98],
+      },
+    ],
+    layers: [
+      { name: "Backend (Django / FastAPI)", hex: "#4A8FE7", rgb: [74, 143, 231] },
+      { name: "Frontend (Vue 3 / TS / HTMX)", hex: "#4BC0D9", rgb: [75, 192, 217] },
+      { name: "Integraciones (Wompi / POS / Bots)", hex: "#52C465", rgb: [82, 196, 101] },
+    ],
+    columns: [
+      { tick: "POS Ventas", full: "Mantecados · Motor POS HTMX", vals: [38, 28, 24] },
+      { tick: "POS Caja", full: "Mantecados · Arqueo & Auth PIN", vals: [40, 24, 20] },
+      { tick: "ESC/POS", full: "Mantecados · Driver Térmico 80mm", vals: [34, 14, 38] },
+      { tick: "Bot TG", full: "Mantecados · Notificador Telegram", vals: [32, 16, 36] },
+      { tick: "DRF API", full: "Celulares · API RESTful Catálogo", vals: [44, 22, 26] },
+      { tick: "Wompi", full: "Celulares · Webhooks Pasarela", vals: [36, 18, 40] },
+      { tick: "Envía/TCC", full: "Celulares · Cotizador Logístico", vals: [35, 20, 37] },
+      { tick: "Vue SPA", full: "Celulares · Storefront Vue 3 + Pinia", vals: [22, 48, 22] },
+      { tick: "Gym Core", full: "The Brother's Gym · Membresías", vals: [42, 28, 20] },
+      { tick: "Gym PDF", full: "The Brother's Gym · Analítica & Build", vals: [36, 30, 26] },
+      { tick: "Hashi GPS", full: "HASHI · Vue 3 + TypeScript + GPS", vals: [18, 52, 22] },
+      { tick: "RAG IA", full: "LangChain · Evaluador CV & Pydantic", vals: [44, 22, 28] },
+    ],
+    stages: [
+      { idx: "ETAPA 01 · CLIENTE", name: "SPA Vue 3 / Terminal POS", meta: "UI Reactiva · TypeScript · HTMX" },
+      { idx: "ETAPA 02 · SERVIDOR", name: "API Django / FastAPI", meta: "Auth · Serializers · Middlewares" },
+      { idx: "ETAPA 03 · PERSISTENCIA", name: "PostgreSQL / SQLite", meta: "Transacciones ACID · Backups" },
+      { idx: "ETAPA 04 · INTEGRACIÓN", name: "Wompi / Envía / ESC-POS", meta: "Webhooks · Bots · Impresión" },
+    ],
+  },
+  data: {
+    chartTitle: "Volumen y Calidad Analítica por Flujo de Datos (12 Procesos Reales)",
+    pipelineTitle: "Ingesta, Transformación Python ETL y Despliegue de KPIs en Tiempo Real",
+    baseOps: 4800,
+    burstOps: 36400,
+    opsUnit: "filas/s · PIPELINE ETL & SQL",
+    kpis: [
+      {
+        label: "FUENTES INTEGRADAS",
+        badge: "SQL · HCE",
+        val: "12+ Ftes.",
+        burstVal: "12 Activas",
+        sub: "HCE, facturación, farmacia y lab.",
+        hex: "#D9579F",
+        rgb: [217, 87, 159],
+        curve: [0.4, 0.46, 0.54, 0.6, 0.66, 0.72, 0.75, 0.8, 0.85, 0.88, 0.93, 0.96],
+      },
+      {
+        label: "INTEGRIDAD Y LIMPIEZA",
+        badge: "PANDAS ETL",
+        val: "99.4%",
+        burstVal: "99.8%",
+        sub: "Deduplicación y cruce referencial",
+        hex: "#4A8FE7",
+        rgb: [74, 143, 231],
+        curve: [0.62, 0.68, 0.72, 0.76, 0.8, 0.83, 0.86, 0.89, 0.91, 0.94, 0.96, 0.98],
+      },
+      {
+        label: "INDICADORES & TABLEROS",
+        badge: "POWER BI",
+        val: "24+ KPIs",
+        burstVal: "Live Sync",
+        sub: "Estancia, ocupación, SLA y costos",
+        hex: "#E5B842",
+        rgb: [229, 184, 66],
+        curve: [0.32, 0.4, 0.48, 0.55, 0.61, 0.68, 0.74, 0.79, 0.84, 0.89, 0.92, 0.97],
+      },
+      {
+        label: "VALIDACIÓN ESTRUCTURAL",
+        badge: "XML · JSON",
+        val: "100%",
+        burstVal: "0 Rechazos",
+        sub: "Esquemas normativos y Pydantic",
+        hex: "#52C465",
+        rgb: [82, 196, 101],
+        curve: [0.75, 0.78, 0.82, 0.85, 0.88, 0.9, 0.92, 0.94, 0.95, 0.97, 0.98, 1.0],
+      },
+    ],
+    layers: [
+      { name: "Extracción & Cruce SQL", hex: "#D9579F", rgb: [217, 87, 159] },
+      { name: "Transformación Python ETL", hex: "#4A8FE7", rgb: [74, 143, 231] },
+      { name: "Visualización BI & KPIs", hex: "#E5B842", rgb: [229, 184, 66] },
+    ],
+    columns: [
+      { tick: "HCE Clín.", full: "Hospital · Historiales Clínicos HCE", vals: [42, 32, 22] },
+      { tick: "Facturac.", full: "Hospital · Cruce Contable & Glosas", vals: [38, 34, 24] },
+      { tick: "Laborat.", full: "Hospital · Registros de Laboratorio", vals: [36, 30, 22] },
+      { tick: "Farmacia", full: "Hospital · Costos e Insumos Médicos", vals: [34, 32, 28] },
+      { tick: "Estancia", full: "BI Clínico · Estancia Hospitalaria", vals: [28, 30, 38] },
+      { tick: "Quirófano", full: "BI Clínico · Ocupación Quirófanos", vals: [26, 28, 40] },
+      { tick: "Reingreso", full: "BI Clínico · Patrones de Riesgo", vals: [30, 34, 32] },
+      { tick: "Esquemas", full: "Interoperabilidad · Validación XML", vals: [24, 48, 22] },
+      { tick: "Calidad", full: "Interoperabilidad · Estructuras JSON", vals: [26, 46, 22] },
+      { tick: "Backups", full: "ORINTECH IBM · Migración & Respaldo", vals: [44, 36, 16] },
+      { tick: "SLA TI", full: "ORINTECH IBM · Analítica Incidentes", vals: [30, 28, 36] },
+      { tick: "Excel ETL", full: "ERP Gym · Migración OpenPyXL -> SQL", vals: [32, 44, 18] },
+    ],
+    stages: [
+      { idx: "ETAPA 01 · INGESTA", name: "Bases SQL & HCE", meta: "PostgreSQL · SQL Server · Excel" },
+      { idx: "ETAPA 02 · PROCESAMIENTO", name: "Python ETL (Pandas)", meta: "Limpieza · Cruce · Deduplicación" },
+      { idx: "ETAPA 03 · CALIDAD", name: "Validación Estructural", meta: "Integridad · Reglas · Pydantic" },
+      { idx: "ETAPA 04 · DECISIÓN", name: "Power BI & Tableau", meta: "KPIs Directivos · Auditoría SLA" },
+    ],
+  },
+};
+
+function setupTelemetryDashboard() {
+  const root = document.getElementById("telemetry-dashboard");
+  const mainCanvas = document.getElementById("telemetry-main-canvas");
+  const pipeCanvas = document.getElementById("telemetry-pipeline-canvas");
+  const sparkCanvases = Array.from(document.querySelectorAll(".kpi-spark-canvas"));
+  const modeBtns = Array.from(document.querySelectorAll("[data-telemetry-mode]"));
+  const modeSlider = document.getElementById("telemetry-mode-slider");
+  const burstBtn = document.getElementById("telemetry-burst-btn");
+  const legendEl = document.getElementById("telemetry-layer-legend");
+  const readoutEl = document.getElementById("telemetry-chart-readout");
+  const axisEl = document.getElementById("telemetry-axis-labels");
+  const stageGridEl = document.getElementById("telemetry-stage-grid");
+  const chartTitleEl = document.getElementById("telemetry-chart-title");
+  const pipeTitleEl = document.getElementById("telemetry-pipeline-title");
+  const throughputEl = document.getElementById("telemetry-throughput-readout");
+
+  if (!root || !mainCanvas || !pipeCanvas) return;
+  const mainCtx = mainCanvas.getContext("2d");
+  const pipeCtx = pipeCanvas.getContext("2d");
+  if (!mainCtx || !pipeCtx) return;
+
+  const prefersReduced =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const state = {
+    mode: "dev",
+    inView: true,
+    hoveredCol: -1,
+    lockedCol: -1,
+    burstTimer: 0,
+    lastTime: performance.now(),
+    dpr: Math.min(window.devicePixelRatio || 1, 2),
+    mainW: 800,
+    mainH: 220,
+    pipeW: 800,
+    pipeH: 60,
+    sparks: sparkCanvases.map((cv) => ({
+      canvas: cv,
+      ctx: cv.getContext("2d"),
+      w: 220,
+      h: 50,
+      curCurve: TELEMETRY_MODES.dev.kpis[0].curve.slice(),
+      targetCurve: TELEMETRY_MODES.dev.kpis[0].curve.slice(),
+      rgb: TELEMETRY_MODES.dev.kpis[0].rgb,
+    })),
+    colBars: TELEMETRY_MODES.dev.columns.map((col) => ({
+      cur: col.vals.slice(),
+      target: col.vals.slice(),
+      focusAlpha: 1,
+      bounds: { x0: 0, x1: 0 },
+    })),
+    particles: [],
+    packets: [],
+  };
+
+  // Inicializar paquetes continuos en el pipeline
+  for (let i = 0; i < 10; i++) {
+    state.packets.push({
+      u: (i / 10) % 1,
+      lane: i % 3,
+      speed: 0.16 + (i % 4) * 0.03,
+      layerIdx: i % 3,
+      isBurst: false,
+    });
+  }
+
+  function moveModeSlider(activeBtn) {
+    if (!modeSlider || !activeBtn) return;
+    modeSlider.style.width = `${activeBtn.offsetWidth}px`;
+    modeSlider.style.height = `${activeBtn.offsetHeight}px`;
+    modeSlider.style.transform = `translate(${activeBtn.offsetLeft - 4}px, ${activeBtn.offsetTop - 4}px)`;
+  }
+
+  function getActiveCol() {
+    return state.hoveredCol !== -1 ? state.hoveredCol : state.lockedCol;
+  }
+
+  function updateChartReadout() {
+    if (!readoutEl) return;
+    const cfg = TELEMETRY_MODES[state.mode];
+    const activeCol = getActiveCol();
+    const ticks = axisEl ? Array.from(axisEl.querySelectorAll(".telemetry-axis-tick")) : [];
+    ticks.forEach((t, idx) => t.classList.toggle("active", idx === activeCol));
+
+    if (activeCol !== -1 && cfg.columns[activeCol]) {
+      const col = cfg.columns[activeCol];
+      const total = col.vals[0] + col.vals[1] + col.vals[2];
+      readoutEl.innerHTML = `
+        <strong style="color: var(--text-primary);">[${String(activeCol + 1).padStart(2, "0")} · ${col.full}]</strong>
+        <span>${cfg.layers[0].name.split(" ")[0]}: <strong>${col.vals[0]}%</strong></span>
+        <span>·</span>
+        <span>${cfg.layers[1].name.split(" ")[0]}: <strong>${col.vals[1]}%</strong></span>
+        <span>·</span>
+        <span>${cfg.layers[2].name.split(" ")[0]}: <strong>${col.vals[2]}%</strong></span>
+        <span>→ Score: <strong>${total} pts</strong></span>
+      `;
+    } else {
+      readoutEl.innerHTML = `
+        <span class="status-dot"></span>
+        <span>Pasa el cursor sobre cualquiera de las 12 columnas de píxeles para inspeccionar el desglose multicapa.</span>
+      `;
+    }
+  }
+
+  function syncDomForMode(spawnParticlesNow) {
+    const cfg = TELEMETRY_MODES[state.mode];
+
+    if (chartTitleEl) chartTitleEl.textContent = cfg.chartTitle;
+    if (pipeTitleEl) pipeTitleEl.textContent = cfg.pipelineTitle;
+
+    // Actualizar 4 tarjetas KPI
+    cfg.kpis.forEach((kpi, idx) => {
+      const lbl = document.getElementById(`telemetry-kpi-label-${idx}`);
+      const bdg = document.getElementById(`telemetry-kpi-badge-${idx}`);
+      const val = document.getElementById(`telemetry-kpi-val-${idx}`);
+      const sub = document.getElementById(`telemetry-kpi-sub-${idx}`);
+      if (lbl) lbl.textContent = kpi.label;
+      if (bdg) {
+        bdg.textContent = kpi.badge;
+        bdg.style.color = kpi.hex;
+        bdg.style.backgroundColor = `rgba(${kpi.rgb[0]}, ${kpi.rgb[1]}, ${kpi.rgb[2]}, 0.12)`;
+      }
+      if (val) val.textContent = state.burstTimer > 0 ? kpi.burstVal : kpi.val;
+      if (sub) sub.textContent = kpi.sub;
+
+      if (state.sparks[idx]) {
+        state.sparks[idx].targetCurve = kpi.curve.slice();
+        state.sparks[idx].rgb = kpi.rgb;
+        if (prefersReduced) state.sparks[idx].curCurve = kpi.curve.slice();
+      }
+    });
+
+    // Actualizar leyenda de 3 capas
+    if (legendEl) {
+      legendEl.innerHTML = cfg.layers
+        .map(
+          (l) => `
+          <span class="telemetry-layer-item">
+            <span class="telemetry-layer-swatch" style="background-color: ${l.hex};"></span>
+            <span>${l.name}</span>
+          </span>
+        `
+        )
+        .join("");
+    }
+
+    // Actualizar ticks del eje X
+    if (axisEl) {
+      axisEl.innerHTML = cfg.columns
+        .map(
+          (c, i) =>
+            `<button type="button" class="telemetry-axis-tick" data-col-idx="${i}">${c.tick}</button>`
+        )
+        .join("");
+
+      axisEl.querySelectorAll(".telemetry-axis-tick").forEach((btn) => {
+        const idx = parseInt(btn.getAttribute("data-col-idx") || "0", 10);
+        btn.addEventListener("mouseenter", () => {
+          state.hoveredCol = idx;
+          updateChartReadout();
+        });
+        btn.addEventListener("mouseleave", () => {
+          state.hoveredCol = -1;
+          updateChartReadout();
+        });
+        btn.addEventListener("click", () => {
+          state.lockedCol = state.lockedCol === idx ? -1 : idx;
+          updateChartReadout();
+        });
+      });
+    }
+
+    // Actualizar 4 etapas del pipeline
+    if (stageGridEl) {
+      stageGridEl.innerHTML = cfg.stages
+        .map(
+          (st, idx) => `
+          <div class="pipeline-stage-card" data-stage-card="${idx}">
+            <span class="pipeline-stage-idx">${st.idx}</span>
+            <div class="pipeline-stage-name">${st.name}</div>
+            <div class="pipeline-stage-meta">${st.meta}</div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    // Actualizar metas de las 12 columnas y lanzar partículas al cambiar de modo
+    cfg.columns.forEach((col, i) => {
+      state.colBars[i].target = col.vals.slice();
+      if (prefersReduced) {
+        state.colBars[i].cur = col.vals.slice();
+      } else if (spawnParticlesNow && state.colBars[i].bounds.x1 > state.colBars[i].bounds.x0) {
+        const b = state.colBars[i].bounds;
+        const topLayer = cfg.layers[i % cfg.layers.length];
+        for (let k = 0; k < 4; k++) {
+          state.particles.push({
+            x: b.x0 + Math.random() * (b.x1 - b.x0),
+            y: 34 + Math.random() * 45,
+            vx: (Math.random() - 0.5) * 18,
+            vy: -(24 + Math.random() * 44),
+            life: 0,
+            maxLife: 0.45 + Math.random() * 0.4,
+            rgb: topLayer.rgb,
+          });
+        }
+      }
+    });
+
+    updateChartReadout();
+  }
+
+  function resizeAllCanvases() {
+    state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const mRect = mainCanvas.getBoundingClientRect();
+    if (mRect.width) {
+      state.mainW = mRect.width;
+      state.mainH = 220;
+      mainCanvas.width = Math.round(state.mainW * state.dpr);
+      mainCanvas.height = Math.round(state.mainH * state.dpr);
+    }
+
+    const pRect = pipeCanvas.getBoundingClientRect();
+    if (pRect.width) {
+      state.pipeW = pRect.width;
+      state.pipeH = 60;
+      pipeCanvas.width = Math.round(state.pipeW * state.dpr);
+      pipeCanvas.height = Math.round(state.pipeH * state.dpr);
+    }
+
+    state.sparks.forEach((sp) => {
+      const sRect = sp.canvas.getBoundingClientRect();
+      if (sRect.width) {
+        sp.w = sRect.width;
+        sp.h = 50;
+        sp.canvas.width = Math.round(sp.w * state.dpr);
+        sp.canvas.height = Math.round(sp.h * state.dpr);
+      }
+    });
+  }
+
+  function roundPath(context, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    context.beginPath();
+    context.moveTo(x + rad, y);
+    context.lineTo(x + w - rad, y);
+    context.quadraticCurveTo(x + w, y, x + w, y + rad);
+    context.lineTo(x + w, y + h - rad);
+    context.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    context.lineTo(x + rad, y + h);
+    context.quadraticCurveTo(x, y + h, x, y + h - rad);
+    context.lineTo(x, y + rad);
+    context.quadraticCurveTo(x, y, x + rad, y);
+    context.closePath();
+  }
+
+  function triggerBurst() {
+    state.burstTimer = 2.3;
+    const cfg = TELEMETRY_MODES[state.mode];
+    cfg.kpis.forEach((kpi, idx) => {
+      const val = document.getElementById(`telemetry-kpi-val-${idx}`);
+      if (val) val.textContent = kpi.burstVal;
+    });
+    for (let i = 0; i < 22; i++) {
+      state.packets.push({
+        u: -Math.random() * 0.35,
+        lane: i % 3,
+        speed: 0.48 + Math.random() * 0.28,
+        layerIdx: i % 3,
+        isBurst: true,
+      });
+    }
+  }
+
+  function renderSparks(tSec, dt, isLight) {
+    const trackBg = isLight ? "#EFEFF4" : "#0B0B0D";
+    const unlitDot = isLight ? "#D8D8E2" : "#19191E";
+    const borderCol = isLight ? "#D2D2D7" : "#252529";
+
+    state.sparks.forEach((sp, sIdx) => {
+      if (!sp.ctx) return;
+      const ctx = sp.ctx;
+      const W = sp.w;
+      const H = sp.h;
+
+      for (let i = 0; i < sp.curCurve.length; i++) {
+        sp.curCurve[i] += (sp.targetCurve[i] - sp.curCurve[i]) * Math.min(1, dt * 9);
+      }
+
+      const cell = 3.2;
+      const gap = 2.0;
+      const pitch = cell + gap;
+      const cols = Math.max(8, Math.floor((W - 10 + gap) / pitch));
+      const rows = Math.max(5, Math.floor((H - 8 + gap) / pitch));
+      const gx0 = (W - (cols * pitch - gap)) / 2;
+      const gy0 = (H - (rows * pitch - gap)) / 2;
+
+      ctx.save();
+      ctx.scale(state.dpr, state.dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      roundPath(ctx, 1, 1, W - 2, H - 2, 8);
+      ctx.fillStyle = trackBg;
+      ctx.fill();
+      ctx.strokeStyle = borderCol;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      const runnerCol = prefersReduced
+        ? -1
+        : Math.floor(((tSec * (5.5 + sIdx * 0.7)) % 1) * cols);
+
+      for (let c = 0; c < cols; c++) {
+        const normX = (c / Math.max(1, cols - 1)) * (sp.curCurve.length - 1);
+        const i0 = Math.floor(normX);
+        const i1 = Math.min(sp.curCurve.length - 1, i0 + 1);
+        const frac = normX - i0;
+        let level = sp.curCurve[i0] * (1 - frac) + sp.curCurve[i1] * frac;
+        if (state.burstTimer > 0 && !prefersReduced) {
+          level = Math.min(1, level + 0.1 * Math.sin(tSec * 12 + c * 0.5));
+        }
+        const litRows = Math.max(1, Math.round(level * rows));
+
+        for (let r = 0; r < rows; r++) {
+          const rowFromBottom = rows - 1 - r;
+          const cx = gx0 + c * pitch;
+          const cy = gy0 + r * pitch;
+
+          if (rowFromBottom >= litRows) {
+            ctx.fillStyle = unlitDot;
+            ctx.fillRect(cx, cy, cell, cell);
+            continue;
+          }
+
+          const isCrest = rowFromBottom === litRows - 1;
+          const isRunner = isCrest && Math.abs(c - runnerCol) <= 1;
+          const wave = prefersReduced
+            ? 0.85
+            : 0.58 + 0.42 * Math.sin(c * 0.45 - tSec * 3.2 + r * 0.5 + sIdx);
+          const alpha = isCrest ? 0.95 : Math.max(0.28, wave * 0.72);
+          const whiteMix = isRunner ? 0.78 : isCrest ? 0.18 : 0;
+
+          const pr = Math.round(sp.rgb[0] + (255 - sp.rgb[0]) * whiteMix);
+          const pg = Math.round(sp.rgb[1] + (255 - sp.rgb[1]) * whiteMix);
+          const pb = Math.round(sp.rgb[2] + (255 - sp.rgb[2]) * whiteMix);
+
+          ctx.fillStyle = `rgba(${pr}, ${pg}, ${pb}, ${alpha.toFixed(3)})`;
+          ctx.fillRect(cx, cy, cell, cell);
+        }
+      }
+
+      ctx.restore();
+    });
+  }
+
+  function renderMainChart(tSec, dt, isLight) {
+    const cfg = TELEMETRY_MODES[state.mode];
+    const W = state.mainW;
+    const H = state.mainH;
+    const topPad = 20;
+    const barH = H - topPad - 4;
+    const barLeft = 2;
+    const barW = Math.max(160, W - 4);
+    const barR = 13;
+
+    const cell = 3.6;
+    const gap = 2.4;
+    const pitch = cell + gap;
+    const cols = Math.max(24, Math.floor((barW - 14 + gap) / pitch));
+    const rows = Math.max(12, Math.floor((barH - 12 + gap) / pitch));
+    const gx0 = barLeft + (barW - (cols * pitch - gap)) / 2;
+    const gy0 = topPad + (barH - (rows * pitch - gap)) / 2;
+
+    const activeCol = getActiveCol();
+    state.colBars.forEach((cb, i) => {
+      for (let k = 0; k < 3; k++) {
+        cb.cur[k] += (cb.target[k] - cb.cur[k]) * Math.min(1, dt * 8.5);
+      }
+      const targetA = activeCol === -1 ? 1 : activeCol === i ? 1 : 0.26;
+      cb.focusAlpha += (targetA - cb.focusAlpha) * Math.min(1, dt * 14);
+    });
+
+    mainCtx.save();
+    mainCtx.scale(state.dpr, state.dpr);
+    mainCtx.clearRect(0, 0, W, H);
+
+    // Pista base redondeada
+    mainCtx.save();
+    roundPath(mainCtx, barLeft, topPad, barW, barH, barR);
+    mainCtx.fillStyle = isLight ? "#EFEFF4" : "#0B0B0D";
+    mainCtx.fill();
+    mainCtx.clip();
+
+    mainCtx.fillStyle = isLight ? "#D8D8E2" : "#19191E";
+    for (let c = 0; c < cols; c++) {
+      const cx = gx0 + c * pitch;
+      for (let r = 0; r < rows; r++) {
+        mainCtx.fillRect(cx, gy0 + r * pitch, cell, cell);
+      }
+    }
+
+    const numGroups = 12;
+    const groupSpanCols = Math.floor(cols / numGroups);
+    const innerCols = Math.max(2, groupSpanCols - 1);
+    const extraOffset = Math.floor((cols - groupSpanCols * numGroups + 1) / 2);
+
+    for (let g = 0; g < numGroups; g++) {
+      const cb = state.colBars[g];
+      const startC = extraOffset + g * groupSpanCols;
+      const endC = Math.min(cols - 1, startC + innerCols - 1);
+      const x0 = gx0 + startC * pitch - 1;
+      const x1 = gx0 + endC * pitch + cell + 1;
+      cb.bounds = { x0, x1 };
+
+      const boost = state.burstTimer > 0 && !prefersReduced
+        ? 1 + 0.08 * Math.sin(tSec * 10 + g)
+        : 1;
+      const r0 = Math.max(1, Math.round(((cb.cur[0] * boost) / 105) * rows));
+      const r1 = Math.max(1, Math.round(((cb.cur[1] * boost) / 105) * rows));
+      const r2 = Math.max(1, Math.round(((cb.cur[2] * boost) / 105) * rows));
+      const layerHeights = [r0, r1, r2];
+
+      const isFocused = activeCol === g;
+      const runnerRow = prefersReduced
+        ? -1
+        : Math.floor(((tSec * (4.2 + (g % 4) * 0.6) + g * 0.3) % 1) * rows);
+
+      let rowCursorFromBottom = 0;
+      for (let l = 0; l < 3; l++) {
+        const lh = layerHeights[l];
+        const lStart = rowCursorFromBottom;
+        const lEnd = Math.min(rows, lStart + lh);
+        rowCursorFromBottom = lEnd;
+        if (lEnd <= lStart) continue;
+
+        const layer = cfg.layers[l];
+        const [lr, lg, lb] = layer.rgb;
+
+        // Tinte de bloque apilado
+        const yTop = gy0 + (rows - lEnd) * pitch - 0.8;
+        const yBot = gy0 + (rows - lStart) * pitch - gap + 0.8;
+        mainCtx.fillStyle = `rgba(${lr}, ${lg}, ${lb}, ${((isFocused ? 0.16 : 0.07) * cb.focusAlpha).toFixed(3)})`;
+        mainCtx.fillRect(x0, yTop, x1 - x0, Math.max(2, yBot - yTop));
+
+        for (let c = startC; c <= endC; c++) {
+          const cx = gx0 + c * pitch;
+          for (let rb = lStart; rb < lEnd; rb++) {
+            const r = rows - 1 - rb;
+            const hash = (((c + 5) * 73856093) ^ ((r + 13) * 19349663) ^ ((l + 2) * 83492791)) >>> 0;
+            const rand = (hash % 1000) / 1000;
+            const wave =
+              (Math.sin(c * 0.48 - tSec * (2.4 + l * 0.5) + g) +
+                Math.cos(r * 0.5 + tSec * 2.1 - l * 1.4) +
+                2) /
+              4;
+            const flow = wave * 0.72 + rand * 0.28;
+
+            const isEdge = rb === lStart || rb === lEnd - 1 || c === startC || c === endC;
+            const isRunnerHit = rb === runnerRow && c === startC + ((g + l) % innerCols);
+            const cutoff = isEdge ? 0.22 : isFocused ? 0.32 : 0.52;
+
+            if (flow < cutoff && !isRunnerHit) continue;
+
+            const whiteMix = isRunnerHit ? 0.72 : isFocused && rb === lEnd - 1 ? 0.28 : 0;
+            const alpha = Math.min(
+              1,
+              (isEdge ? 0.88 : 0.35 + flow * 0.62) * cb.focusAlpha * (isFocused ? 1.2 : 1)
+            );
+
+            const pr = Math.round(lr + (255 - lr) * whiteMix);
+            const pg = Math.round(lg + (255 - lg) * whiteMix);
+            const pb = Math.round(lb + (255 - lb) * whiteMix);
+
+            mainCtx.fillStyle = `rgba(${pr}, ${pg}, ${pb}, ${alpha.toFixed(3)})`;
+            mainCtx.fillRect(cx, gy0 + r * pitch, cell, cell);
+          }
+        }
+
+        // Borde fino de 1px alrededor de cada sub-bloque apilado
+        mainCtx.strokeStyle = `rgba(${lr}, ${lg}, ${lb}, ${((isFocused ? 0.96 : 0.62) * cb.focusAlpha).toFixed(3)})`;
+        mainCtx.lineWidth = isFocused ? 1.45 : 1;
+        mainCtx.strokeRect(x0 + 0.5, yTop + 0.5, Math.max(2, x1 - x0 - 1), Math.max(2, yBot - yTop - 1));
+      }
+
+      // Línea guía vertical (Crosshair) en la columna seleccionada
+      if (isFocused) {
+        const midX = (x0 + x1) / 2;
+        mainCtx.strokeStyle = isLight ? "rgba(29, 29, 31, 0.35)" : "rgba(245, 245, 247, 0.35)";
+        mainCtx.lineWidth = 1;
+        mainCtx.setLineDash([3, 3]);
+        mainCtx.beginPath();
+        mainCtx.moveTo(midX, topPad + 2);
+        mainCtx.lineTo(midX, topPad + barH - 2);
+        mainCtx.stroke();
+        mainCtx.setLineDash([]);
+      }
+    }
+
+    mainCtx.restore();
+
+    mainCtx.lineWidth = 1;
+    mainCtx.strokeStyle = isLight ? "#D2D2D7" : "#252529";
+    roundPath(mainCtx, barLeft + 0.5, topPad + 0.5, barW - 1, barH - 1, barR);
+    mainCtx.stroke();
+
+    // Partículas cuadradas ascendentes al alternar modo
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.life += dt;
+      if (p.life >= p.maxLife) {
+        state.particles.splice(i, 1);
+        continue;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      const a = Math.pow(1 - p.life / p.maxLife, 1.3);
+      mainCtx.fillStyle = `rgba(${p.rgb[0]}, ${p.rgb[1]}, ${p.rgb[2]}, ${a.toFixed(3)})`;
+      mainCtx.fillRect(p.x, p.y, 3.4, 3.4);
+    }
+
+    mainCtx.restore();
+  }
+
+  function renderPipeline(dt, isLight) {
+    const cfg = TELEMETRY_MODES[state.mode];
+    const W = state.pipeW;
+    const H = state.pipeH;
+    const cell = 3.4;
+    const gap = 2.2;
+    const pitch = cell + gap;
+    const cols = Math.max(20, Math.floor((W - 14 + gap) / pitch));
+    const rows = Math.max(5, Math.floor((H - 12 + gap) / pitch));
+    const gx0 = (W - (cols * pitch - gap)) / 2;
+    const gy0 = (H - (rows * pitch - gap)) / 2;
+
+    const laneRows = [1, Math.floor(rows / 2), Math.max(1, rows - 2)];
+    const stageHits = [false, false, false, false];
+
+    for (let i = state.packets.length - 1; i >= 0; i--) {
+      const pkt = state.packets[i];
+      if (!prefersReduced) {
+        const mult = state.burstTimer > 0 ? 2.1 : 1;
+        pkt.u += pkt.speed * mult * dt;
+      }
+      if (pkt.u > 1.06) {
+        if (pkt.isBurst) {
+          state.packets.splice(i, 1);
+          continue;
+        }
+        pkt.u = -0.04;
+      }
+      if (pkt.u >= 0 && pkt.u <= 1) {
+        const stIdx = Math.min(3, Math.floor(pkt.u * 4));
+        if (pkt.isBurst || Math.abs((pkt.u * 4) % 1 - 0.5) < 0.16) {
+          stageHits[stIdx] = true;
+        }
+      }
+    }
+
+    if (stageGridEl) {
+      const cards = stageGridEl.querySelectorAll(".pipeline-stage-card");
+      cards.forEach((c, idx) => {
+        c.classList.toggle("is-pulsing", state.burstTimer > 0 && stageHits[idx]);
+      });
+    }
+
+    pipeCtx.save();
+    pipeCtx.scale(state.dpr, state.dpr);
+    pipeCtx.clearRect(0, 0, W, H);
+
+    roundPath(pipeCtx, 1, 1, W - 2, H - 2, 10);
+    pipeCtx.fillStyle = isLight ? "#EFEFF4" : "#0B0B0D";
+    pipeCtx.fill();
+    pipeCtx.strokeStyle = isLight ? "#D2D2D7" : "#252529";
+    pipeCtx.lineWidth = 1;
+    pipeCtx.stroke();
+
+    // Puntos base de la matriz
+    pipeCtx.fillStyle = isLight ? "#D8D8E2" : "#19191E";
+    for (let c = 0; c < cols; c++) {
+      const cx = gx0 + c * pitch;
+      for (let r = 0; r < rows; r++) {
+        pipeCtx.fillRect(cx, gy0 + r * pitch, cell, cell);
+      }
+    }
+
+    // Divisores de las 4 etapas (25%, 50%, 75%)
+    [0.25, 0.5, 0.75].forEach((mark) => {
+      const mx = Math.round(W * mark) + 0.5;
+      pipeCtx.strokeStyle = isLight ? "#C8C8D0" : "#2A2A30";
+      pipeCtx.beginPath();
+      pipeCtx.moveTo(mx, 5);
+      pipeCtx.lineTo(mx, H - 5);
+      pipeCtx.stroke();
+    });
+
+    // Dibujar paquetes viajeros y su estela de 3 celdas
+    state.packets.forEach((pkt) => {
+      if (pkt.u < -0.02 || pkt.u > 1.02) return;
+      const headC = Math.floor(pkt.u * (cols - 1));
+      const r = laneRows[pkt.lane % laneRows.length];
+      const layer = cfg.layers[pkt.layerIdx % cfg.layers.length];
+      const [lr, lg, lb] = layer.rgb;
+
+      for (let tail = 0; tail < 4; tail++) {
+        const c = headC - tail;
+        if (c < 0 || c >= cols) continue;
+        const alpha = tail === 0 ? 1 : tail === 1 ? 0.78 : tail === 2 ? 0.46 : 0.22;
+        const wMix = tail === 0 ? 0.75 : 0;
+        const pr = Math.round(lr + (255 - lr) * wMix);
+        const pg = Math.round(lg + (255 - lg) * wMix);
+        const pb = Math.round(lb + (255 - lb) * wMix);
+        pipeCtx.fillStyle = `rgba(${pr}, ${pg}, ${pb}, ${alpha})`;
+        pipeCtx.fillRect(gx0 + c * pitch, gy0 + r * pitch, cell, cell);
+      }
+    });
+
+    pipeCtx.restore();
+  }
+
+  function tickTelemetry(now) {
+    const dt = Math.min((now - state.lastTime) / 1000, 0.05);
+    state.lastTime = now;
+    const tSec = prefersReduced ? 0 : now * 0.001;
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+
+    if (state.burstTimer > 0) {
+      state.burstTimer = Math.max(0, state.burstTimer - dt);
+      if (state.burstTimer === 0) {
+        const cfg = TELEMETRY_MODES[state.mode];
+        cfg.kpis.forEach((kpi, idx) => {
+          const val = document.getElementById(`telemetry-kpi-val-${idx}`);
+          if (val) val.textContent = kpi.val;
+        });
+      }
+    }
+
+    if (throughputEl) {
+      const cfg = TELEMETRY_MODES[state.mode];
+      const jitter = prefersReduced ? 0 : Math.round(Math.sin(tSec * 3.4) * (cfg.baseOps * 0.06));
+      const currentOps =
+        state.burstTimer > 0
+          ? Math.round(cfg.baseOps + (cfg.burstOps - cfg.baseOps) * Math.min(1, state.burstTimer))
+          : cfg.baseOps + jitter;
+      throughputEl.textContent = `${currentOps.toLocaleString("es-CO")} ${cfg.opsUnit}`;
+    }
+
+    renderSparks(tSec, dt, isLight);
+    renderMainChart(tSec, dt, isLight);
+    renderPipeline(dt, isLight);
+
+    if (state.inView || state.burstTimer > 0 || state.particles.length > 0) {
+      requestAnimationFrame(tickTelemetry);
+    }
+  }
+
+  // Interacción con el gráfico principal (Crosshair)
+  mainCanvas.addEventListener("mousemove", (e) => {
+    const rect = mainCanvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    let hit = -1;
+    for (let i = 0; i < state.colBars.length; i++) {
+      const b = state.colBars[i].bounds;
+      if (mx >= b.x0 - 2 && mx <= b.x1 + 2) {
+        hit = i;
+        break;
+      }
+    }
+    if (hit !== state.hoveredCol) {
+      state.hoveredCol = hit;
+      updateChartReadout();
+    }
+  });
+
+  mainCanvas.addEventListener("mouseleave", () => {
+    state.hoveredCol = -1;
+    updateChartReadout();
+  });
+
+  mainCanvas.addEventListener("click", (e) => {
+    const rect = mainCanvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    for (let i = 0; i < state.colBars.length; i++) {
+      const b = state.colBars[i].bounds;
+      if (mx >= b.x0 - 2 && mx <= b.x1 + 2) {
+        state.lockedCol = state.lockedCol === i ? -1 : i;
+        updateChartReadout();
+        return;
+      }
+    }
+    state.lockedCol = -1;
+    updateChartReadout();
+  });
+
+  modeBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nextMode = btn.getAttribute("data-telemetry-mode") || "dev";
+      if (nextMode === state.mode) return;
+      state.mode = nextMode;
+      state.lockedCol = -1;
+      modeBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      moveModeSlider(btn);
+      syncDomForMode(true);
+    });
+  });
+
+  if (burstBtn) {
+    burstBtn.addEventListener("click", triggerBurst);
+  }
+
+  resizeAllCanvases();
+  syncDomForMode(false);
+  requestAnimationFrame(() => {
+    moveModeSlider(document.querySelector("[data-telemetry-mode].active"));
+  });
+
+  if ("ResizeObserver" in window) {
+    const ro = new ResizeObserver(() => {
+      resizeAllCanvases();
+      moveModeSlider(document.querySelector("[data-telemetry-mode].active"));
+    });
+    ro.observe(root);
+  } else {
+    window.addEventListener("resize", () => {
+      resizeAllCanvases();
+      moveModeSlider(document.querySelector("[data-telemetry-mode].active"));
+    });
+  }
+
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const prev = state.inView;
+          state.inView = entry.isIntersecting;
+          if (entry.isIntersecting && !prev) {
+            state.lastTime = performance.now();
+            requestAnimationFrame(tickTelemetry);
+          }
+        });
+      },
+      { threshold: 0.08 }
+    );
+    io.observe(root);
+  }
+
+  window.addEventListener("portfolio-theme-change", () => {
+    state.lastTime = performance.now();
+    requestAnimationFrame(tickTelemetry);
+  });
+
+  requestAnimationFrame(tickTelemetry);
+}
+
+/* ==========================================================================
    INICIALIZACIÓN GLOBAL
    ========================================================================== */
 
@@ -2149,6 +3064,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupScrollTelemetry();
   setupHeroInspector();
   setupSkillPixelMatrix();
+  setupTelemetryDashboard();
   setupSegmentedFilters();
   setupProjectCardTabs();
   setupCopyButtons();

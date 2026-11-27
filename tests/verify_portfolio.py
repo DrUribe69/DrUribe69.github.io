@@ -81,6 +81,11 @@ def main() -> int:
         "matrix-rescan-btn",
         "theme-toggle-btn",
         "theme-toggle-canvas",
+        "telemetry-dashboard",
+        "telemetry-main-canvas",
+        "telemetry-pipeline-canvas",
+        "kpi-spark-canvas",
+        "telemetry-burst-btn",
         "data-reveal",
         "data-copy",
     ]
@@ -109,6 +114,10 @@ def main() -> int:
         errors.append("Missing Apple Light theme tokens (html[data-theme='light'], #1D1D1F) in styles.css")
     if "setupPixelThemeSwitch" not in js:
         errors.append("Missing setupPixelThemeSwitch implementation in app.js")
+    if "setupTelemetryDashboard" not in js:
+        errors.append("Missing setupTelemetryDashboard implementation in app.js")
+    if "desarrollo de software full stack" not in html.lower():
+        errors.append("Missing Dev-first headline/hierarchy in index.html")
 
     # 7. No raw Markdown backticks leaked inside visible HTML content
     if re.search(r"`[^`]+`", html):
