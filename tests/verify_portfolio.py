@@ -131,6 +131,12 @@ def main() -> int:
     if "getThemeRgb" not in js:
         errors.append("Missing getThemeRgb high-contrast Light Mode color booster in app.js")
 
+    if re.search(r"\bHCE\b", html) or re.search(r"\bHCE\b", js):
+        errors.append("Use HRC (Hospital Regional de Chiquinquirá) instead of HCE acronym")
+
+    if re.search(r"\bingesta\b", html, re.IGNORECASE) or re.search(r"\bingesta\b", js, re.IGNORECASE):
+        errors.append("Avoid 'ingesta' terminology; use 'Ingeniería de Datos' / 'Extracción' instead")
+
     # 7. No raw Markdown backticks leaked inside visible HTML content
     if re.search(r"`[^`]+`", html):
         errors.append("Found raw Markdown backticks in index.html; use <code> tags instead")
