@@ -471,19 +471,19 @@
       </div>
     </section>
 
-    <!-- CONSOLA INTERACTIVA DE TELEMETRÍA & KPIS EN MATRIZ DE PÍXELES -->
+    <!-- RADIOGRAFÍA DE PROYECTOS & ANALÍTICA DE DATOS EN MATRIZ DE PÍXELES -->
     <section id="telemetria" class="section">
       <div class="container">
         <div class="section-header" data-reveal>
-          <span class="section-kicker">02 / TELEMETRÍA DE INGENIERÍA &amp; ANALÍTICA DE DATOS</span>
-          <h2 class="section-title">Consola viva de sistemas, pipelines y KPIs.</h2>
+          <span class="section-kicker">02 / ARQUITECTURA DE SOFTWARE &amp; ANALÍTICA DE DATOS</span>
+          <h2 class="section-title">Radiografía real de sistemas y procesos de datos.</h2>
           <p class="section-subtitle">
-            Alterna entre tu impacto como <strong>Desarrollador de Software Full Stack</strong> y como <strong>Analista de Datos</strong>. Pasa el cursor sobre las columnas de micro-píxeles para inspeccionar cada módulo o dispara una ráfaga en el pipeline.
+            Alterna entre tu perfil como <strong>Desarrollador de Software Full Stack</strong> (basado en el código real de tus 4 proyectos) y como <strong>Analista de Datos</strong> (procesos ETL, SQL y tableros ejecutivos).
           </p>
         </div>
 
         <div id="telemetry-dashboard" class="telemetry-dashboard" data-reveal="scale">
-          <!-- BARRA DE MODO Y RÁFAGA -->
+          <!-- BARRA DE MODO -->
           <div class="telemetry-toolbar">
             <div class="segmented-control" id="telemetry-mode-control" role="tablist" aria-label="Cambiar vista del dashboard">
               <div class="segmented-slider" id="telemetry-mode-slider" aria-hidden="true"></div>
@@ -496,23 +496,20 @@
             </div>
 
             <div class="telemetry-actions-right">
-              <button type="button" id="telemetry-burst-btn" class="telemetry-burst-btn">
-                <span>▸</span>
-                <span>Simular Carga en Vivo</span>
-              </button>
+              <span class="telemetry-throughput-badge">MÉTRICAS REALES DE REPOSITORIOS</span>
             </div>
           </div>
 
-          <!-- 4 TARJETAS KPI CON SPARKLINES EN MATRIZ DE PÍXELES -->
+          <!-- 4 TARJETAS DE INDICADORES CLAROS EN ESPAÑOL -->
           <div class="telemetry-kpi-grid">
             <article class="telemetry-kpi-card">
               <div>
                 <div class="kpi-top-row">
-                  <span class="kpi-label" id="telemetry-kpi-label-0">CÓDIGO EN 4 PROYECTOS</span>
-                  <span class="kpi-badge" id="telemetry-kpi-badge-0">ANALIZADO</span>
+                  <span class="kpi-label" id="telemetry-kpi-label-0">VOLUMEN DE CÓDIGO REAL</span>
+                  <span class="kpi-badge" id="telemetry-kpi-badge-0">4 PROYECTOS</span>
                 </div>
-                <div class="kpi-value" id="telemetry-kpi-val-0">46.1k LOC</div>
-                <div class="kpi-sub" id="telemetry-kpi-sub-0">Cafetería, Celulares, Gym y HASHI</div>
+                <div class="kpi-value" id="telemetry-kpi-val-0">46,125 líneas</div>
+                <div class="kpi-sub" id="telemetry-kpi-sub-0">Suma real: Cafetería, Celulares, Gym y HASHI</div>
               </div>
               <canvas class="kpi-spark-canvas" data-spark-idx="0" height="50"></canvas>
             </article>
@@ -520,11 +517,11 @@
             <article class="telemetry-kpi-card">
               <div>
                 <div class="kpi-top-row">
-                  <span class="kpi-label" id="telemetry-kpi-label-1">MÓDULOS Y COMPONENTES</span>
-                  <span class="kpi-badge" id="telemetry-kpi-badge-1">DJANGO · VUE 3</span>
+                  <span class="kpi-label" id="telemetry-kpi-label-1">ARQUITECTURA MODULAR</span>
+                  <span class="kpi-badge" id="telemetry-kpi-badge-1">DJANGO · VUE</span>
                 </div>
-                <div class="kpi-value" id="telemetry-kpi-val-1">16 Apps / 51 .vue</div>
-                <div class="kpi-sub" id="telemetry-kpi-sub-1">Backends modulares y SPAs reactivas</div>
+                <div class="kpi-value" id="telemetry-kpi-val-1">16 Mód. · 51 Vistas</div>
+                <div class="kpi-sub" id="telemetry-kpi-sub-1">16 apps en Django y 51 componentes en Vue 3</div>
               </div>
               <canvas class="kpi-spark-canvas" data-spark-idx="1" height="50"></canvas>
             </article>
@@ -532,11 +529,11 @@
             <article class="telemetry-kpi-card">
               <div>
                 <div class="kpi-top-row">
-                  <span class="kpi-label" id="telemetry-kpi-label-2">INTEGRACIONES EN CÓDIGO</span>
-                  <span class="kpi-badge" id="telemetry-kpi-badge-2">APIS · HARDWARE</span>
+                  <span class="kpi-label" id="telemetry-kpi-label-2">CONEXIONES EXTERNAS</span>
+                  <span class="kpi-badge" id="telemetry-kpi-badge-2">HARDWARE · APIS</span>
                 </div>
-                <div class="kpi-value" id="telemetry-kpi-val-2">09 Reales</div>
-                <div class="kpi-sub" id="telemetry-kpi-sub-2">ESC/POS, Wompi, Envia.com, Bots y Leaflet</div>
+                <div class="kpi-value" id="telemetry-kpi-val-2">9 Integraciones</div>
+                <div class="kpi-sub" id="telemetry-kpi-sub-2">Impresora POS, Wompi, Envia.com, Bots, PDF y Mapas</div>
               </div>
               <canvas class="kpi-spark-canvas" data-spark-idx="2" height="50"></canvas>
             </article>
@@ -544,11 +541,11 @@
             <article class="telemetry-kpi-card">
               <div>
                 <div class="kpi-top-row">
-                  <span class="kpi-label" id="telemetry-kpi-label-3">DESPLIEGUE &amp; CONTINUIDAD</span>
-                  <span class="kpi-badge" id="telemetry-kpi-badge-3">OFFLINE · CLOUD</span>
+                  <span class="kpi-label" id="telemetry-kpi-label-3">DISPONIBILIDAD OPERATIVA</span>
+                  <span class="kpi-badge" id="telemetry-kpi-badge-3">LOCAL · NUBE</span>
                 </div>
-                <div class="kpi-value" id="telemetry-kpi-val-3">99.0% SLA</div>
-                <div class="kpi-sub" id="telemetry-kpi-sub-3">Wheels locales, PS1 portable, JWT y Vercel</div>
+                <div class="kpi-value" id="telemetry-kpi-val-3">99% Continuidad</div>
+                <div class="kpi-sub" id="telemetry-kpi-sub-3">Operación crítica asociada a IBM y modo offline</div>
               </div>
               <canvas class="kpi-spark-canvas" data-spark-idx="3" height="50"></canvas>
             </article>
@@ -570,13 +567,13 @@
             <div class="telemetry-axis-labels" id="telemetry-axis-labels"></div>
           </div>
 
-          <!-- MONITOR DE PIPELINE EN TIEMPO REAL -->
+          <!-- DIAGRAMA DE RECORRIDO POR LAS 4 CAPAS DE ARQUITECTURA -->
           <div class="telemetry-pipeline-panel">
             <div class="telemetry-panel-header" style="margin-bottom: 4px;">
               <h3 class="telemetry-panel-title" id="telemetry-pipeline-title">
-                Flujo de Peticiones y Eventos en Tiempo Real
+                Ciclo de una Transacción en tus Sistemas (Recorrido por las 4 Capas)
               </h3>
-              <span class="telemetry-throughput-badge" id="telemetry-throughput-readout">185 ops/s · FLUJO ACTIVO</span>
+              <span class="telemetry-throughput-badge" id="telemetry-throughput-readout">FLUJO END-TO-END · 4 CAPAS</span>
             </div>
 
             <canvas id="telemetry-pipeline-canvas" class="telemetry-pipeline-canvas" height="60"></canvas>

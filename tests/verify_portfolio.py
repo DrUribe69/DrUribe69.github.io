@@ -85,7 +85,6 @@ def main() -> int:
         "telemetry-main-canvas",
         "telemetry-pipeline-canvas",
         "kpi-spark-canvas",
-        "telemetry-burst-btn",
         "data-reveal",
         "data-copy",
     ]
@@ -149,6 +148,12 @@ def main() -> int:
     # 6f. Regression check: prevent ResizeObserver on parent container from wiping canvases on hover text wrap
     if "ro.observe(root)" in js or "mainCanvas.width !== nextMainW" not in js:
         errors.append("Canvas resize must guard width/height changes and must not observe text-wrapping root container")
+
+    # 6g. Plain Spanish clarity: no simulated ops/s, LOC jargon, or fake live-load button
+    if "ops/s" in html or "ops/s" in js or re.search(r"\bLOC\b", html) or re.search(r"\bLOC\b", js):
+        errors.append("Avoid cryptic 'ops/s' or 'LOC' jargon; use clear Spanish labels ('líneas', 'FLUJO END-TO-END')")
+    if "Simular Carga en Vivo" in html:
+        errors.append("Avoid simulated live server load button; keep architecture view authentic")
 
     # 7. No raw Markdown backticks leaked inside visible HTML content
     if re.search(r"`[^`]+`", html):

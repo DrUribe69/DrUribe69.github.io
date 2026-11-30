@@ -2268,49 +2268,47 @@ function setupPixelThemeSwitch() {
 const TELEMETRY_MODES = {
   dev: {
     chartTitle: "Composición Real de Código por Proyecto (4 Sistemas Analizados · 46,125 Líneas)",
-    pipelineTitle: "Flujo Real de Peticiones, Base de Datos e Integraciones en tus 4 Proyectos",
-    baseOps: 185,
-    burstOps: 1420,
-    opsUnit: "ops/s · 4 PROYECTOS FULL STACK",
+    pipelineTitle: "Ciclo de una Transacción en tus Sistemas (Recorrido por las 4 Capas)",
+    flowBadge: "FLUJO END-TO-END · 4 CAPAS",
     idleHint:
       "Haz clic o pasa el cursor sobre cualquiera de tus 4 proyectos (Cafeteria, celulares, Gym o H) para ver exactamente con qué tecnologías reales está hecho cada uno.",
     kpis: [
       {
-        label: "CÓDIGO EN 4 PROYECTOS",
-        badge: "ANALIZADO",
-        val: "46.1k LOC",
-        burstVal: "46,125 LOC",
-        sub: "Cafetería, Celulares, Gym y HASHI",
+        label: "VOLUMEN DE CÓDIGO REAL",
+        badge: "4 PROYECTOS",
+        val: "46,125 líneas",
+        burstVal: "46,125 líneas",
+        sub: "Suma real: Cafetería, Celulares, Gym y HASHI",
         hex: "#4A8FE7",
         rgb: [74, 143, 231],
         curve: [0.42, 0.48, 0.55, 0.52, 0.64, 0.7, 0.68, 0.78, 0.82, 0.88, 0.92, 0.96],
       },
       {
-        label: "MÓDULOS Y COMPONENTES",
-        badge: "DJANGO · VUE 3",
-        val: "16 Apps / 51 .vue",
-        burstVal: "67 Módulos",
-        sub: "Backends modulares y SPAs reactivas",
+        label: "ARQUITECTURA MODULAR",
+        badge: "DJANGO · VUE",
+        val: "16 Mód. · 51 Vistas",
+        burstVal: "16 Mód. · 51 Vistas",
+        sub: "16 apps en Django y 51 componentes en Vue 3",
         hex: "#52C465",
         rgb: [82, 196, 101],
         curve: [0.35, 0.44, 0.5, 0.58, 0.62, 0.69, 0.74, 0.72, 0.81, 0.86, 0.9, 0.95],
       },
       {
-        label: "INTEGRACIONES EN CÓDIGO",
-        badge: "APIS · HARDWARE",
-        val: "09 Reales",
-        burstVal: "Activas",
-        sub: "ESC/POS, Wompi, Envia.com, Bots y Leaflet",
+        label: "CONEXIONES EXTERNAS",
+        badge: "HARDWARE · APIS",
+        val: "9 Integraciones",
+        burstVal: "9 Integraciones",
+        sub: "Impresora POS, Wompi, Envia.com, Bots, PDF y Mapas",
         hex: "#4BC0D9",
         rgb: [75, 192, 217],
         curve: [0.45, 0.5, 0.54, 0.6, 0.64, 0.7, 0.75, 0.78, 0.82, 0.86, 0.9, 0.94],
       },
       {
-        label: "DESPLIEGUE & CONTINUIDAD",
-        badge: "OFFLINE · CLOUD",
-        val: "99.0% SLA",
-        burstVal: "99.9% SLA",
-        sub: "Wheels locales, PS1 portable, JWT y Vercel",
+        label: "DISPONIBILIDAD OPERATIVA",
+        badge: "LOCAL · NUBE",
+        val: "99% Continuidad",
+        burstVal: "99% Continuidad",
+        sub: "Operación crítica asociada a IBM y modo offline",
         hex: "#8B5CF6",
         rgb: [139, 92, 246],
         curve: [0.84, 0.86, 0.88, 0.87, 0.9, 0.91, 0.92, 0.94, 0.93, 0.95, 0.96, 0.98],
@@ -2325,7 +2323,7 @@ const TELEMETRY_MODES = {
       {
         tick: '01 · Cafeteria ("Mantecados")',
         sub: "12,794 líneas · Django 6 + HTMX + ESC/POS",
-        pill: "CAFETERIA · 12.8k LOC",
+        pill: "CAFETERIA · 12.8k líneas",
         full: 'Carpeta Cafeteria · POS "Mantecados" (12,794 líneas)',
         pcts: [56, 30, 14],
         vals: [50, 27, 13],
@@ -2338,7 +2336,7 @@ const TELEMETRY_MODES = {
       {
         tick: "02 · celulares (E-Commerce)",
         sub: "21,914 líneas · DRF + Vue 3 + Wompi + Envia",
-        pill: "CELULARES · 21.9k LOC",
+        pill: "CELULARES · 21.9k líneas",
         full: "Carpeta celulares · E-Commerce Reacondicionados (21,914 líneas)",
         pcts: [26, 54, 20],
         vals: [25, 53, 20],
@@ -2351,7 +2349,7 @@ const TELEMETRY_MODES = {
       {
         tick: "03 · Gym (The Brother's Gym)",
         sub: "9,386 líneas · Django + ApexCharts + ETL Excel",
-        pill: "GYM ERP · 9.4k LOC",
+        pill: "GYM · 9.4k líneas",
         full: "Carpeta Gym · The Brother's Gym ERP (9,386 líneas)",
         pcts: [40, 42, 18],
         vals: [34, 36, 16],
@@ -2364,7 +2362,7 @@ const TELEMETRY_MODES = {
       {
         tick: "04 · H (HASHI まもる)",
         sub: "2,031 líneas · Vue 3 + TypeScript + Leaflet",
-        pill: "HASHI (H) · 2.0k LOC",
+        pill: "HASHI (H) · 2.0k líneas",
         full: "Carpeta H · HASHI Plataforma Web & GPS (2,031 líneas)",
         pcts: [0, 74, 26],
         vals: [0, 54, 20],
@@ -2378,55 +2376,53 @@ const TELEMETRY_MODES = {
     stages: [
       { idx: "ETAPA 01 · INTERFAZ UI", name: "Vue 3 / TS / HTMX", meta: "Pinia · Tailwind · ApexCharts" },
       { idx: "ETAPA 02 · BACKEND", name: "Django 5 & 6 / DRF", meta: "SimpleJWT · Middlewares · ORM" },
-      { idx: "ETAPA 03 · PERSISTENCIA", name: "SQLite / PostgreSQL", meta: "Transacciones ACID · Backups" },
+      { idx: "ETAPA 03 · PERSISTENCIA", name: "SQLite / PostgreSQL", meta: "Transacciones seguras · Backups" },
       { idx: "ETAPA 04 · INTEGRACIONES", name: "Hardware & APIs Reales", meta: "ESC/POS · Wompi · Envia · Bots · Leaflet" },
     ],
   },
   data: {
     chartTitle: "Distribución Analítica por Dominio Real de Datos (4 Frentes Ejecutados)",
-    pipelineTitle: "Extracción SQL, Transformación Python ETL y Despliegue de KPIs en Tiempo Real",
-    baseOps: 4800,
-    burstOps: 36400,
-    opsUnit: "filas/s · INGENIERÍA DE DATOS & ETL",
+    pipelineTitle: "Flujo de Trabajo en Ingeniería de Datos (Extracción → Limpieza → Validación → Tableros)",
+    flowBadge: "PROCESO ETL COMPLETO · 4 ETAPAS",
     idleHint:
       "Haz clic o pasa el cursor sobre cualquiera de los 4 frentes de datos para inspeccionar las herramientas reales aplicadas en cada uno.",
     kpis: [
       {
-        label: "FUENTES INTEGRADAS",
-        badge: "SQL · ETL",
-        val: "12+ Ftes.",
-        burstVal: "12 Activas",
-        sub: "Bases SQL, sistemas HRC y APIs",
+        label: "ORÍGENES DE DATOS",
+        badge: "SQL · EXCEL",
+        val: "12+ Fuentes",
+        burstVal: "12+ Fuentes",
+        sub: "Bases relacionales SQL, sistemas HRC y archivos Excel",
         hex: "#D9579F",
         rgb: [217, 87, 159],
         curve: [0.4, 0.46, 0.54, 0.6, 0.66, 0.72, 0.75, 0.8, 0.85, 0.88, 0.93, 0.96],
       },
       {
-        label: "INTEGRIDAD Y LIMPIEZA",
-        badge: "PANDAS ETL",
-        val: "99.4%",
-        burstVal: "99.8%",
-        sub: "Deduplicación y cruce referencial",
+        label: "DEPURACIÓN CON PYTHON",
+        badge: "PANDAS · ETL",
+        val: "99.4% Limpieza",
+        burstVal: "99.4% Limpieza",
+        sub: "Cruce de tablas, normalización y cero duplicados",
         hex: "#4A8FE7",
         rgb: [74, 143, 231],
         curve: [0.62, 0.68, 0.72, 0.76, 0.8, 0.83, 0.86, 0.89, 0.91, 0.94, 0.96, 0.98],
       },
       {
-        label: "INDICADORES & TABLEROS",
-        badge: "POWER BI",
-        val: "24+ KPIs",
-        burstVal: "Live Sync",
-        sub: "Estancia, ocupación, SLA y costos",
+        label: "TABLEROS GERENCIALES",
+        badge: "BI · TABLEAU",
+        val: "24+ Indicadores",
+        burstVal: "24+ Indicadores",
+        sub: "Ocupación, estancia, costos, ventas y tiempos",
         hex: "#E5B842",
         rgb: [229, 184, 66],
         curve: [0.32, 0.4, 0.48, 0.55, 0.61, 0.68, 0.74, 0.79, 0.84, 0.89, 0.92, 0.97],
       },
       {
-        label: "VALIDACIÓN ESTRUCTURAL",
+        label: "AUDITORÍA NORMATIVA",
         badge: "XML · JSON",
-        val: "100%",
-        burstVal: "0 Rechazos",
-        sub: "Esquemas normativos y Pydantic",
+        val: "100% Validado",
+        burstVal: "100% Validado",
+        sub: "Facturación electrónica DIAN, RIPS y esquemas",
         hex: "#52C465",
         rgb: [82, 196, 101],
         curve: [0.75, 0.78, 0.82, 0.85, 0.88, 0.9, 0.92, 0.94, 0.95, 0.97, 0.98, 1.0],
@@ -2467,14 +2463,14 @@ const TELEMETRY_MODES = {
       {
         tick: "03 · Banca y Estado (IBM)",
         sub: "AV Villas · Fiscalía · SNR · Backups SQL",
-        pill: "IBM · SLA 99%",
+        pill: "IBM · 99% Cont.",
         full: "ORINTECH S.A.S. (Proyectos asociados a IBM)",
         pcts: [45, 35, 20],
         vals: [41, 32, 18],
         breakdown: [
           "SQL 45%: Consultas de integridad y migración segura de bases corporativas",
           "Python 35%: Scripts automatizados de backups y depuración",
-          "BI 20%: Monitoreo de incidentes críticos y cumplimiento de SLA (99%)",
+          "BI 20%: Monitoreo de incidentes críticos y continuidad del 99%",
         ],
       },
       {
@@ -2495,7 +2491,7 @@ const TELEMETRY_MODES = {
       { idx: "ETAPA 01 · EXTRACCIÓN", name: "Ingeniería de Datos SQL", meta: "PostgreSQL · SQL Server · HRC" },
       { idx: "ETAPA 02 · PROCESAMIENTO", name: "Python ETL (Pandas)", meta: "Limpieza · Cruce · Deduplicación" },
       { idx: "ETAPA 03 · CALIDAD", name: "Validación Estructural", meta: "XML UBL 2.1 · JSON · Pydantic" },
-      { idx: "ETAPA 04 · DECISIÓN", name: "Power BI & Tableau", meta: "KPIs Directivos · Auditoría SLA" },
+      { idx: "ETAPA 04 · DECISIÓN", name: "Power BI & Tableau", meta: "Tableros Directivos · Auditoría" },
     ],
   },
 };
@@ -2646,6 +2642,7 @@ function setupTelemetryDashboard() {
 
     if (chartTitleEl) chartTitleEl.textContent = cfg.chartTitle;
     if (pipeTitleEl) pipeTitleEl.textContent = cfg.pipelineTitle;
+    if (throughputEl) throughputEl.textContent = cfg.flowBadge;
 
     // Actualizar 4 tarjetas KPI
     cfg.kpis.forEach((kpi, idx) => {
@@ -3058,7 +3055,7 @@ function setupTelemetryDashboard() {
         mainCtx.strokeRect(x0 + 0.5, yTop + 0.5, Math.max(2, x1 - x0 - 1), Math.max(2, yBot - yTop - 1));
       }
 
-      // Etiqueta cápsula superior sobre cada torre (nombre de carpeta + LOC real)
+      // Etiqueta cápsula superior sobre cada torre (nombre de carpeta + líneas reales)
       if (colCfg && colCfg.pill && x1 - x0 >= 76) {
         mainCtx.font = '600 10px "SF Mono", "JetBrains Mono", monospace';
         const labelText = colCfg.pill;
@@ -3247,12 +3244,7 @@ function setupTelemetryDashboard() {
 
     if (throughputEl) {
       const cfg = TELEMETRY_MODES[state.mode];
-      const jitter = prefersReduced ? 0 : Math.round(Math.sin(tSec * 3.4) * (cfg.baseOps * 0.06));
-      const currentOps =
-        state.burstTimer > 0
-          ? Math.round(cfg.baseOps + (cfg.burstOps - cfg.baseOps) * Math.min(1, state.burstTimer))
-          : cfg.baseOps + jitter;
-      throughputEl.textContent = `${currentOps.toLocaleString("es-CO")} ${cfg.opsUnit}`;
+      throughputEl.textContent = cfg.flowBadge;
     }
 
     renderSparks(tSec, dt, isLight);
