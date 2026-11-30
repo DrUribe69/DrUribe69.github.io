@@ -2256,6 +2256,25 @@ code {
   text-overflow: ellipsis;
 }
 
+.matrix-skill-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.matrix-basic-tag {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
 .matrix-skill-val {
   font-family: var(--font-mono);
   font-size: 0.85rem;

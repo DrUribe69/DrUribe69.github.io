@@ -99,9 +99,13 @@ def main() -> int:
         errors.append("Missing SKILL_MATRIX_ITEMS definition in app.js")
     else:
         matrix_block = matrix_match.group(1)
-        for code in ['"PY"', '"DJ"', '"SQL"', '"JS"', '"VUE"', '"API"', '"BI"', '"IA"', '"OPS"']:
+        for code in ['"PY"', '"DJ"', '"SQL"', '"JS"', '"VUE"', '"API"', '"BI"', '"IA"', '"OPS"', '"XLS"', '"NJS"', '"SPR"']:
             if code not in matrix_block:
                 errors.append(f"Missing skill block code {code} in SKILL_MATRIX_ITEMS")
+        if "Excel" not in matrix_block or "Tableau" not in matrix_block:
+            errors.append("SKILL_MATRIX_ITEMS must include Excel and Tableau")
+        if "isBasic: true" not in matrix_block:
+            errors.append("SKILL_MATRIX_ITEMS must mark Junior frameworks as foundational (isBasic: true)")
         if re.search(r"\b(DIAN|RIPS)\b", matrix_block, re.IGNORECASE):
             errors.append("SKILL_MATRIX_ITEMS must not include DIAN or RIPS per user instruction")
 

@@ -12,7 +12,7 @@ const SKILL_MATRIX_ITEMS = [
     hex: "#4A8FE7",
     rgb: [74, 143, 231],
     score: 96,
-    weight: 16,
+    weight: 15.5,
     group: "backend-data",
     detail: "Automatización, procesos ETL con Pandas, scripting corporativo y backends transaccionales.",
   },
@@ -22,7 +22,7 @@ const SKILL_MATRIX_ITEMS = [
     hex: "#52C465",
     rgb: [82, 196, 101],
     score: 94,
-    weight: 13,
+    weight: 12.5,
     group: "backend-data",
     detail: "4 sistemas completos (POS Mantecados, E-Commerce API, The Brother's Gym ERP y Parqueadero).",
   },
@@ -44,7 +44,7 @@ const SKILL_MATRIX_ITEMS = [
     score: 90,
     weight: 10,
     group: "frontend-ai",
-    detail: "Desarrollo moderno ES6+, tipado estricto con TypeScript, servicios Node.js y DOM de alta precisión.",
+    detail: "Desarrollo moderno ES6+, tipado estricto con TypeScript, manipulación DOM y clientes SPA.",
   },
   {
     code: "VUE",
@@ -74,7 +74,7 @@ const SKILL_MATRIX_ITEMS = [
     score: 91,
     weight: 7,
     group: "backend-data",
-    detail: "Tableros gerenciales interactivos, Tableau, depuración masiva de fuentes y analítica de KPIs.",
+    detail: "Tableros gerenciales interactivos, modelado de indicadores, depuración masiva y KPIs.",
   },
   {
     code: "IA",
@@ -96,6 +96,38 @@ const SKILL_MATRIX_ITEMS = [
     group: "frontend-ai",
     detail: "Control de versiones en GitHub, contenedores, empaquetados portables offline y respaldos automáticos.",
   },
+  {
+    code: "XLS",
+    name: "Excel & Tableau",
+    hex: "#2DD4BF",
+    rgb: [45, 212, 191],
+    score: 88,
+    weight: 6,
+    group: "backend-data",
+    detail: "Tablas dinámicas avanzadas, cruces financieros, pipelines OpenPyXL y visualización ejecutiva en Tableau.",
+  },
+  {
+    code: "NJS",
+    name: "Node.js & Express",
+    hex: "#84CC16",
+    rgb: [132, 204, 22],
+    score: 60,
+    weight: 4.5,
+    group: "frontend-ai",
+    isBasic: true,
+    detail: "Conocimientos básicos Junior: APIs REST con Express, asincronía, middlewares y ecosistema npm.",
+  },
+  {
+    code: "SPR",
+    name: "Spring, .NET & Angular",
+    hex: "#6366F1",
+    rgb: [99, 102, 241],
+    score: 55,
+    weight: 4.5,
+    group: "backend-data",
+    isBasic: true,
+    detail: "Conocimientos básicos Junior: fundamentos MVC orientados a objetos (Java / C#), controladores REST y SPAs.",
+  },
 ];
 
 /* Pigmentos profundos de alto contraste para Modo Claro (Apple Light) */
@@ -109,6 +141,9 @@ const LIGHT_MODE_PIGMENTS = {
   "161,161,170": [58, 64, 82],    // Pizarra nítido para BI (#3A4052)
   "230,138,62": [198, 70, 4],     // Naranja quemado vivo (#C64604)
   "224,82,82": [194, 26, 34],     // Rojo Carmesí profundo (#C21A22)
+  "45,212,191": [0, 132, 114],    // Jade / Verde Azulado para Excel & Tableau (#008472)
+  "132,204,22": [74, 128, 0],     // Verde Oliva / Lima Node.js (#4A8000)
+  "99,102,241": [58, 54, 196],    // Índigo profundo para Spring / .NET (#3A36C4)
 };
 
 function getThemeRgb(rgb, isLight) {
@@ -317,7 +352,7 @@ const PROJECT_SPECS = {
 };
 
 const SPOTLIGHT_ACTIONS = [
-  { group: "Navegación", title: "Ir a Capacidades Técnicas", sub: "01 · Matriz de 9 tecnologías y Bento Grid", keywords: "capacidades stack sql python", run: () => jumpToSection("capacidades") },
+  { group: "Navegación", title: "Ir a Capacidades Técnicas", sub: "01 · Matriz de 12 tecnologías y Bento Grid", keywords: "capacidades stack sql python excel tableau node spring", run: () => jumpToSection("capacidades") },
   { group: "Navegación", title: "Ir a Consola de Telemetría & KPIs", sub: "02 · Dashboard interactivo Desarrollador / Datos", keywords: "telemetria kpis dashboard metricas etl", run: () => jumpToSection("telemetria") },
   { group: "Navegación", title: "Ir a Proyectos y Repositorios", sub: "03 · 07 sistemas documentados", keywords: "proyectos github repositorios codigo", run: () => jumpToSection("proyectos") },
   { group: "Navegación", title: "Ir a Experiencia Profesional", sub: "03 · Hospital, ORINTECH IBM, Docencia", keywords: "experiencia trabajo hospital ibm orintech av villas", run: () => jumpToSection("experiencia") },
@@ -1052,7 +1087,7 @@ function setupSkillPixelMatrix() {
     })),
   };
 
-  // Renderizar grilla 3x3 inferior
+  // Renderizar grilla 3x4 inferior (10 tecnologías core + 2 base Junior)
   legendGrid.innerHTML = state.items
     .map(
       (item, idx) => `
@@ -1061,7 +1096,10 @@ function setupSkillPixelMatrix() {
           <span class="matrix-skill-chip" style="color: ${item.hex}; background-color: rgba(${item.rgb[0]}, ${item.rgb[1]}, ${item.rgb[2]}, 0.12);">${item.code}</span>
           <span class="matrix-skill-name">${item.name}</span>
         </span>
-        <span class="matrix-skill-val" data-skill-val="${idx}">${item.score}%</span>
+        <span class="matrix-skill-right">
+          ${item.isBasic ? `<span class="matrix-basic-tag">BÁSICO</span>` : ""}
+          <span class="matrix-skill-val" data-skill-val="${idx}">${item.score}%</span>
+        </span>
       </button>
     `
     )
@@ -1104,46 +1142,49 @@ function setupSkillPixelMatrix() {
     if (activeIdx !== -1) {
       const item = state.items[activeIdx];
       const dotHex = rgbToCssHex(getThemeRgb(item.rgb, isLight));
+      const levelNote = item.isBasic ? " · Nivel Básico" : "";
       statusLineEl.innerHTML = `
         <span class="matrix-status-dot" style="background-color: ${dotHex};"></span>
         <span class="matrix-status-name">${item.name}</span>
-        <span class="matrix-status-metric">${item.score}% · ${item.code}</span>
+        <span class="matrix-status-metric">${item.score}%${levelNote} · ${item.code}</span>
         <span>${item.detail}</span>
       `;
     } else if (state.mode === "backend-data") {
       statusLineEl.innerHTML = `
         <span class="status-dot"></span>
-        <span>Enfoque activo: <strong>Backend, Bases de Datos &amp; Analítica</strong> (5 tecnologías aisladas).</span>
+        <span>Enfoque activo: <strong>Backend, Bases de Datos &amp; Analítica</strong> (7 bloques aislados).</span>
       `;
     } else if (state.mode === "frontend-ai") {
       statusLineEl.innerHTML = `
         <span class="status-dot"></span>
-        <span>Enfoque activo: <strong>Frontend Tipado, Agentes IA &amp; DevOps</strong> (4 tecnologías aisladas).</span>
+        <span>Enfoque activo: <strong>Frontend Tipado, Ecosistema JS, IA &amp; DevOps</strong> (5 bloques aislados).</span>
       `;
     } else {
       statusLineEl.innerHTML = `
         <span class="status-dot"></span>
-        <span>Pasa el cursor sobre cualquier recuadro de píxeles o habilidad para inspeccionar su aplicación real.</span>
+        <span>Pasa el cursor sobre cualquier recuadro de píxeles o habilidad para inspeccionar su nivel y aplicación.</span>
       `;
     }
   }
 
   function updateHeadlineNumbers(progressMultiplier) {
     const activeItems = state.items.filter((it) => it.currentWeight > 0.2);
+    const coreActive = activeItems.filter((it) => !it.isBasic);
+    const pool = coreActive.length > 0 ? coreActive : activeItems;
     const count = state.items.filter((it) => it.targetWeight > 0).length;
     const avg =
-      activeItems.length > 0
-        ? activeItems.reduce((acc, it) => acc + it.score * it.currentWeight, 0) /
-          activeItems.reduce((acc, it) => acc + it.currentWeight, 0)
+      pool.length > 0
+        ? pool.reduce((acc, it) => acc + it.score * it.currentWeight, 0) /
+          pool.reduce((acc, it) => acc + it.currentWeight, 0)
         : 0;
     const shownAvg = (avg * progressMultiplier).toFixed(1);
 
     if (mainValEl) mainValEl.textContent = `${shownAvg}%`;
     if (mainUnitEl) {
       mainUnitEl.textContent =
-        count === 9
-          ? "dominio ponderado · 9 tecnologías core"
-          : `dominio ponderado · ${count} de 9 tecnologías activas`;
+        count === state.items.length
+          ? "dominio en 10 tecnologías core · +2 base Jr"
+          : `dominio ponderado · ${count} de ${state.items.length} bloques activos`;
     }
 
     legendValueEls.forEach((el, idx) => {
@@ -1200,11 +1241,11 @@ function setupSkillPixelMatrix() {
 
     if (footerTextEl) {
       if (newMode === "backend-data") {
-        footerTextEl.textContent = "Aislando Python, Django, SQL, FastAPI y Power BI (arquitectura de datos y servidores).";
+        footerTextEl.textContent = "Aislando Python, Django, SQL, FastAPI, Power BI, Excel/Tableau y bases en Spring/.NET.";
       } else if (newMode === "frontend-ai") {
-        footerTextEl.textContent = "Aislando JavaScript/TS, Vue 3/React, LangChain RAG y Docker/Git.";
+        footerTextEl.textContent = "Aislando JavaScript/TS, Vue 3/React, LangChain RAG, Docker/Git y bases en Node.js/Express.";
       } else {
-        footerTextEl.textContent = "9 lenguajes y tecnologías verificadas en 7 sistemas construidos.";
+        footerTextEl.textContent = "10 tecnologías core verificadas + 2 ecosistemas Junior con conocimientos básicos.";
       }
     }
 
@@ -1516,12 +1557,13 @@ function setupSkillPixelMatrix() {
         const waveNorm = (w1 + w2 + w3 + 3) / 6;
         const flowField = waveNorm * 0.75 + rand * 0.25;
 
-        // Umbral por fila: bordes superior/inferior densos y centro con olas + espacio para runners
-        let cutoff = (isLightTheme ? 0.56 : 0.61) - hMix * 0.33;
+        // Umbral por fila: bordes densos y menor densidad interior para bloques de nivel básico Junior
+        const basicOffset = item.isBasic ? 0.11 : 0;
+        let cutoff = (isLightTheme ? 0.56 : 0.61) + basicOffset - hMix * 0.33;
         if (r === 0 || r === rows - 1) {
-          cutoff = 0.21 - hMix * 0.12;
+          cutoff = 0.21 + basicOffset * 0.45 - hMix * 0.12;
         } else if (r === 1 || r === rows - 2) {
-          cutoff = (isLightTheme ? 0.41 : 0.45) - hMix * 0.22;
+          cutoff = (isLightTheme ? 0.41 : 0.45) + basicOffset * 0.7 - hMix * 0.22;
         }
 
         // Comprobar si pasa un paquete de datos móvil (runner) por esta celda (c, r)
@@ -1605,7 +1647,7 @@ function setupSkillPixelMatrix() {
       }
 
       // Píldora de código (PY, DJ, SQL...) dentro del recuadro
-      if (widthPx >= 34 && state.scanProgress > 0.35) {
+      if (widthPx >= 28 && state.scanProgress > 0.35) {
         ctx.font = '600 10px "SF Mono", "JetBrains Mono", monospace';
         const textW = ctx.measureText(item.code).width;
         const pillW = textW + 10;
