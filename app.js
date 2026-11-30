@@ -2250,85 +2250,129 @@ function setupPixelThemeSwitch() {
 
 const TELEMETRY_MODES = {
   dev: {
-    chartTitle: "Distribución de Arquitectura por Módulo Construido (12 Entregas Reales)",
-    pipelineTitle: "Flujo de Peticiones, Webhooks y Eventos de Software en Tiempo Real",
+    chartTitle: "Composición Real de Código por Proyecto (4 Sistemas Analizados · 46,125 Líneas)",
+    pipelineTitle: "Flujo Real de Peticiones, Base de Datos e Integraciones en tus 4 Proyectos",
     baseOps: 185,
     burstOps: 1420,
-    opsUnit: "ops/s · ARQUITECTURA FULL STACK",
+    opsUnit: "ops/s · 4 PROYECTOS FULL STACK",
+    idleHint:
+      "Haz clic o pasa el cursor sobre cualquiera de tus 4 proyectos (Cafeteria, celulares, Gym o H) para ver exactamente con qué tecnologías reales está hecho cada uno.",
     kpis: [
       {
-        label: "SISTEMAS EN PRODUCCIÓN",
-        badge: "FULL STACK",
-        val: "07 Apps",
-        burstVal: "07 Activas",
-        sub: "POS, E-Commerce, ERP, Web & RAG",
+        label: "CÓDIGO EN 4 PROYECTOS",
+        badge: "ANALIZADO",
+        val: "46.1k LOC",
+        burstVal: "46,125 LOC",
+        sub: "Cafetería, Celulares, Gym y HASHI",
         hex: "#4A8FE7",
         rgb: [74, 143, 231],
         curve: [0.42, 0.48, 0.55, 0.52, 0.64, 0.7, 0.68, 0.78, 0.82, 0.88, 0.92, 0.96],
       },
       {
-        label: "MÓDULOS & ENDPOINTS",
-        badge: "REST · HTMX",
-        val: "42+ Mód.",
-        burstVal: "58 req/s",
-        sub: "Ventas, pagos Wompi, envíos y bots",
+        label: "MÓDULOS Y COMPONENTES",
+        badge: "DJANGO · VUE 3",
+        val: "16 Apps / 51 .vue",
+        burstVal: "67 Módulos",
+        sub: "Backends modulares y SPAs reactivas",
         hex: "#52C465",
         rgb: [82, 196, 101],
         curve: [0.35, 0.44, 0.5, 0.58, 0.62, 0.69, 0.74, 0.72, 0.81, 0.86, 0.9, 0.95],
       },
       {
-        label: "LATENCIA TRANSACCIONAL",
-        badge: "P95 ÓPTIMO",
-        val: "38 ms",
-        burstVal: "24 ms",
-        sub: "Consultas indexadas y caché local",
+        label: "INTEGRACIONES EN CÓDIGO",
+        badge: "APIS · HARDWARE",
+        val: "09 Reales",
+        burstVal: "Activas",
+        sub: "ESC/POS, Wompi, Envia.com, Bots y Leaflet",
         hex: "#4BC0D9",
         rgb: [75, 192, 217],
-        curve: [0.68, 0.62, 0.65, 0.58, 0.54, 0.59, 0.52, 0.48, 0.51, 0.46, 0.44, 0.42],
+        curve: [0.45, 0.5, 0.54, 0.6, 0.64, 0.7, 0.75, 0.78, 0.82, 0.86, 0.9, 0.94],
       },
       {
-        label: "CONTINUIDAD & UPTIME",
-        badge: "SLA CRÍTICO",
-        val: "99.0%",
-        burstVal: "99.9%",
-        sub: "Backups automáticos y modo offline",
+        label: "DESPLIEGUE & CONTINUIDAD",
+        badge: "OFFLINE · CLOUD",
+        val: "99.0% SLA",
+        burstVal: "99.9% SLA",
+        sub: "Wheels locales, PS1 portable, JWT y Vercel",
         hex: "#8B5CF6",
         rgb: [139, 92, 246],
         curve: [0.84, 0.86, 0.88, 0.87, 0.9, 0.91, 0.92, 0.94, 0.93, 0.95, 0.96, 0.98],
       },
     ],
     layers: [
-      { name: "Backend (Django / FastAPI)", hex: "#4A8FE7", rgb: [74, 143, 231] },
-      { name: "Frontend (Vue 3 / TS / HTMX)", hex: "#4BC0D9", rgb: [75, 192, 217] },
-      { name: "Integraciones (Wompi / POS / Bots)", hex: "#52C465", rgb: [82, 196, 101] },
+      { name: "Backend & Datos (Django / DRF / SQLite)", hex: "#4A8FE7", rgb: [74, 143, 231] },
+      { name: "Frontend & UI (Vue 3 / TS / HTMX / Tailwind)", hex: "#4BC0D9", rgb: [75, 192, 217] },
+      { name: "Integraciones Propias de cada Proyecto", hex: "#52C465", rgb: [82, 196, 101] },
     ],
     columns: [
-      { tick: "POS Ventas", full: "Mantecados · Motor POS HTMX", vals: [38, 28, 24] },
-      { tick: "POS Caja", full: "Mantecados · Arqueo & Auth PIN", vals: [40, 24, 20] },
-      { tick: "ESC/POS", full: "Mantecados · Driver Térmico 80mm", vals: [34, 14, 38] },
-      { tick: "Bot TG", full: "Mantecados · Notificador Telegram", vals: [32, 16, 36] },
-      { tick: "DRF API", full: "Celulares · API RESTful Catálogo", vals: [44, 22, 26] },
-      { tick: "Wompi", full: "Celulares · Webhooks Pasarela", vals: [36, 18, 40] },
-      { tick: "Envía/TCC", full: "Celulares · Cotizador Logístico", vals: [35, 20, 37] },
-      { tick: "Vue SPA", full: "Celulares · Storefront Vue 3 + Pinia", vals: [22, 48, 22] },
-      { tick: "Gym Core", full: "The Brother's Gym · Membresías", vals: [42, 28, 20] },
-      { tick: "Gym PDF", full: "The Brother's Gym · Analítica & Build", vals: [36, 30, 26] },
-      { tick: "Hashi GPS", full: "HASHI · Vue 3 + TypeScript + GPS", vals: [18, 52, 22] },
-      { tick: "RAG IA", full: "LangChain · Evaluador CV & Pydantic", vals: [44, 22, 28] },
+      {
+        tick: '01 · Cafeteria ("Mantecados")',
+        sub: "12,794 líneas · Django 6 + HTMX + ESC/POS",
+        pill: "CAFETERIA · 12.8k LOC",
+        full: 'Carpeta Cafeteria · POS "Mantecados" (12,794 líneas)',
+        pcts: [56, 30, 14],
+        vals: [50, 27, 13],
+        breakdown: [
+          "Backend 56%: Django 6.0 + 8 Apps + SQLite + PIN Auth",
+          "Frontend 30%: 31 Templates HTML + django-htmx",
+          "Integraciones 14%: Impresión ESC/POS (win32print) + Telegram Bot + QR/Barras",
+        ],
+      },
+      {
+        tick: "02 · celulares (E-Commerce)",
+        sub: "21,914 líneas · DRF + Vue 3 + Wompi + Envia",
+        pill: "CELULARES · 21.9k LOC",
+        full: "Carpeta celulares · E-Commerce Reacondicionados (21,914 líneas)",
+        pcts: [26, 54, 20],
+        vals: [25, 53, 20],
+        breakdown: [
+          "Backend 26%: Django 5 + DRF + SimpleJWT (7 Apps)",
+          "Frontend 54%: Vue 3.5 + Vite + 10 Stores Pinia (37 .vue)",
+          "Integraciones 20%: Pagos Wompi + API Envia.com (4 Transp.) + Bots Telegram/WhatsApp",
+        ],
+      },
+      {
+        tick: "03 · Gym (The Brother's Gym)",
+        sub: "9,386 líneas · Django + ApexCharts + ETL Excel",
+        pill: "GYM ERP · 9.4k LOC",
+        full: "Carpeta Gym · The Brother's Gym ERP (9,386 líneas)",
+        pcts: [40, 42, 18],
+        vals: [34, 36, 16],
+        breakdown: [
+          "Backend 40%: Django + Middlewares de Sesión/Licencia + SQLite",
+          "Frontend 42%: 18 Vistas HTML + Tailwind CSS + ApexCharts + Flatpickr",
+          "Integraciones 18%: Comando ETL Excel (importar_excel) + jsPDF + Build Portable PS1",
+        ],
+      },
+      {
+        tick: "04 · H (HASHI まもる)",
+        sub: "2,031 líneas · Vue 3 + TypeScript + Leaflet",
+        pill: "HASHI (H) · 2.0k LOC",
+        full: "Carpeta H · HASHI Plataforma Web & GPS (2,031 líneas)",
+        pcts: [0, 74, 26],
+        vals: [0, 54, 20],
+        breakdown: [
+          "Backend 0%: SPA 100% Frontend (sin servidor propio)",
+          "Frontend 74%: Vue 3.5 + TypeScript 6 (vue-tsc) + Tailwind CSS v4 (14 .vue)",
+          "Integraciones 26%: Mapas GPS Leaflet 1.9 + VueUse Motion + Smooth Scroll Lenis + Vercel",
+        ],
+      },
     ],
     stages: [
-      { idx: "ETAPA 01 · CLIENTE", name: "SPA Vue 3 / Terminal POS", meta: "UI Reactiva · TypeScript · HTMX" },
-      { idx: "ETAPA 02 · SERVIDOR", name: "API Django / FastAPI", meta: "Auth · Serializers · Middlewares" },
-      { idx: "ETAPA 03 · PERSISTENCIA", name: "PostgreSQL / SQLite", meta: "Transacciones ACID · Backups" },
-      { idx: "ETAPA 04 · INTEGRACIÓN", name: "Wompi / Envía / ESC-POS", meta: "Webhooks · Bots · Impresión" },
+      { idx: "ETAPA 01 · INTERFAZ UI", name: "Vue 3 / TS / HTMX", meta: "Pinia · Tailwind · ApexCharts" },
+      { idx: "ETAPA 02 · BACKEND", name: "Django 5 & 6 / DRF", meta: "SimpleJWT · Middlewares · ORM" },
+      { idx: "ETAPA 03 · PERSISTENCIA", name: "SQLite / PostgreSQL", meta: "Transacciones ACID · Backups" },
+      { idx: "ETAPA 04 · INTEGRACIONES", name: "Hardware & APIs Reales", meta: "ESC/POS · Wompi · Envia · Bots · Leaflet" },
     ],
   },
   data: {
-    chartTitle: "Volumen y Calidad Analítica por Flujo de Datos (12 Procesos Reales)",
+    chartTitle: "Distribución Analítica por Dominio Real de Datos (4 Frentes Ejecutados)",
     pipelineTitle: "Extracción SQL, Transformación Python ETL y Despliegue de KPIs en Tiempo Real",
     baseOps: 4800,
     burstOps: 36400,
     opsUnit: "filas/s · INGENIERÍA DE DATOS & ETL",
+    idleHint:
+      "Haz clic o pasa el cursor sobre cualquiera de los 4 frentes de datos para inspeccionar las herramientas reales aplicadas en cada uno.",
     kpis: [
       {
         label: "FUENTES INTEGRADAS",
@@ -2374,26 +2418,66 @@ const TELEMETRY_MODES = {
     layers: [
       { name: "Extracción & Cruce SQL", hex: "#D9579F", rgb: [217, 87, 159] },
       { name: "Transformación Python ETL", hex: "#4A8FE7", rgb: [74, 143, 231] },
-      { name: "Visualización BI & KPIs", hex: "#E5B842", rgb: [229, 184, 66] },
+      { name: "Visualización BI & Reportería", hex: "#E5B842", rgb: [229, 184, 66] },
     ],
     columns: [
-      { tick: "HRC Clín.", full: "HRC · Sistemas Clínicos & Consultas", vals: [42, 32, 22] },
-      { tick: "HRC Fact.", full: "HRC · Cruce Contable & Glosas", vals: [38, 34, 24] },
-      { tick: "HRC Lab.", full: "HRC · Registros de Laboratorio", vals: [36, 30, 22] },
-      { tick: "HRC Farm.", full: "HRC · Costos e Insumos Médicos", vals: [34, 32, 28] },
-      { tick: "Estancia", full: "BI HRC · Estancia Hospitalaria", vals: [28, 30, 38] },
-      { tick: "Quirófano", full: "BI HRC · Ocupación Quirófanos", vals: [26, 28, 40] },
-      { tick: "Reingreso", full: "BI HRC · Patrones de Riesgo", vals: [30, 34, 32] },
-      { tick: "Esquemas", full: "Interoperabilidad · Validación XML", vals: [24, 48, 22] },
-      { tick: "Calidad", full: "Interoperabilidad · Estructuras JSON", vals: [26, 46, 22] },
-      { tick: "Backups", full: "ORINTECH IBM · Migración & Respaldo", vals: [44, 36, 16] },
-      { tick: "SLA TI", full: "ORINTECH IBM · Analítica Incidentes", vals: [30, 28, 36] },
-      { tick: "Excel ETL", full: "ERP Gym · Migración OpenPyXL -> SQL", vals: [32, 44, 18] },
+      {
+        tick: "01 · Analítica Hospitalaria HRC",
+        sub: "SQL + Pandas ETL + Power BI / Tableau",
+        pill: "HRC · BI & SQL",
+        full: "ESE Hospital Regional de Chiquinquirá (HRC)",
+        pcts: [38, 32, 30],
+        vals: [36, 30, 29],
+        breakdown: [
+          "SQL 38%: Cruce de historia clínica, facturación, laboratorio y farmacia",
+          "Python ETL 32%: Limpieza masiva y deduplicación con Pandas",
+          "BI 30%: Tableros Power BI y Tableau (estancia, ocupación, reingresos y costos)",
+        ],
+      },
+      {
+        tick: "02 · Interoperabilidad DIAN & RIPS",
+        sub: "XML UBL 2.1 + JSON Normativo + Python",
+        pill: "XML · JSON RIPS",
+        full: "Validación Normativa Facturación DIAN & RIPS",
+        pcts: [26, 52, 22],
+        vals: [24, 48, 20],
+        breakdown: [
+          "SQL 26%: Auditoría contable y cruce de radicaciones",
+          "Python ETL 52%: Diagnóstico y corrección automatizada de XML UBL 2.1 y JSON/RIPS",
+          "BI 22%: Control de glosas, rechazos cero y trazabilidad normativa",
+        ],
+      },
+      {
+        tick: "03 · Banca y Estado (IBM)",
+        sub: "AV Villas · Fiscalía · SNR · Backups SQL",
+        pill: "IBM · SLA 99%",
+        full: "ORINTECH S.A.S. (Proyectos asociados a IBM)",
+        pcts: [45, 35, 20],
+        vals: [41, 32, 18],
+        breakdown: [
+          "SQL 45%: Consultas de integridad y migración segura de bases corporativas",
+          "Python 35%: Scripts automatizados de backups y depuración",
+          "BI 20%: Monitoreo de incidentes críticos y cumplimiento de SLA (99%)",
+        ],
+      },
+      {
+        tick: "04 · ETL en tus Proyectos ERP/POS",
+        sub: "Gym.xlsx -> SQL + Arqueos POS + Ventas",
+        pill: "ETL · GYM & POS",
+        full: "Ingeniería de Datos aplicada en Gym, Cafetería y Celulares",
+        pcts: [34, 40, 26],
+        vals: [30, 35, 23],
+        breakdown: [
+          "SQL 34%: Modelos transaccionales de caja, inventario, garantías y membresías",
+          "Python ETL 40%: Migrador importar_excel.py (Gym.xlsx) y respaldos fechados",
+          "BI 26%: Estadísticas con ApexCharts, exportación jsPDF y reportes financieros",
+        ],
+      },
     ],
     stages: [
       { idx: "ETAPA 01 · EXTRACCIÓN", name: "Ingeniería de Datos SQL", meta: "PostgreSQL · SQL Server · HRC" },
       { idx: "ETAPA 02 · PROCESAMIENTO", name: "Python ETL (Pandas)", meta: "Limpieza · Cruce · Deduplicación" },
-      { idx: "ETAPA 03 · CALIDAD", name: "Validación Estructural", meta: "Integridad · Reglas · Pydantic" },
+      { idx: "ETAPA 03 · CALIDAD", name: "Validación Estructural", meta: "XML UBL 2.1 · JSON · Pydantic" },
       { idx: "ETAPA 04 · DECISIÓN", name: "Power BI & Tableau", meta: "KPIs Directivos · Auditoría SLA" },
     ],
   },
@@ -2485,20 +2569,18 @@ function setupTelemetryDashboard() {
 
     if (activeCol !== -1 && cfg.columns[activeCol]) {
       const col = cfg.columns[activeCol];
-      const total = col.vals[0] + col.vals[1] + col.vals[2];
       readoutEl.innerHTML = `
         <strong style="color: var(--text-primary);">[${String(activeCol + 1).padStart(2, "0")} · ${col.full}]</strong>
-        <span>${cfg.layers[0].name.split(" ")[0]}: <strong>${col.vals[0]}%</strong></span>
+        <span>${col.breakdown[0]}</span>
         <span>·</span>
-        <span>${cfg.layers[1].name.split(" ")[0]}: <strong>${col.vals[1]}%</strong></span>
+        <span>${col.breakdown[1]}</span>
         <span>·</span>
-        <span>${cfg.layers[2].name.split(" ")[0]}: <strong>${col.vals[2]}%</strong></span>
-        <span>→ Score: <strong>${total} pts</strong></span>
+        <span>${col.breakdown[2]}</span>
       `;
     } else {
       readoutEl.innerHTML = `
         <span class="status-dot"></span>
-        <span>Pasa el cursor sobre cualquiera de las 12 columnas de píxeles para inspeccionar el desglose multicapa.</span>
+        <span>${cfg.idleHint}</span>
       `;
     }
   }
@@ -2558,12 +2640,16 @@ function setupTelemetryDashboard() {
 
     syncTelemetryThemeColors();
 
-    // Actualizar ticks del eje X
+    // Actualizar tarjetas selectoras del eje X (4 proyectos / dominios)
     if (axisEl) {
       axisEl.innerHTML = cfg.columns
         .map(
-          (c, i) =>
-            `<button type="button" class="telemetry-axis-tick" data-col-idx="${i}">${c.tick}</button>`
+          (c, i) => `
+          <button type="button" class="telemetry-axis-tick" data-col-idx="${i}">
+            <span class="telemetry-tick-title">${c.tick}</span>
+            <span class="telemetry-tick-sub">${c.sub || ""}</span>
+          </button>
+        `
         )
         .join("");
 
@@ -2821,35 +2907,42 @@ function setupTelemetryDashboard() {
       }
     }
 
-    const numGroups = 12;
-    const groupSpanCols = Math.floor(cols / numGroups);
-    const innerCols = Math.max(2, groupSpanCols - 1);
-    const extraOffset = Math.floor((cols - groupSpanCols * numGroups + 1) / 2);
+    const numGroups = cfg.columns.length;
+    const gapCols = Math.max(2, Math.round(cols * 0.03));
+    const usableCols = Math.max(numGroups * 4, cols - gapCols * (numGroups - 1) - 4);
+    const innerCols = Math.max(4, Math.floor(usableCols / numGroups));
+    const totalUsedCols = innerCols * numGroups + gapCols * (numGroups - 1);
+    const extraOffset = Math.max(1, Math.floor((cols - totalUsedCols) / 2));
 
     for (let g = 0; g < numGroups; g++) {
       const cb = state.colBars[g];
-      const startC = extraOffset + g * groupSpanCols;
+      const colCfg = cfg.columns[g];
+      const startC = extraOffset + g * (innerCols + gapCols);
       const endC = Math.min(cols - 1, startC + innerCols - 1);
       const x0 = gx0 + startC * pitch - 1;
       const x1 = gx0 + endC * pitch + cell + 1;
       cb.bounds = { x0, x1 };
 
       const boost = state.burstTimer > 0 && !prefersReduced
-        ? 1 + 0.08 * Math.sin(tSec * 10 + g)
+        ? 1 + 0.06 * Math.sin(tSec * 10 + g)
         : 1;
-      const r0 = Math.max(1, Math.round(((cb.cur[0] * boost) / 105) * rows));
-      const r1 = Math.max(1, Math.round(((cb.cur[1] * boost) / 105) * rows));
-      const r2 = Math.max(1, Math.round(((cb.cur[2] * boost) / 105) * rows));
+      const r0 = cb.cur[0] < 0.8 ? 0 : Math.max(1, Math.round(((cb.cur[0] * boost) / 106) * rows));
+      const r1 = cb.cur[1] < 0.8 ? 0 : Math.max(1, Math.round(((cb.cur[1] * boost) / 106) * rows));
+      const r2 = cb.cur[2] < 0.8 ? 0 : Math.max(1, Math.round(((cb.cur[2] * boost) / 106) * rows));
       const layerHeights = [r0, r1, r2];
 
       const isFocused = activeCol === g;
-      const runnerRow = prefersReduced
+      const runnerRowA = prefersReduced
         ? -1
-        : Math.floor(((tSec * (4.2 + (g % 4) * 0.6) + g * 0.3) % 1) * rows);
+        : Math.floor(((tSec * (3.8 + g * 0.45) + g * 0.25) % 1) * rows);
+      const runnerRowB = prefersReduced
+        ? -1
+        : Math.floor(((tSec * (2.9 + g * 0.35) + 0.52) % 1) * rows);
 
       let rowCursorFromBottom = 0;
       for (let l = 0; l < 3; l++) {
         const lh = layerHeights[l];
+        if (lh <= 0) continue;
         const lStart = rowCursorFromBottom;
         const lEnd = Math.min(rows, lStart + lh);
         rowCursorFromBottom = lEnd;
@@ -2866,6 +2959,9 @@ function setupTelemetryDashboard() {
         mainCtx.fillStyle = `rgba(${lr}, ${lg}, ${lb}, ${(tintAlpha * cb.focusAlpha).toFixed(3)})`;
         mainCtx.fillRect(x0, yTop, x1 - x0, Math.max(2, yBot - yTop));
 
+        const rColA = startC + Math.floor(innerCols * 0.28) + (l % 3);
+        const rColB = startC + Math.floor(innerCols * 0.72) - (l % 3);
+
         for (let c = startC; c <= endC; c++) {
           const cx = gx0 + c * pitch;
           for (let rb = lStart; rb < lEnd; rb++) {
@@ -2873,15 +2969,17 @@ function setupTelemetryDashboard() {
             const hash = (((c + 5) * 73856093) ^ ((r + 13) * 19349663) ^ ((l + 2) * 83492791)) >>> 0;
             const rand = (hash % 1000) / 1000;
             const wave =
-              (Math.sin(c * 0.48 - tSec * (2.4 + l * 0.5) + g) +
-                Math.cos(r * 0.5 + tSec * 2.1 - l * 1.4) +
+              (Math.sin(c * 0.34 - tSec * (2.2 + l * 0.45) + g) +
+                Math.cos(r * 0.48 + tSec * 1.9 - l * 1.4) +
                 2) /
               4;
-            const flow = wave * 0.72 + rand * 0.28;
+            const flow = wave * 0.74 + rand * 0.26;
 
             const isEdge = rb === lStart || rb === lEnd - 1 || c === startC || c === endC;
-            const isRunnerHit = rb === runnerRow && c === startC + ((g + l) % innerCols);
-            const cutoff = isEdge ? 0.18 : isFocused ? 0.28 : isLight ? 0.44 : 0.52;
+            const isRunnerHit =
+              (rb === runnerRowA && Math.abs(c - rColA) <= 1) ||
+              (rb === runnerRowB && Math.abs(c - rColB) <= 1);
+            const cutoff = isEdge ? 0.18 : isFocused ? 0.28 : isLight ? 0.44 : 0.51;
 
             if (flow < cutoff && !isRunnerHit) continue;
 
@@ -2907,6 +3005,39 @@ function setupTelemetryDashboard() {
         mainCtx.strokeStyle = `rgba(${lr}, ${lg}, ${lb}, ${(borderBase * cb.focusAlpha).toFixed(3)})`;
         mainCtx.lineWidth = isFocused ? 1.5 : isLight ? 1.15 : 1;
         mainCtx.strokeRect(x0 + 0.5, yTop + 0.5, Math.max(2, x1 - x0 - 1), Math.max(2, yBot - yTop - 1));
+      }
+
+      // Etiqueta cápsula superior sobre cada torre (nombre de carpeta + LOC real)
+      if (colCfg && colCfg.pill && x1 - x0 >= 76) {
+        mainCtx.font = '600 10px "SF Mono", "JetBrains Mono", monospace';
+        const labelText = colCfg.pill;
+        const tw = mainCtx.measureText(labelText).width;
+        const pw = Math.min(x1 - x0 - 6, tw + 12);
+        const ph = 18;
+        const px = x0 + (x1 - x0 - pw) / 2;
+        const towerTopY = gy0 + Math.max(0, rows - rowCursorFromBottom) * pitch;
+        const py = Math.max(topPad + 5, towerTopY - ph - 5);
+
+        mainCtx.fillStyle = isLight
+          ? `rgba(255, 255, 255, ${(0.94 * Math.max(0.75, cb.focusAlpha)).toFixed(3)})`
+          : `rgba(11, 11, 13, ${(0.88 * Math.max(0.65, cb.focusAlpha)).toFixed(3)})`;
+        roundPath(mainCtx, px, py, pw, ph, 4);
+        mainCtx.fill();
+
+        mainCtx.strokeStyle = isLight
+          ? `rgba(29, 29, 31, ${(0.28 * cb.focusAlpha).toFixed(3)})`
+          : `rgba(245, 245, 247, ${(0.26 * cb.focusAlpha).toFixed(3)})`;
+        mainCtx.lineWidth = 1;
+        mainCtx.stroke();
+
+        mainCtx.fillStyle = isLight
+          ? `rgba(29, 29, 31, ${Math.max(0.72, cb.focusAlpha).toFixed(3)})`
+          : isFocused
+          ? "#FFFFFF"
+          : `rgba(245, 245, 247, ${Math.max(0.65, cb.focusAlpha).toFixed(3)})`;
+        mainCtx.textAlign = "center";
+        mainCtx.textBaseline = "middle";
+        mainCtx.fillText(labelText, x0 + (x1 - x0) / 2, py + ph / 2 + 0.5);
       }
 
       // Línea guía vertical (Crosshair) en la columna seleccionada

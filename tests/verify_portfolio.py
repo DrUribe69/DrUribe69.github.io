@@ -141,6 +141,11 @@ def main() -> int:
     if re.search(r"\bingesta\b", html, re.IGNORECASE) or re.search(r"\bingesta\b", js, re.IGNORECASE):
         errors.append("Avoid 'ingesta' terminology; use 'Ingeniería de Datos' / 'Extracción' instead")
 
+    # 6e. Verify telemetry dev chart reflects the 4 analyzed projects (Cafeteria, celulares, Gym, H)
+    for marker in ["12,794", "21,914", "9,386", "2,031", "Leaflet", "SimpleJWT"]:
+        if marker not in js and marker not in html:
+            errors.append(f"Missing real analyzed project metric/technology in portfolio: {marker}")
+
     # 7. No raw Markdown backticks leaked inside visible HTML content
     if re.search(r"`[^`]+`", html):
         errors.append("Found raw Markdown backticks in index.html; use <code> tags instead")
