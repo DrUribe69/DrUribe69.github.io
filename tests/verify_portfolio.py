@@ -173,6 +173,10 @@ def main() -> int:
         if phrase in combined_lower:
             errors.append(f"Found non-recruiter-facing phrase '{phrase}'; copy must address the recruiter")
 
+    # 6i. Regression check: project filter segmented control must scope .filter-btn queries to #project-filter-control
+    if 'document.querySelector(".filter-btn' in js or 'document.querySelectorAll(".filter-btn' in js:
+        errors.append("Unscoped .filter-btn query in app.js collides with telemetry segmented control")
+
     # 7. No raw Markdown backticks leaked inside visible HTML content
     if re.search(r"`[^`]+`", html):
         errors.append("Found raw Markdown backticks in index.html; use <code> tags instead")

@@ -690,7 +690,8 @@ let activateProjectFilter = () => {};
 function setupSegmentedFilters() {
   const control = document.getElementById("project-filter-control");
   const slider = document.getElementById("filter-slider");
-  const buttons = document.querySelectorAll(".filter-btn");
+  if (!control) return;
+  const buttons = control.querySelectorAll(".filter-btn[data-filter]");
   const cards = document.querySelectorAll(".project-card");
   const tableRows = document.querySelectorAll(".tech-table tbody tr");
   const secondaryBlock = document.getElementById("secondary-projects-block");
@@ -756,11 +757,19 @@ function setupSegmentedFilters() {
     });
   });
 
-  const initialActive = document.querySelector(".filter-btn.active");
-  requestAnimationFrame(() => moveSlider(initialActive));
-  window.addEventListener("resize", () => {
-    moveSlider(document.querySelector(".filter-btn.active"));
-  });
+  const initialActive = control.querySelector(".filter-btn.active");
+  moveSlider(initialActive);
+  requestAnimationFrame(() => moveSlider(control.querySelector(".filter-btn.active")));
+  if ("ResizeObserver" in window) {
+    const ro = new ResizeObserver(() => {
+      moveSlider(control.querySelector(".filter-btn.active"));
+    });
+    ro.observe(control);
+  } else {
+    window.addEventListener("resize", () => {
+      moveSlider(control.querySelector(".filter-btn.active"));
+    });
+  }
 }
 
 function setupProjectCardTabs() {
