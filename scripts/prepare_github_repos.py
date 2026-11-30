@@ -47,6 +47,8 @@ prontSeguridad.txt
 *.exe
 *.rar
 *.zip
+*.mp4
+*.docx
 Gym_Portable/
 temp_docx_extracted/
 temp_output.html
@@ -72,22 +74,22 @@ PROJECTS = [
         ),
     },
     {
-        "folder": DOCS / "Celulares",
+        "folder": DOCS / "celulares",
         "repo_name": "celulares-reacondicionados-ecommerce",
         "title": "Plataforma E-Commerce de Celulares Reacondicionados",
-        "stack": "Django REST Framework · Vue 3 · Vite · Pinia · Wompi Webhooks · API Envía / TCC",
+        "stack": "Django 5 · Django REST Framework · SimpleJWT · Vue 3.5 · Vite · Pinia · Wompi · API Envia.com · Bots Telegram/WhatsApp",
         "description": (
             "Arquitectura Full Stack desacoplada para comercio electrónico de dispositivos móviles "
-            "reacondicionados en Colombia. Cuenta con clasificación por estado estético/batería "
-            "(Premium, Óptimo, Esencial), gestión de inventario y SKUs, integración de pagos con Wompi, "
-            "cotización logística automatizada con transportadoras y módulo de garantías y sorteos."
+            "reacondicionados en Colombia. Incluye 7 apps Django con autenticación JWT, 37 vistas/componentes "
+            "en Vue 3 + 10 stores en Pinia, checkout con Wompi, cotización logística nacional vía Envia.com "
+            "(Servientrega, Coordinadora, TCC e Interrapidísimo) y alertas automáticas en Telegram/WhatsApp."
         ),
     },
     {
         "folder": DOCS / "Gym",
         "repo_name": "the-brothers-gym-erp",
         "title": "The Brother's Gym — Sistema ERP de Membresías, Caja y Auditoría",
-        "stack": "Python · Django 6 · Tailwind CSS · ApexCharts · Flatpickr · jsPDF · OpenPyXL",
+        "stack": "Python · Django · Tailwind CSS · ApexCharts · Flatpickr · jsPDF · OpenPyXL",
         "description": (
             "Sistema de administración integral para centros de acondicionamiento físico. "
             "Controla membresías por vigencia de calendario y valeras por visitas, cuadre diario de caja "
@@ -99,10 +101,10 @@ PROJECTS = [
         "folder": DOCS / "H",
         "repo_name": "hashi-ecosystem-web",
         "title": "HASHI (まもる) — Plataforma Web de Bienestar Animal y Localización GPS",
-        "stack": "Vue 3 (Composition API) · TypeScript · Vite · Tailwind CSS",
+        "stack": "Vue 3.5 (Composition API) · TypeScript 6 · Tailwind CSS v4 · Leaflet Maps · VueUse Motion · Lenis",
         "description": (
-            "Aplicación web frontend tipada para articular fundaciones de protección animal, "
-            "tiendas aliadas, localización GPS interactiva y flujos modales de adopción y lista de espera."
+            "Aplicación web 100% Frontend tipada para articular fundaciones de protección animal, "
+            "tiendas aliadas, mapas geolocalizados interactivos con Leaflet y flujos modales de adopción."
         ),
     },
     {
@@ -147,11 +149,30 @@ def sanitize_cafeteria_settings(cafeteria_dir: pathlib.Path) -> None:
     if "os.environ.get('TELEGRAM_BOT_TOKEN'" in content:
         return
 
-    if "import os" not in content:
-        content = "import os\n" + content
+    token_match = re.search(r"TELEGRAM_BOT_TOKEN\s*=\s*['\"]([^'\"]+)['\"]", content)
+    if token_match and token_match.group(1):
+        env_path = cafeteria_dir / ".env"
+        existing_env = env_path.read_text(encoding="utf-8") if env_path.exists() else ""
+        if "TELEGRAM_BOT_TOKEN=" not in existing_env:
+            prefix = existing_env.rstrip() + "\n" if existing_env.strip() else ""
+            env_path.write_text(f"{prefix}TELEGRAM_BOT_TOKEN={token_match.group(1)}\n", encoding="utf-8")
+            print(f"[SAFE] Token respaldado localmente en {env_path} (excluido por .gitignore)")
+
+    env_loader = (
+        "import os\n"
+        "_env_file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.env')\n"
+        "if os.path.exists(_env_file):\n"
+        "    with open(_env_file, encoding='utf-8') as _f:\n"
+        "        for _line in _f:\n"
+        "            if '=' in _line and not _line.strip().startswith('#'):\n"
+        "                _k, _v = _line.strip().split('=', 1)\n"
+        "                os.environ.setdefault(_k.strip(), _v.strip())\n"
+    )
+    if "_env_file =" not in content:
+        content = env_loader + content
 
     content = re.sub(
-        r"TELEGRAM_BOT_TOKEN\s*=\s*'[^']+'",
+        r"TELEGRAM_BOT_TOKEN\s*=\s*['\"][^'\"]*['\"]",
         "TELEGRAM_BOT_TOKEN = os.environ.get('TELEGRAM_BOT_TOKEN', '')",
         content,
     )
@@ -199,3 +220,4 @@ Este repositorio ha sido sanitizado para su publicación:
 
 if __name__ == "__main__":
     prepare_all()
+
