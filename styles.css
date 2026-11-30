@@ -1146,6 +1146,9 @@ code {
 }
 
 .tech-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--text-primary);
@@ -1154,12 +1157,23 @@ code {
   padding: 5px 11px;
   border-radius: 6px;
   transition: border-color var(--duration-fast) var(--ease-micro),
-    background-color var(--duration-fast) var(--ease-micro);
+    background-color var(--duration-fast) var(--ease-micro),
+    transform var(--duration-fast) var(--ease-micro);
+}
+
+.tech-tag-icon {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
+  border-radius: 2px;
 }
 
 .tech-tag:hover {
   border-color: var(--border-focus);
   background-color: var(--bg-elevated-hover);
+  transform: translateY(-1px);
 }
 
 /* ==========================================================================

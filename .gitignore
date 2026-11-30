@@ -6,9 +6,5 @@ Thumbs.db
 *.sqlite3
 *.mp4
 
-# Capturas raw locales (se usan las versiones optimizadas en assets/previews/)
-Panaderia.png
-Celulares.png
-Gym.png
-Hashi.png
-
+# Archivos fuente pesados (capturas PNG originales y videos de referencia)
+assets/raw/
