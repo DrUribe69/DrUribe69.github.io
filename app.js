@@ -3457,9 +3457,11 @@ function setupRecruiterCat() {
     waveMix: 0,
     punchMix: 0,
     turnMix: 0,
-    pointerX: 0,
-    pointerY: 0,
+    clientX: window.innerWidth * 0.35,
+    clientY: window.innerHeight * 0.5,
     hasPointer: false,
+    curGazeX: 0,
+    curGazeY: 0,
   };
 
   function syncCatSize() {
@@ -3687,19 +3689,36 @@ function setupRecruiterCat() {
     const marchAmp = prefersReduced ? 0 : (0.35 + 0.65 * Math.max(state.waveMix, state.punchMix, Math.abs(state.turnMix)));
     const bobY = prefersReduced ? 0 : Math.abs(Math.sin(t * walkFreq)) * -3.8 * scale * marchAmp;
 
-    const lookOffsetX = state.hasPointer ? ((state.pointerX - W * 0.5) / W) * 9 * scale : 0;
-    const lookOffsetY = state.hasPointer ? ((state.pointerY - H * 0.45) / H) * 4.5 * scale : 0;
-    const yaw = state.turnMix * 10 * scale + lookOffsetX * 0.75;
+    // Seguimiento continuo global del cursor en toda la ventana (paralaje 3D de cabeza, hocico, orejas y pupilas)
+    let targetGazeX = state.turnMix * 0.35;
+    let targetGazeY = 0;
+    if (state.hasPointer) {
+      const rect = canvas.getBoundingClientRect();
+      const catEyeScreenX = rect.left + W * 0.48;
+      const catEyeScreenY = rect.top + (floorY - 100 * scale);
+      const dxScreen = state.clientX - catEyeScreenX;
+      const dyScreen = state.clientY - catEyeScreenY;
+      targetGazeX = Math.tanh(dxScreen / 250);
+      targetGazeY = Math.tanh(dyScreen / 190);
+    }
 
-    const baseX = W * 0.48 + (prefersReduced ? 0 : Math.sin(t * 2.1) * 2.2 * scale);
-    const bodyCx = baseX - yaw * 0.16;
+    const gazeLerp = prefersReduced ? 1 : Math.min(1, dt * 13);
+    state.curGazeX += (targetGazeX - state.curGazeX) * gazeLerp;
+    state.curGazeY += (targetGazeY - state.curGazeY) * gazeLerp;
+
+    const gx = state.curGazeX;
+    const gy = state.curGazeY;
+
+    const baseX = W * 0.48 + (prefersReduced ? 0 : Math.sin(t * 2.1) * 1.8 * scale);
+    const bodyCx = baseX + gx * 3.5 * scale;
     const bodyCy = floorY - 48 * scale + bobY;
     const headTilt =
-      (state.waveMix * -0.06) +
-      (state.grumpyMix * 0.035 * Math.sin(t * 14)) +
-      (prefersReduced ? 0 : Math.sin(t * 2.4) * 0.022);
-    const headCx = baseX + yaw * 0.38;
-    const headCy = floorY - 104 * scale + bobY * 1.08 + lookOffsetY * 0.35;
+      gx * 0.075 +
+      state.waveMix * -0.05 +
+      state.grumpyMix * 0.035 * Math.sin(t * 14) +
+      (prefersReduced ? 0 : Math.sin(t * 2.4) * 0.018);
+    const headCx = baseX + gx * 10.5 * scale;
+    const headCy = floorY - 104 * scale + bobY * 1.08 + gy * 6.5 * scale;
 
     const headRx = 57 * scale;
     const headRy = 46 * scale;
@@ -3765,18 +3784,20 @@ function setupRecruiterCat() {
     const tailTipX = tailMidX - 3 * scale + tailWag * 0.85;
     const tailTipY = tailMidY - 26 * scale;
 
-    // Orejas triangulares redondeadas (se inclinan levemente cuando se pone bravo)
+    // Orejas triangulares redondeadas (paralaje inverso trasero 3D al girar la cabeza hacia el cursor)
+    const earParallaxX = -gx * 4.2 * scale;
+    const earParallaxY = -gy * 2.5 * scale;
     const earDroop = state.grumpyMix * 5.5 * scale;
     const earWiggle = prefersReduced ? 0 : Math.sin(t * 4.8) * 2.0 * scale * (1 - state.grumpyMix * 0.5);
-    const earLBaseX = headCx - 33 * scale;
-    const earLBaseY = headCy - 28 * scale;
-    const earLTipX = headCx - (45 + state.grumpyMix * 5) * scale;
-    const earLTipY = headCy - 60 * scale + earDroop + earWiggle;
+    const earLBaseX = headCx - 33 * scale + earParallaxX;
+    const earLBaseY = headCy - 28 * scale + earParallaxY;
+    const earLTipX = headCx - (45 + state.grumpyMix * 5) * scale + earParallaxX * 1.25;
+    const earLTipY = headCy - 60 * scale + earDroop + earWiggle + earParallaxY;
 
-    const earRBaseX = headCx + 33 * scale;
-    const earRBaseY = headCy - 28 * scale;
-    const earRTipX = headCx + (45 + state.grumpyMix * 5) * scale;
-    const earRTipY = headCy - 60 * scale + earDroop - earWiggle;
+    const earRBaseX = headCx + 33 * scale + earParallaxX;
+    const earRBaseY = headCy - 28 * scale + earParallaxY;
+    const earRTipX = headCx + (45 + state.grumpyMix * 5) * scale + earParallaxX * 1.25;
+    const earRTipY = headCy - 60 * scale + earDroop - earWiggle + earParallaxY;
 
     // Luz direccional arriba-izquierda idéntica al video (borde izquierdo blanco, medio-tono en líneas finas)
     const lx = -0.68;
@@ -3821,13 +3842,17 @@ function setupRecruiterCat() {
     const minScanY = Math.max(4, Math.floor((headCy - 72 * scale) / rowPitch) * rowPitch);
     const maxScanY = Math.min(H - 4, Math.ceil((floorY + 8 * scale) / rowPitch) * rowPitch);
 
-    // Posiciones faciales frontales (ojos grandes tipo botón + nariz T + cejas expresivas)
-    const eyeCenterLX = headCx + yaw * 0.34 - 21 * scale;
-    const eyeCenterRX = headCx + yaw * 0.34 + 21 * scale;
-    const eyeCenterY = headCy + 4 * scale;
-    const eyeR = 7.4 * scale;
-    const noseX = headCx + yaw * 0.40;
-    const noseY = headCy + 12.5 * scale;
+    // Posiciones faciales con paralaje frontal 3D (ojos, brillo de pupila y hocico persiguen siempre al cursor)
+    const faceShiftX = gx * 12.5 * scale;
+    const faceShiftY = gy * 7.8 * scale;
+    const eyeCenterLX = headCx + faceShiftX - 20.5 * scale;
+    const eyeCenterRX = headCx + faceShiftX + 20.5 * scale;
+    const eyeCenterY = headCy + 4 * scale + faceShiftY;
+    const eyeR = 8.0 * scale;
+    const glintOffsetX = (gx * 3.8 - 0.4) * scale;
+    const glintOffsetY = (gy * 3.4 - 0.5) * scale;
+    const noseX = headCx + gx * 14.5 * scale;
+    const noseY = headCy + 12.8 * scale + gy * 8.6 * scale;
 
     for (let y = minScanY; y <= maxScanY; y += rowPitch) {
       for (let x = minScanX; x <= maxScanX; x += colStep) {
@@ -3980,15 +4005,17 @@ function setupRecruiterCat() {
             const dER = Math.hypot(x - eyeCenterRX, y - eyeCenterY);
             if (dEL <= eyeR) {
               isDarkFeature = true;
-              if (x < eyeCenterLX - 1.4 * scale && y < eyeCenterY - 1.4 * scale && dEL < eyeR * 0.62) {
+              const dGlintL = Math.hypot(x - (eyeCenterLX + glintOffsetX), y - (eyeCenterY + glintOffsetY));
+              if (dGlintL <= 2.7 * scale) {
                 isEyeGlint = true;
               }
             } else if (dER <= eyeR) {
               isDarkFeature = true;
-              if (x < eyeCenterRX - 1.4 * scale && y < eyeCenterY - 1.4 * scale && dER < eyeR * 0.62) {
+              const dGlintR = Math.hypot(x - (eyeCenterRX + glintOffsetX), y - (eyeCenterY + glintOffsetY));
+              if (dGlintR <= 2.7 * scale) {
                 isEyeGlint = true;
               }
-            } else if (dEL <= eyeR + 2.2 * scale || dER <= eyeR + 2.2 * scale) {
+            } else if (dEL <= eyeR + 2.4 * scale || dER <= eyeR + 2.4 * scale) {
               isEyeHalo = true;
             }
           }
@@ -4091,18 +4118,29 @@ function setupRecruiterCat() {
     grumpyBtn.addEventListener("click", () => triggerGrumpy(6.5));
   }
 
-  canvas.addEventListener("mousemove", (e) => {
-    const rect = canvas.getBoundingClientRect();
-    state.pointerX = e.clientX - rect.left;
-    state.pointerY = e.clientY - rect.top;
-    state.hasPointer = true;
-    if (prefersReduced) scheduleCatFrame();
-  });
+  // Seguimiento continuo del cursor en TODA la ventana en tiempo real
+  window.addEventListener(
+    "mousemove",
+    (e) => {
+      state.clientX = e.clientX;
+      state.clientY = e.clientY;
+      state.hasPointer = true;
+      if (state.inView) {
+        scheduleCatFrame();
+      }
+    },
+    { passive: true }
+  );
 
-  canvas.addEventListener("mouseleave", () => {
-    state.hasPointer = false;
-    if (prefersReduced) scheduleCatFrame();
-  });
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (state.hasPointer && state.inView) {
+        scheduleCatFrame();
+      }
+    },
+    { passive: true }
+  );
 
   canvas.addEventListener("click", () => {
     if (state.forcedMood === "grumpy") {

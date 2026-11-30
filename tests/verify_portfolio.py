@@ -179,8 +179,8 @@ def main() -> int:
     if 'document.querySelector(".filter-btn' in js or 'document.querySelectorAll(".filter-btn' in js:
         errors.append("Unscoped .filter-btn query in app.js collides with telemetry segmented control")
 
-    if "setupRecruiterCat" not in js:
-        errors.append("Missing setupRecruiterCat pixel-scanline cat animation in app.js")
+    if "setupRecruiterCat" not in js or "curGazeX" not in js:
+        errors.append("Missing setupRecruiterCat global cursor-tracking gaze (curGazeX) in app.js")
 
     # 7. No raw Markdown backticks leaked inside visible HTML content
     if re.search(r"`[^`]+`", html):
