@@ -87,6 +87,7 @@ def main() -> int:
         "kpi-spark-canvas",
         "recruiter-cat-card",
         "recruiter-cat-canvas",
+        "portfolio-colophon",
         "data-reveal",
         "data-copy",
     ]
