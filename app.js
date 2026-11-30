@@ -3400,6 +3400,762 @@ function setupTelemetryDashboard() {
 }
 
 /* ==========================================================================
+   GUARDIÁN DE CONTRATACIONES — GATO VOLUMÉTRICO EN LÍNEAS DE PÍXELES (50MS SPEC)
+   ========================================================================== */
+
+function setupRecruiterCat() {
+  const card = document.getElementById("recruiter-cat-card");
+  const canvas = document.getElementById("recruiter-cat-canvas");
+  const moodDot = document.getElementById("cat-mood-dot");
+  const moodBadge = document.getElementById("cat-mood-badge");
+  const headlineEl = document.getElementById("cat-headline");
+  const speechEl = document.getElementById("cat-speech");
+  const happyBtn = document.getElementById("cat-happy-btn");
+  const grumpyBtn = document.getElementById("cat-grumpy-btn");
+  const hintEl = document.getElementById("cat-stage-hint");
+
+  if (!card || !canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const prefersReduced =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const GRUMPY_QUOTES = [
+    {
+      badge: "ALERTA FELINA · ERROR 403",
+      title: "¡Oye! Prohibido irse sin escribirle a Johan.",
+      speech:
+        "Mira cómo frunció las cejas y sacó los guantes. Mentiras, no rasguña… pero un perfil Full Stack + Datos así vale al menos un mensaje.",
+    },
+    {
+      badge: "MODO BRAVO ACTIVADO · NIVEL 2",
+      title: "El gato de control de calidad exige reconsiderar.",
+      speech:
+        "4 sistemas reales, experiencia asociada a IBM y matrícula COPNIA vigente. Dale clic a Contactar y el michi baja la patica de inmediato.",
+    },
+    {
+      badge: "ÚLTIMA ADVERTENCIA TIERNA",
+      title: "¿Seguro que vas a dejar escapar a este candidato?",
+      speech:
+        "Un clic en WhatsApp o Correo devuelve la paz al sistema (y activa el saludo de aprobación felina).",
+    },
+  ];
+
+  const state = {
+    w: 420,
+    h: 252,
+    dpr: Math.min(window.devicePixelRatio || 1, 2),
+    inView: true,
+    rafScheduled: false,
+    lastTime: performance.now(),
+    timeAcc: 0,
+    forcedMood: "auto", // "auto" | "happy" | "grumpy"
+    forcedTimer: 0,
+    grumpyIndex: 0,
+    grumpyMix: 0,
+    waveMix: 0,
+    punchMix: 0,
+    turnMix: 0,
+    pointerX: 0,
+    pointerY: 0,
+    hasPointer: false,
+  };
+
+  function syncCatSize() {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width) return false;
+    const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+    const nextH = rect.height || 252;
+    const nextW = Math.round(rect.width * nextDpr);
+    const nextPxH = Math.round(nextH * nextDpr);
+    state.w = rect.width;
+    state.h = nextH;
+    state.dpr = nextDpr;
+    if (canvas.width !== nextW || canvas.height !== nextPxH) {
+      canvas.width = nextW;
+      canvas.height = nextPxH;
+      return true;
+    }
+    return false;
+  }
+
+  function scheduleCatFrame() {
+    if (state.rafScheduled) return;
+    state.rafScheduled = true;
+    requestAnimationFrame(renderCatFrame);
+  }
+
+  function setCatCopy(mode) {
+    if (mode === "happy") {
+      card.classList.remove("is-grumpy");
+      if (moodDot) moodDot.style.backgroundColor = "";
+      if (moodBadge) moodBadge.textContent = "MICHI FELIZ · CANDIDATO APROBADO";
+      if (headlineEl) headlineEl.textContent = "¡Excelente decisión! El gato aprueba esta entrevista.";
+      if (speechEl) {
+        speechEl.textContent =
+          "Disponibilidad inmediata para conversar por WhatsApp o correo electrónico sobre vacantes Full Stack, Ingeniería de Datos o proyectos a medida.";
+      }
+      if (hintEl) hintEl.textContent = "ESTADO: SALUDANDO FELIZ";
+    } else if (mode === "grumpy") {
+      const q = GRUMPY_QUOTES[state.grumpyIndex % GRUMPY_QUOTES.length];
+      card.classList.add("is-grumpy");
+      if (moodDot) moodDot.style.backgroundColor = "#E05252";
+      if (moodBadge) moodBadge.textContent = q.badge;
+      if (headlineEl) headlineEl.textContent = q.title;
+      if (speechEl) speechEl.textContent = q.speech;
+      if (hintEl) hintEl.textContent = "ESTADO: BRAVO (PERO TIERNO)";
+    } else {
+      card.classList.remove("is-grumpy");
+      if (moodDot) moodDot.style.backgroundColor = "";
+      if (moodBadge) moodBadge.textContent = "GUARDIÁN DE CONTRATACIONES · MODO VIGILANCIA";
+      if (headlineEl) {
+        headlineEl.textContent = "¿Ya llegaste hasta aquí y aún dudas en agendar entrevista?";
+      }
+      if (speechEl) {
+        speechEl.textContent =
+          "Aviso amistoso al reclutador: escribirle a Johan pone muy feliz al gato de control de calidad… cerrar la pestaña sin contactar hace que frunza las cejas.";
+      }
+      if (hintEl) hintEl.textContent = "CLIC EN EL MICHI PARA INTERACTUAR";
+    }
+  }
+
+  function triggerHappy(durationSec) {
+    state.forcedMood = "happy";
+    state.forcedTimer = durationSec;
+    setCatCopy("happy");
+    scheduleCatFrame();
+  }
+
+  function triggerGrumpy(durationSec) {
+    state.forcedMood = "grumpy";
+    state.forcedTimer = durationSec;
+    setCatCopy("grumpy");
+    state.grumpyIndex++;
+    scheduleCatFrame();
+  }
+
+  // Utilidad analítica: elipsoide 3D rotado proyectado en pantalla -> profundidad z y normal 3D
+  function evalEllipsoid(px, py, cx, cy, cz, rx, ry, rz, rotZ) {
+    const dx = px - cx;
+    const dy = py - cy;
+    let ux = dx;
+    let uy = dy;
+    if (rotZ !== 0) {
+      const c = Math.cos(-rotZ);
+      const s = Math.sin(-rotZ);
+      ux = dx * c - dy * s;
+      uy = dx * s + dy * c;
+    }
+    const qx = ux / rx;
+    const qy = uy / ry;
+    const d2 = qx * qx + qy * qy;
+    if (d2 >= 1) return null;
+    const qz = Math.sqrt(1 - d2);
+    const z = cz + qz * rz;
+    // Normal en espacio rotado -> rotar de vuelta a pantalla
+    let nx = qx;
+    let ny = qy;
+    if (rotZ !== 0) {
+      const c = Math.cos(rotZ);
+      const s = Math.sin(rotZ);
+      const rnx = nx * c - ny * s;
+      const rny = nx * s + ny * c;
+      nx = rnx;
+      ny = rny;
+    }
+    const nz = qz;
+    const invLen = 1 / Math.max(1e-4, Math.sqrt(nx * nx + ny * ny + nz * nz));
+    return { z, nx: nx * invLen, ny: ny * invLen, nz: nz * invLen };
+  }
+
+  // Cápsula 2.5D redondeada (brazos, piernas y cola afelpada)
+  function evalCapsule(px, py, ax, ay, bx, by, cz, rad) {
+    const pax = px - ax;
+    const pay = py - ay;
+    const bax = bx - ax;
+    const bay = by - ay;
+    const denom = Math.max(1e-4, bax * bax + bay * bay);
+    const h = Math.max(0, Math.min(1, (pax * bax + pay * bay) / denom));
+    const dx = pax - bax * h;
+    const dy = pay - bay * h;
+    const d2 = (dx * dx + dy * dy) / (rad * rad);
+    if (d2 >= 1) return null;
+    const qz = Math.sqrt(1 - d2);
+    const nx = dx / rad;
+    const ny = dy / rad;
+    const nz = qz;
+    return { z: cz + qz * rad, nx, ny, nz };
+  }
+
+  // Oreja triangular redondeada 3D
+  function evalEar(px, py, bx, by, tx, ty, baseHalfW, cz) {
+    const vx = tx - bx;
+    const vy = ty - by;
+    const len2 = Math.max(1, vx * vx + vy * vy);
+    const wx = px - bx;
+    const wy = py - by;
+    const t = (wx * vx + wy * vy) / len2;
+    if (t < -0.1 || t > 1.02) return null;
+    const clampedT = Math.max(0, Math.min(1, t));
+    const perpX = -vy / Math.sqrt(len2);
+    const perpY = vx / Math.sqrt(len2);
+    const distPerp = wx * perpX + wy * perpY;
+    const halfW = baseHalfW * (1 - clampedT * 0.84);
+    if (Math.abs(distPerp) >= halfW) return null;
+    const qx = distPerp / Math.max(1, halfW);
+    const qz = Math.sqrt(Math.max(0, 1 - qx * qx));
+    const isInner = clampedT > 0.14 && clampedT < 0.78 && Math.abs(qx) < 0.52;
+    return {
+      z: cz + qz * 14,
+      nx: perpX * qx * 0.85,
+      ny: -0.25,
+      nz: qz,
+      isInner,
+    };
+  }
+
+  function renderCatFrame(now) {
+    state.rafScheduled = false;
+    const dt = Math.min((now - state.lastTime) / 1000, 0.05);
+    state.lastTime = now;
+    if (!prefersReduced) {
+      state.timeAcc += dt;
+    }
+
+    if (state.forcedMood !== "auto") {
+      state.forcedTimer -= dt;
+      if (state.forcedTimer <= 0) {
+        state.forcedMood = "auto";
+        setCatCopy("auto");
+      }
+    }
+
+    // Coreografía cíclica de 8.4s calcada de las fases del video de referencia:
+    // 0.0-1.3s: Idle alerta + parpadeo (> <)
+    // 1.3-2.9s: Saludo tierno levantando la patica (wave)
+    // 2.9-4.5s: Giro lateral con colita en S y mirada seria
+    // 4.5-6.2s: Marcha y zarpazo tierno (boop/punch)
+    // 6.2-8.4s: Trote suave alegre y retorno a reposo
+    const cycle = state.timeAcc % 8.4;
+    let targetGrumpy = 0;
+    let targetWave = 0;
+    let targetPunch = 0;
+    let targetTurn = 0;
+
+    if (state.forcedMood === "happy") {
+      targetWave = 1;
+      targetTurn = -0.18;
+      targetGrumpy = 0;
+      targetPunch = 0;
+    } else if (state.forcedMood === "grumpy") {
+      targetGrumpy = 1;
+      targetPunch = 1;
+      targetWave = 0;
+      targetTurn = 0.12;
+    } else if (!prefersReduced) {
+      if (cycle >= 0.7 && cycle < 1.3) {
+        targetGrumpy = 0.55;
+      } else if (cycle >= 1.3 && cycle < 3.0) {
+        targetWave = 1;
+      } else if (cycle >= 3.0 && cycle < 4.6) {
+        targetTurn = 0.85;
+        targetGrumpy = 0.65;
+      } else if (cycle >= 4.6 && cycle < 6.2) {
+        targetGrumpy = 0.9;
+        targetPunch = 0.9;
+      } else if (cycle >= 6.2) {
+        targetTurn = -0.35;
+      }
+    }
+
+    const lerpRate = Math.min(1, dt * 8.5);
+    state.grumpyMix += (targetGrumpy - state.grumpyMix) * lerpRate;
+    state.waveMix += (targetWave - state.waveMix) * lerpRate;
+    state.punchMix += (targetPunch - state.punchMix) * lerpRate;
+    state.turnMix += (targetTurn - state.turnMix) * lerpRate;
+
+    const W = state.w;
+    const H = state.h;
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    const t = state.timeAcc;
+
+    // Escala y anclaje tipo peluche chibi (cabeza grande sin cuello, idéntico al video)
+    const scale = Math.min(W / 265, H / 196);
+    const floorY = H * 0.89;
+    const walkFreq = state.punchMix > 0.3 ? 11.5 : 6.4;
+    const marchAmp = prefersReduced ? 0 : (0.35 + 0.65 * Math.max(state.waveMix, state.punchMix, Math.abs(state.turnMix)));
+    const bobY = prefersReduced ? 0 : Math.abs(Math.sin(t * walkFreq)) * -3.8 * scale * marchAmp;
+
+    const lookOffsetX = state.hasPointer ? ((state.pointerX - W * 0.5) / W) * 9 * scale : 0;
+    const lookOffsetY = state.hasPointer ? ((state.pointerY - H * 0.45) / H) * 4.5 * scale : 0;
+    const yaw = state.turnMix * 10 * scale + lookOffsetX * 0.75;
+
+    const baseX = W * 0.48 + (prefersReduced ? 0 : Math.sin(t * 2.1) * 2.2 * scale);
+    const bodyCx = baseX - yaw * 0.16;
+    const bodyCy = floorY - 48 * scale + bobY;
+    const headTilt =
+      (state.waveMix * -0.06) +
+      (state.grumpyMix * 0.035 * Math.sin(t * 14)) +
+      (prefersReduced ? 0 : Math.sin(t * 2.4) * 0.022);
+    const headCx = baseX + yaw * 0.38;
+    const headCy = floorY - 104 * scale + bobY * 1.08 + lookOffsetY * 0.35;
+
+    const headRx = 57 * scale;
+    const headRy = 46 * scale;
+    const headRz = 52 * scale;
+
+    // Parpadeo periódico (> <) calcado de los fotogramas 0005-0006
+    const blinkCycle = (t + 2.9) % 3.4;
+    const isBlinking = !prefersReduced && blinkCycle < 0.16 && state.grumpyMix < 0.7;
+
+    // Piernas cortas regordetas caminando / marchando
+    const stepL = prefersReduced ? 0 : Math.max(0, Math.sin(t * walkFreq)) * 6.5 * scale * marchAmp;
+    const stepR = prefersReduced ? 0 : Math.max(0, -Math.sin(t * walkFreq)) * 6.5 * scale * marchAmp;
+    const legLX = bodyCx - 17.5 * scale;
+    const legRX = bodyCx + 17.5 * scale;
+    const hipY = floorY - 28 * scale + bobY;
+    const footLY = floorY - stepL;
+    const footRY = floorY - stepR;
+
+    // Brazos expresivos con pesos normalizados (suma exacta = 1.0)
+    const shLX = bodyCx - 31 * scale;
+    const shLY = bodyCy - 8 * scale;
+    const shRX = bodyCx + 31 * scale;
+    const shRY = bodyCy - 8 * scale;
+
+    const wMix = Math.min(1, Math.max(0, state.waveMix));
+    const pMix = Math.min(1 - wMix, Math.max(0, state.punchMix));
+    const iMix = Math.max(0, 1 - wMix - pMix);
+
+    // Brazo izquierdo (en pantalla): se abre en saludo o da pequeños jabs alternados en modo bravo
+    const punchOscL = (0.5 + 0.5 * Math.max(0, -Math.sin(t * 15))) * pMix;
+    const idleLX = shLX - 13 * scale;
+    const idleLY = shLY + 22 * scale;
+    const waveLX = shLX - 24 * scale;
+    const waveLY = shLY + 13 * scale;
+    const punchLX = shLX - (18 - 10 * punchOscL) * scale;
+    const punchLY = shLY + (4 - 8 * punchOscL) * scale;
+    const handLX = idleLX * iMix + waveLX * wMix + punchLX * pMix;
+    const handLY = idleLY * iMix + waveLY * wMix + punchLY * pMix;
+
+    // Brazo derecho (en pantalla): despejado hacia afuera al saludar (frame 0032) y jab corto al frente (frame 0088)
+    const waveAngle = -0.52 + Math.sin(t * 11.5) * 0.28;
+    const waveHandX = shRX + Math.cos(waveAngle) * 38 * scale;
+    const waveHandY = shRY + Math.sin(waveAngle) * 38 * scale;
+
+    const punchOscR = (0.55 + 0.45 * Math.sin(t * 15)) * pMix;
+    const idleHandRX = shRX + 13 * scale;
+    const idleHandRY = shRY + 22 * scale;
+    const punchHandRX = shRX + (18 + 9 * punchOscR) * scale;
+    const punchHandRY = shRY - (4 + 8 * punchOscR) * scale;
+
+    const handRX = idleHandRX * iMix + waveHandX * wMix + punchHandRX * pMix;
+    const handRY = idleHandRY * iMix + waveHandY * wMix + punchHandRY * pMix;
+
+    const pawRRadius = (10.5 + 2.8 * punchOscR + 1.2 * wMix) * scale;
+    const pawLRadius = (10.0 + 2.2 * punchOscL) * scale;
+
+    // Cola afelpada en curva S (visible a la derecha, frames 0055 / 0135)
+    const tailWag = prefersReduced ? 2 * scale : Math.sin(t * 5.6) * 8 * scale;
+    const tailBaseX = bodyCx + 25 * scale;
+    const tailBaseY = bodyCy + 14 * scale;
+    const tailMidX = tailBaseX + (26 + Math.abs(state.turnMix) * 8) * scale;
+    const tailMidY = tailBaseY - 12 * scale + tailWag * 0.35;
+    const tailTipX = tailMidX - 3 * scale + tailWag * 0.85;
+    const tailTipY = tailMidY - 26 * scale;
+
+    // Orejas triangulares redondeadas (se inclinan levemente cuando se pone bravo)
+    const earDroop = state.grumpyMix * 5.5 * scale;
+    const earWiggle = prefersReduced ? 0 : Math.sin(t * 4.8) * 2.0 * scale * (1 - state.grumpyMix * 0.5);
+    const earLBaseX = headCx - 33 * scale;
+    const earLBaseY = headCy - 28 * scale;
+    const earLTipX = headCx - (45 + state.grumpyMix * 5) * scale;
+    const earLTipY = headCy - 60 * scale + earDroop + earWiggle;
+
+    const earRBaseX = headCx + 33 * scale;
+    const earRBaseY = headCy - 28 * scale;
+    const earRTipX = headCx + (45 + state.grumpyMix * 5) * scale;
+    const earRTipY = headCy - 60 * scale + earDroop - earWiggle;
+
+    // Luz direccional arriba-izquierda idéntica al video (borde izquierdo blanco, medio-tono en líneas finas)
+    const lx = -0.68;
+    const ly = -0.42;
+    const lz = 0.60;
+
+    ctx.save();
+    ctx.scale(state.dpr, state.dpr);
+    ctx.clearRect(0, 0, W, H);
+
+    // Fondo sólido del escenario
+    ctx.fillStyle = isLight ? "#F5F5F2" : "#0B0B0D";
+    ctx.fillRect(0, 0, W, H);
+
+    const rowPitch = 4.2;
+    const colStep = 2.4;
+    const inkColor = isLight ? "#151518" : "#F2F2F7";
+    const darkFeatureCutout = "#0B0B0D";
+
+    // 1. Líneas atmosféricas superiores derechas y sombra proyectada en el piso (como en el video)
+    ctx.fillStyle = isLight ? "rgba(21, 21, 24, 0.24)" : "rgba(242, 242, 247, 0.09)";
+    for (let y = 10; y < floorY + 22 * scale; y += rowPitch) {
+      if (y >= floorY - 3 * scale && y <= floorY + 18 * scale) {
+        const dyFloor = (y - floorY) / (18 * scale);
+        const shStart = legLX + dyFloor * 12 * scale;
+        const shEnd = Math.min(W - 6, bodyCx + (102 - Math.abs(dyFloor - 0.35) * 56) * scale);
+        if (shEnd > shStart) {
+          ctx.fillRect(Math.round(shStart / colStep) * colStep, y, shEnd - shStart, isLight ? 1.15 : 0.9);
+        }
+      } else if (y < headCy + 18 * scale) {
+        const normY = y / (headCy + 18 * scale);
+        const skyStart = headCx + (54 + normY * 34 + Math.sin(y * 0.22) * 7) * scale;
+        if (skyStart < W - 10) {
+          ctx.fillRect(Math.round(skyStart / colStep) * colStep, y, W - skyStart - 6, 0.85);
+        }
+      }
+    }
+
+    // 2. Rasterizador volumétrico por líneas horizontales (Scanline Halftone 3D)
+    const minScanX = Math.max(4, Math.floor((baseX - 106 * scale) / colStep) * colStep);
+    const maxScanX = Math.min(W - 4, Math.ceil((baseX + 108 * scale) / colStep) * colStep);
+    const minScanY = Math.max(4, Math.floor((headCy - 72 * scale) / rowPitch) * rowPitch);
+    const maxScanY = Math.min(H - 4, Math.ceil((floorY + 8 * scale) / rowPitch) * rowPitch);
+
+    // Posiciones faciales frontales (ojos grandes tipo botón + nariz T + cejas expresivas)
+    const eyeCenterLX = headCx + yaw * 0.34 - 21 * scale;
+    const eyeCenterRX = headCx + yaw * 0.34 + 21 * scale;
+    const eyeCenterY = headCy + 4 * scale;
+    const eyeR = 7.4 * scale;
+    const noseX = headCx + yaw * 0.40;
+    const noseY = headCy + 12.5 * scale;
+
+    for (let y = minScanY; y <= maxScanY; y += rowPitch) {
+      for (let x = minScanX; x <= maxScanX; x += colStep) {
+        let best = null;
+        let part = "";
+
+        const hHit = evalEllipsoid(x, y, headCx, headCy, 12, headRx, headRy, headRz, headTilt);
+        if (hHit) {
+          best = hHit;
+          part = "head";
+        }
+        // Cachetes redonditos bajos (silueta mochi del video)
+        const chL = evalEllipsoid(
+          x,
+          y,
+          headCx - 31 * scale,
+          headCy + 13 * scale,
+          14,
+          27 * scale,
+          20 * scale,
+          30 * scale,
+          headTilt
+        );
+        if (chL && (!best || chL.z > best.z)) {
+          best = chL;
+          part = "head";
+        }
+        const chR = evalEllipsoid(
+          x,
+          y,
+          headCx + 31 * scale,
+          headCy + 13 * scale,
+          14,
+          27 * scale,
+          20 * scale,
+          30 * scale,
+          headTilt
+        );
+        if (chR && (!best || chR.z > best.z)) {
+          best = chR;
+          part = "head";
+        }
+
+        // Orejas
+        const eL = evalEar(x, y, earLBaseX, earLBaseY, earLTipX, earLTipY, 19 * scale, 4);
+        if (eL && (!best || eL.z > best.z)) {
+          best = eL;
+          part = eL.isInner ? "innerEar" : "ear";
+        }
+        const eR = evalEar(x, y, earRBaseX, earRBaseY, earRTipX, earRTipY, 19 * scale, 4);
+        if (eR && (!best || eR.z > best.z)) {
+          best = eR;
+          part = eR.isInner ? "innerEar" : "ear";
+        }
+
+        // Torso regordete unido suavemente a la cabeza
+        const torso = evalEllipsoid(
+          x,
+          y,
+          bodyCx,
+          bodyCy,
+          4,
+          40 * scale,
+          42 * scale,
+          38 * scale,
+          0
+        );
+        if (torso && (!best || torso.z > best.z)) {
+          best = torso;
+          part = "body";
+        }
+
+        // Piernas
+        const lLeg = evalCapsule(x, y, legLX, hipY, legLX, footLY, 6, 11.5 * scale);
+        if (lLeg && (!best || lLeg.z > best.z)) {
+          best = lLeg;
+          part = "leg";
+        }
+        const rLeg = evalCapsule(x, y, legRX, hipY, legRX, footRY, 6, 11.5 * scale);
+        if (rLeg && (!best || rLeg.z > best.z)) {
+          best = rLeg;
+          part = "leg";
+        }
+
+        // Brazos y paticas delanteras
+        const lArm = evalCapsule(x, y, shLX, shLY, handLX, handLY, 16 + punchOscL * 14, pawLRadius);
+        if (lArm && (!best || lArm.z > best.z)) {
+          best = lArm;
+          part = "pawL";
+        }
+        const rArm = evalCapsule(
+          x,
+          y,
+          shRX,
+          shRY,
+          handRX,
+          handRY,
+          17 + wMix * 12 + punchOscR * 18,
+          pawRRadius
+        );
+        if (rArm && (!best || rArm.z > best.z)) {
+          best = rArm;
+          part = "pawR";
+        }
+
+        // Cola en S detrás del cuerpo
+        const tail1 = evalCapsule(x, y, tailBaseX, tailBaseY, tailMidX, tailMidY, -8, 8.8 * scale);
+        if (tail1 && (!best || tail1.z > best.z)) {
+          best = tail1;
+          part = "tail";
+        }
+        const tail2 = evalCapsule(x, y, tailMidX, tailMidY, tailTipX, tailTipY, -8, 8.0 * scale);
+        if (tail2 && (!best || tail2.z > best.z)) {
+          best = tail2;
+          part = "tail";
+        }
+
+        if (!best) continue;
+
+        // Rasgos faciales de alto contraste: ojos grandes, cejas (\ /), nariz T y huellitas
+        let isDarkFeature = part === "innerEar";
+        let isEyeHalo = false;
+        let isEyeGlint = false;
+
+        if (part === "head") {
+          // Cejas bravas (\ /) nítidas sobre los ojos cuando grumpyMix > 0.15
+          if (state.grumpyMix > 0.15) {
+            const browDrop = state.grumpyMix * 4.2 * scale;
+            const dBLx = x - eyeCenterLX;
+            const browLY = (eyeCenterY - 10.5 * scale + browDrop) + dBLx * 0.46;
+            if (Math.abs(dBLx) <= 11 * scale && Math.abs(y - browLY) <= 2.6 * scale) {
+              isDarkFeature = true;
+            }
+            const dBRx = x - eyeCenterRX;
+            const browRY = (eyeCenterY - 10.5 * scale + browDrop) - dBRx * 0.46;
+            if (Math.abs(dBRx) <= 11 * scale && Math.abs(y - browRY) <= 2.6 * scale) {
+              isDarkFeature = true;
+            }
+          }
+
+          if (isBlinking) {
+            if (
+              (Math.abs(x - eyeCenterLX) <= 8 * scale && Math.abs(y - eyeCenterY) <= 2.2 * scale) ||
+              (Math.abs(x - eyeCenterRX) <= 8 * scale && Math.abs(y - eyeCenterY) <= 2.2 * scale)
+            ) {
+              isDarkFeature = true;
+            }
+          } else {
+            const dEL = Math.hypot(x - eyeCenterLX, y - eyeCenterY);
+            const dER = Math.hypot(x - eyeCenterRX, y - eyeCenterY);
+            if (dEL <= eyeR) {
+              isDarkFeature = true;
+              if (x < eyeCenterLX - 1.4 * scale && y < eyeCenterY - 1.4 * scale && dEL < eyeR * 0.62) {
+                isEyeGlint = true;
+              }
+            } else if (dER <= eyeR) {
+              isDarkFeature = true;
+              if (x < eyeCenterRX - 1.4 * scale && y < eyeCenterY - 1.4 * scale && dER < eyeR * 0.62) {
+                isEyeGlint = true;
+              }
+            } else if (dEL <= eyeR + 2.2 * scale || dER <= eyeR + 2.2 * scale) {
+              isEyeHalo = true;
+            }
+          }
+
+          // Nariz y boquita en T invertida
+          const dnx = Math.abs(x - noseX);
+          const dny = y - noseY;
+          if (dnx <= 4.4 * scale && Math.abs(dny) <= 2.3 * scale) {
+            isDarkFeature = true;
+          } else if (dnx <= 1.7 * scale && dny >= 1.5 * scale && dny <= 6.8 * scale) {
+            isDarkFeature = true;
+          } else if (
+            dnx >= 1.6 * scale &&
+            dnx <= 6.6 * scale &&
+            Math.abs(dny - (6.4 + (wMix > 0.4 ? -0.24 * (dnx / scale) : 0.22 * (dnx / scale))) * scale) <= 2.0 * scale
+          ) {
+            isDarkFeature = true;
+          }
+
+          // Rubor suave de mejillas (líneas media-tinta debajo de los ojos)
+          const blushL = Math.hypot((x - (eyeCenterLX - 8 * scale)) / 1.4, y - (eyeCenterY + 10 * scale));
+          const blushR = Math.hypot((x - (eyeCenterRX + 8 * scale)) / 1.4, y - (eyeCenterY + 10 * scale));
+          if ((blushL < 6.5 * scale || blushR < 6.5 * scale) && wMix > 0.25) {
+            ctx.fillStyle = isLight ? "rgba(217, 87, 159, 0.45)" : "rgba(217, 87, 159, 0.55)";
+            ctx.fillRect(x, y + 0.5, colStep + 0.2, 2.1);
+            continue;
+          }
+        }
+
+        // Huellitas oscuras cuando levanta la patica para saludar o lanzar zarpazo
+        if (part === "pawR" && (wMix > 0.2 || punchOscR > 0.2)) {
+          const dp = Math.hypot(x - handRX, y - handRY);
+          if (dp <= pawRRadius * 0.36) isDarkFeature = true;
+          for (let b = -1; b <= 1; b++) {
+            const bx = handRX + b * pawRRadius * 0.34;
+            const by = handRY - pawRRadius * 0.44;
+            if (Math.hypot(x - bx, y - by) <= pawRRadius * 0.2) isDarkFeature = true;
+          }
+        }
+        if (part === "pawL" && punchOscL > 0.2) {
+          const dp = Math.hypot(x - handLX, y - handLY);
+          if (dp <= pawLRadius * 0.36) isDarkFeature = true;
+        }
+
+        // Iluminación volumétrica con líneas finas de pelaje (<50% del pitch) para que ojos/cejas destaquen al 100%
+        const ndotl = Math.max(0, Math.min(1, best.nx * lx + best.ny * ly + best.nz * lz));
+
+        if (isLight) {
+          if (isEyeGlint) continue;
+          if (isDarkFeature) {
+            ctx.fillStyle = inkColor;
+            ctx.fillRect(x, y - 0.3, colStep + 0.35, rowPitch - 0.3);
+            continue;
+          }
+          if (isEyeHalo) continue; // Respiro limpio alrededor de los ojos oscuros
+          const darkness = 1 - ndotl * 0.88;
+          if (darkness < 0.16) continue; // Borde izquierdo iluminado en blanco puro
+          const barH = Math.min(2.05, Math.max(0.75, darkness * 2.05));
+          ctx.fillStyle = inkColor;
+          ctx.fillRect(x, y + (rowPitch - barH) * 0.5, colStep + 0.2, barH);
+        } else {
+          if (isEyeGlint) {
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(x, y, colStep + 0.5, rowPitch - 0.9);
+            continue;
+          }
+          if (isDarkFeature) {
+            ctx.fillStyle = darkFeatureCutout;
+            ctx.fillRect(x, y - 0.3, colStep + 0.35, rowPitch - 0.2);
+            continue;
+          }
+          const brightness = isEyeHalo ? 0.95 : 0.32 + ndotl * 0.68;
+          const barH = Math.min(2.25, Math.max(0.95, brightness * 2.2));
+          const alpha = (0.48 + brightness * 0.52).toFixed(3);
+          ctx.fillStyle = `rgba(242, 242, 247, ${alpha})`;
+          ctx.fillRect(x, y + (rowPitch - barH) * 0.5, colStep + 0.2, barH);
+        }
+      }
+    }
+
+    ctx.restore();
+
+    if (!prefersReduced && state.inView) {
+      scheduleCatFrame();
+    }
+  }
+
+  // Interacciones con botones y tarjetas de contacto
+  if (happyBtn) {
+    happyBtn.addEventListener("mouseenter", () => triggerHappy(4.5));
+    happyBtn.addEventListener("focus", () => triggerHappy(4.5));
+  }
+
+  document.querySelectorAll("#contacto .contact-card").forEach((cCard) => {
+    cCard.addEventListener("mouseenter", () => triggerHappy(3.2));
+  });
+
+  if (grumpyBtn) {
+    grumpyBtn.addEventListener("mouseenter", () => triggerGrumpy(5.5));
+    grumpyBtn.addEventListener("click", () => triggerGrumpy(6.5));
+  }
+
+  canvas.addEventListener("mousemove", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    state.pointerX = e.clientX - rect.left;
+    state.pointerY = e.clientY - rect.top;
+    state.hasPointer = true;
+    if (prefersReduced) scheduleCatFrame();
+  });
+
+  canvas.addEventListener("mouseleave", () => {
+    state.hasPointer = false;
+    if (prefersReduced) scheduleCatFrame();
+  });
+
+  canvas.addEventListener("click", () => {
+    if (state.forcedMood === "grumpy") {
+      triggerHappy(4.5);
+    } else {
+      triggerGrumpy(5.5);
+    }
+  });
+
+  syncCatSize();
+  if ("ResizeObserver" in window) {
+    const ro = new ResizeObserver(() => {
+      if (syncCatSize()) {
+        state.lastTime = performance.now();
+        scheduleCatFrame();
+      }
+    });
+    ro.observe(canvas);
+  } else {
+    window.addEventListener("resize", () => {
+      if (syncCatSize()) {
+        state.lastTime = performance.now();
+        scheduleCatFrame();
+      }
+    });
+  }
+
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const prev = state.inView;
+          state.inView = entry.isIntersecting;
+          if (entry.isIntersecting && !prev) {
+            state.lastTime = performance.now();
+            scheduleCatFrame();
+          }
+        });
+      },
+      { threshold: 0.08 }
+    );
+    io.observe(card);
+  }
+
+  window.addEventListener("portfolio-theme-change", () => {
+    state.lastTime = performance.now();
+    scheduleCatFrame();
+  });
+
+  scheduleCatFrame();
+}
+
+/* ==========================================================================
    INICIALIZACIÓN GLOBAL
    ========================================================================== */
 
@@ -3419,6 +4175,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupTelemetryDashboard();
   setupSegmentedFilters();
   setupProjectCardTabs();
+  setupRecruiterCat();
   setupCopyButtons();
   setupSpotlight();
   setupMobileMenu();

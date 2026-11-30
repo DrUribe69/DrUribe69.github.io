@@ -85,6 +85,8 @@ def main() -> int:
         "telemetry-main-canvas",
         "telemetry-pipeline-canvas",
         "kpi-spark-canvas",
+        "recruiter-cat-card",
+        "recruiter-cat-canvas",
         "data-reveal",
         "data-copy",
     ]
@@ -176,6 +178,9 @@ def main() -> int:
     # 6i. Regression check: project filter segmented control must scope .filter-btn queries to #project-filter-control
     if 'document.querySelector(".filter-btn' in js or 'document.querySelectorAll(".filter-btn' in js:
         errors.append("Unscoped .filter-btn query in app.js collides with telemetry segmented control")
+
+    if "setupRecruiterCat" not in js:
+        errors.append("Missing setupRecruiterCat pixel-scanline cat animation in app.js")
 
     # 7. No raw Markdown backticks leaked inside visible HTML content
     if re.search(r"`[^`]+`", html):

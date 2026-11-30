@@ -102,6 +102,8 @@ html.theme-transitioning .copnia-card,
 html.theme-transitioning .copnia-id-box,
 html.theme-transitioning .cert-list,
 html.theme-transitioning .contact-card,
+html.theme-transitioning .recruiter-cat-card,
+html.theme-transitioning .cat-canvas-stage,
 html.theme-transitioning .site-footer {
   transition:
     background-color 440ms var(--ease-apple),
@@ -2037,6 +2039,106 @@ code {
   gap: 8px;
 }
 
+/* Tarjeta Interactiva del Gato Guardián en Sección de Contacto (Cero Degradados) */
+.recruiter-cat-card {
+  margin-top: 24px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  padding: 28px 32px;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: 28px;
+  transition:
+    border-color var(--duration-ui) var(--ease-apple),
+    background-color var(--duration-ui) var(--ease-apple);
+}
+
+.recruiter-cat-card:hover {
+  border-color: var(--border-focus);
+}
+
+.recruiter-cat-card.is-grumpy {
+  border-color: #E05252;
+}
+
+.cat-card-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cat-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.cat-title {
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  color: var(--text-primary);
+}
+
+.cat-speech {
+  min-height: 48px;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  max-width: 560px;
+}
+
+.cat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.cat-canvas-stage {
+  position: relative;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 252px;
+}
+
+.recruiter-cat-canvas {
+  display: block;
+  width: 100%;
+  height: 252px;
+  cursor: pointer;
+}
+
+.cat-stage-hint {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  padding: 2px 7px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
 .site-footer {
   padding: 40px 0;
   background-color: var(--bg-primary);
@@ -2740,7 +2842,8 @@ code {
   .bento-grid,
   .credentials-layout,
   .project-specs-grid,
-  .contact-grid {
+  .contact-grid,
+  .recruiter-cat-card {
     grid-template-columns: 1fr;
   }
   .experience-card {
