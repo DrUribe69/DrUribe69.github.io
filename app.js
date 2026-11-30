@@ -1200,12 +1200,19 @@ function setupSkillPixelMatrix() {
 
   function resizeCanvas() {
     const rect = canvas.getBoundingClientRect();
-    if (!rect.width) return;
+    if (!rect.width) return false;
+    const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+    const nextW = Math.round(rect.width * nextDpr);
+    const nextH = Math.round(144 * nextDpr);
     state.width = rect.width;
     state.height = 144;
-    state.dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(state.width * state.dpr);
-    canvas.height = Math.round(state.height * state.dpr);
+    state.dpr = nextDpr;
+    if (canvas.width !== nextW || canvas.height !== nextH) {
+      canvas.width = nextW;
+      canvas.height = nextH;
+      return true;
+    }
+    return false;
   }
 
   function triggerRescan(fromScratch) {
@@ -1789,10 +1796,20 @@ function setupSkillPixelMatrix() {
 
   resizeCanvas();
   if ("ResizeObserver" in window) {
-    const ro = new ResizeObserver(() => resizeCanvas());
+    const ro = new ResizeObserver(() => {
+      if (resizeCanvas()) {
+        state.lastTime = performance.now();
+        requestAnimationFrame(renderFrame);
+      }
+    });
     ro.observe(canvas);
   } else {
-    window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("resize", () => {
+      if (resizeCanvas()) {
+        state.lastTime = performance.now();
+        requestAnimationFrame(renderFrame);
+      }
+    });
   }
 
   let hasInitialScanned = false;
@@ -2510,6 +2527,7 @@ function setupTelemetryDashboard() {
   const state = {
     mode: "dev",
     inView: true,
+    rafScheduled: false,
     hoveredCol: -1,
     lockedCol: -1,
     burstTimer: 0,
@@ -2560,27 +2578,36 @@ function setupTelemetryDashboard() {
     return state.hoveredCol !== -1 ? state.hoveredCol : state.lockedCol;
   }
 
+  function scheduleTelemetryTick() {
+    if (state.rafScheduled) return;
+    state.rafScheduled = true;
+    requestAnimationFrame(tickTelemetry);
+  }
+
   function updateChartReadout() {
     if (!readoutEl) return;
     const cfg = TELEMETRY_MODES[state.mode];
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
     const activeCol = getActiveCol();
     const ticks = axisEl ? Array.from(axisEl.querySelectorAll(".telemetry-axis-tick")) : [];
     ticks.forEach((t, idx) => t.classList.toggle("active", idx === activeCol));
 
     if (activeCol !== -1 && cfg.columns[activeCol]) {
       const col = cfg.columns[activeCol];
+      const chipsHtml = col.breakdown
+        .map((line, lIdx) => {
+          const swatchHex = rgbToCssHex(getThemeRgb(cfg.layers[lIdx].rgb, isLight));
+          return `<span class="readout-layer-chip"><span class="telemetry-layer-swatch" style="background-color: ${swatchHex};"></span><span>${line}</span></span>`;
+        })
+        .join("");
       readoutEl.innerHTML = `
-        <strong style="color: var(--text-primary);">[${String(activeCol + 1).padStart(2, "0")} · ${col.full}]</strong>
-        <span>${col.breakdown[0]}</span>
-        <span>·</span>
-        <span>${col.breakdown[1]}</span>
-        <span>·</span>
-        <span>${col.breakdown[2]}</span>
+        <div class="readout-header">[${String(activeCol + 1).padStart(2, "0")} · ${col.full}]</div>
+        <div class="readout-layers">${chipsHtml}</div>
       `;
     } else {
       readoutEl.innerHTML = `
-        <span class="status-dot"></span>
-        <span>${cfg.idleHint}</span>
+        <div class="readout-header"><span class="status-dot"></span><span>Inspección Interactiva de Arquitectura Real</span></div>
+        <div class="readout-layers"><span>${cfg.idleHint}</span></div>
       `;
     }
   }
@@ -2656,16 +2683,21 @@ function setupTelemetryDashboard() {
       axisEl.querySelectorAll(".telemetry-axis-tick").forEach((btn) => {
         const idx = parseInt(btn.getAttribute("data-col-idx") || "0", 10);
         btn.addEventListener("mouseenter", () => {
+          if (state.hoveredCol === idx) return;
           state.hoveredCol = idx;
           updateChartReadout();
+          scheduleTelemetryTick();
         });
         btn.addEventListener("mouseleave", () => {
+          if (state.hoveredCol === -1) return;
           state.hoveredCol = -1;
           updateChartReadout();
+          scheduleTelemetryTick();
         });
         btn.addEventListener("click", () => {
           state.lockedCol = state.lockedCol === idx ? -1 : idx;
           updateChartReadout();
+          scheduleTelemetryTick();
         });
       });
     }
@@ -2712,22 +2744,34 @@ function setupTelemetryDashboard() {
   }
 
   function resizeAllCanvases() {
-    state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+    state.dpr = nextDpr;
+    let changed = false;
 
     const mRect = mainCanvas.getBoundingClientRect();
     if (mRect.width) {
       state.mainW = mRect.width;
       state.mainH = 220;
-      mainCanvas.width = Math.round(state.mainW * state.dpr);
-      mainCanvas.height = Math.round(state.mainH * state.dpr);
+      const nextMainW = Math.round(state.mainW * nextDpr);
+      const nextMainH = Math.round(state.mainH * nextDpr);
+      if (mainCanvas.width !== nextMainW || mainCanvas.height !== nextMainH) {
+        mainCanvas.width = nextMainW;
+        mainCanvas.height = nextMainH;
+        changed = true;
+      }
     }
 
     const pRect = pipeCanvas.getBoundingClientRect();
     if (pRect.width) {
       state.pipeW = pRect.width;
       state.pipeH = 60;
-      pipeCanvas.width = Math.round(state.pipeW * state.dpr);
-      pipeCanvas.height = Math.round(state.pipeH * state.dpr);
+      const nextPipeW = Math.round(state.pipeW * nextDpr);
+      const nextPipeH = Math.round(state.pipeH * nextDpr);
+      if (pipeCanvas.width !== nextPipeW || pipeCanvas.height !== nextPipeH) {
+        pipeCanvas.width = nextPipeW;
+        pipeCanvas.height = nextPipeH;
+        changed = true;
+      }
     }
 
     state.sparks.forEach((sp) => {
@@ -2735,10 +2779,17 @@ function setupTelemetryDashboard() {
       if (sRect.width) {
         sp.w = sRect.width;
         sp.h = 50;
-        sp.canvas.width = Math.round(sp.w * state.dpr);
-        sp.canvas.height = Math.round(sp.h * state.dpr);
+        const nextSpW = Math.round(sp.w * nextDpr);
+        const nextSpH = Math.round(sp.h * nextDpr);
+        if (sp.canvas.width !== nextSpW || sp.canvas.height !== nextSpH) {
+          sp.canvas.width = nextSpW;
+          sp.canvas.height = nextSpH;
+          changed = true;
+        }
       }
     });
+
+    return changed;
   }
 
   function roundPath(context, x, y, w, h, r) {
@@ -3177,6 +3228,7 @@ function setupTelemetryDashboard() {
   }
 
   function tickTelemetry(now) {
+    state.rafScheduled = false;
     const dt = Math.min((now - state.lastTime) / 1000, 0.05);
     state.lastTime = now;
     const tSec = prefersReduced ? 0 : now * 0.001;
@@ -3207,8 +3259,23 @@ function setupTelemetryDashboard() {
     renderMainChart(tSec, dt, isLight);
     renderPipeline(dt, isLight);
 
-    if (state.inView || state.burstTimer > 0 || state.particles.length > 0) {
-      requestAnimationFrame(tickTelemetry);
+    const colTransitioning = state.colBars.some((cb, i) => {
+      const activeCol = getActiveCol();
+      const unfocusedFloor = isLight ? 0.54 : 0.26;
+      const targetA = activeCol === -1 ? 1 : activeCol === i ? 1 : unfocusedFloor;
+      return (
+        Math.abs(cb.focusAlpha - targetA) > 0.015 ||
+        cb.cur.some((v, k) => Math.abs(v - cb.target[k]) > 0.25)
+      );
+    });
+
+    if (
+      (!prefersReduced && state.inView) ||
+      colTransitioning ||
+      state.burstTimer > 0 ||
+      state.particles.length > 0
+    ) {
+      scheduleTelemetryTick();
     }
   }
 
@@ -3227,12 +3294,15 @@ function setupTelemetryDashboard() {
     if (hit !== state.hoveredCol) {
       state.hoveredCol = hit;
       updateChartReadout();
+      scheduleTelemetryTick();
     }
   });
 
   mainCanvas.addEventListener("mouseleave", () => {
+    if (state.hoveredCol === -1) return;
     state.hoveredCol = -1;
     updateChartReadout();
+    scheduleTelemetryTick();
   });
 
   mainCanvas.addEventListener("click", (e) => {
@@ -3243,11 +3313,13 @@ function setupTelemetryDashboard() {
       if (mx >= b.x0 - 2 && mx <= b.x1 + 2) {
         state.lockedCol = state.lockedCol === i ? -1 : i;
         updateChartReadout();
+        scheduleTelemetryTick();
         return;
       }
     }
     state.lockedCol = -1;
     updateChartReadout();
+    scheduleTelemetryTick();
   });
 
   modeBtns.forEach((btn) => {
@@ -3263,11 +3335,15 @@ function setupTelemetryDashboard() {
       });
       moveModeSlider(btn);
       syncDomForMode(true);
+      scheduleTelemetryTick();
     });
   });
 
   if (burstBtn) {
-    burstBtn.addEventListener("click", triggerBurst);
+    burstBtn.addEventListener("click", () => {
+      triggerBurst();
+      scheduleTelemetryTick();
+    });
   }
 
   resizeAllCanvases();
@@ -3278,14 +3354,20 @@ function setupTelemetryDashboard() {
 
   if ("ResizeObserver" in window) {
     const ro = new ResizeObserver(() => {
-      resizeAllCanvases();
       moveModeSlider(document.querySelector("[data-telemetry-mode].active"));
+      if (resizeAllCanvases()) {
+        state.lastTime = performance.now();
+        scheduleTelemetryTick();
+      }
     });
-    ro.observe(root);
+    ro.observe(mainCanvas);
   } else {
     window.addEventListener("resize", () => {
-      resizeAllCanvases();
       moveModeSlider(document.querySelector("[data-telemetry-mode].active"));
+      if (resizeAllCanvases()) {
+        state.lastTime = performance.now();
+        scheduleTelemetryTick();
+      }
     });
   }
 
@@ -3297,7 +3379,7 @@ function setupTelemetryDashboard() {
           state.inView = entry.isIntersecting;
           if (entry.isIntersecting && !prev) {
             state.lastTime = performance.now();
-            requestAnimationFrame(tickTelemetry);
+            scheduleTelemetryTick();
           }
         });
       },
@@ -3308,11 +3390,12 @@ function setupTelemetryDashboard() {
 
   window.addEventListener("portfolio-theme-change", () => {
     syncTelemetryThemeColors();
+    updateChartReadout();
     state.lastTime = performance.now();
-    requestAnimationFrame(tickTelemetry);
+    scheduleTelemetryTick();
   });
 
-  requestAnimationFrame(tickTelemetry);
+  scheduleTelemetryTick();
 }
 
 /* ==========================================================================

@@ -146,6 +146,10 @@ def main() -> int:
         if marker not in js and marker not in html:
             errors.append(f"Missing real analyzed project metric/technology in portfolio: {marker}")
 
+    # 6f. Regression check: prevent ResizeObserver on parent container from wiping canvases on hover text wrap
+    if "ro.observe(root)" in js or "mainCanvas.width !== nextMainW" not in js:
+        errors.append("Canvas resize must guard width/height changes and must not observe text-wrapping root container")
+
     # 7. No raw Markdown backticks leaked inside visible HTML content
     if re.search(r"`[^`]+`", html):
         errors.append("Found raw Markdown backticks in index.html; use <code> tags instead")
