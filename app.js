@@ -4194,6 +4194,62 @@ function setupRecruiterCat() {
 }
 
 /* ==========================================================================
+   LIGHTBOX DE MINIATURAS DE PROYECTOS
+   ========================================================================== */
+
+function openPreviewLightbox({ src, url, title, caption }) {
+  const lightbox = document.getElementById("preview-lightbox");
+  const imgEl = document.getElementById("lightbox-img");
+  const urlEl = document.getElementById("lightbox-url");
+  const titleEl = document.getElementById("lightbox-title");
+  const captionEl = document.getElementById("lightbox-caption");
+  if (!lightbox || !imgEl) return;
+
+  imgEl.src = src || "";
+  imgEl.alt = title ? `Captura ampliada de ${title}` : "Captura ampliada del proyecto";
+  if (urlEl) urlEl.textContent = url || "vista-previa.local";
+  if (titleEl) titleEl.textContent = title || "Vista de Interfaz";
+  if (captionEl) captionEl.textContent = caption || "";
+
+  lightbox.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function closePreviewLightbox() {
+  const lightbox = document.getElementById("preview-lightbox");
+  if (!lightbox || !lightbox.classList.contains("open")) return;
+  lightbox.classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+function setupProjectPreviews() {
+  const triggers = document.querySelectorAll(".project-preview-window");
+  const lightbox = document.getElementById("preview-lightbox");
+  const closeBtn = document.getElementById("lightbox-close-btn");
+
+  triggers.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      openPreviewLightbox({
+        src: btn.getAttribute("data-preview-src"),
+        url: btn.getAttribute("data-preview-url"),
+        title: btn.getAttribute("data-preview-title"),
+        caption: btn.getAttribute("data-preview-caption"),
+      });
+    });
+  });
+
+  if (closeBtn) {
+    closeBtn.addEventListener("click", closePreviewLightbox);
+  }
+
+  if (lightbox) {
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closePreviewLightbox();
+    });
+  }
+}
+
+/* ==========================================================================
    INICIALIZACIÓN GLOBAL
    ========================================================================== */
 
@@ -4213,6 +4269,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupTelemetryDashboard();
   setupSegmentedFilters();
   setupProjectCardTabs();
+  setupProjectPreviews();
   setupRecruiterCat();
   setupCopyButtons();
   setupSpotlight();
@@ -4239,6 +4296,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (e.key === "Escape") {
       closeModal();
+      closePreviewLightbox();
       closeSpotlight();
       closeMobileMenu();
     }

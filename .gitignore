@@ -5,3 +5,10 @@ Thumbs.db
 .env
 *.sqlite3
 *.mp4
+
+# Capturas raw locales (se usan las versiones optimizadas en assets/previews/)
+Panaderia.png
+Celulares.png
+Gym.png
+Hashi.png
+
