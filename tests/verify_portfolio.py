@@ -155,6 +155,24 @@ def main() -> int:
     if "Simular Carga en Vivo" in html:
         errors.append("Avoid simulated live server load button; keep architecture view authentic")
 
+    # 6h. Recruiter-facing tone: never address the portfolio owner in 2nd person or expose local Documents/ paths
+    forbidden_owner_phrases = [
+        "tu perfil",
+        "tus 4 proyectos",
+        "tus sistemas",
+        "tus proyectos",
+        "tus repositorios",
+        "carpeta documents",
+        "carpeta cafeteria",
+        "carpeta celulares",
+        "carpeta gym",
+        "carpeta h",
+    ]
+    combined_lower = (html + "\n" + js).lower()
+    for phrase in forbidden_owner_phrases:
+        if phrase in combined_lower:
+            errors.append(f"Found non-recruiter-facing phrase '{phrase}'; copy must address the recruiter")
+
     # 7. No raw Markdown backticks leaked inside visible HTML content
     if re.search(r"`[^`]+`", html):
         errors.append("Found raw Markdown backticks in index.html; use <code> tags instead")

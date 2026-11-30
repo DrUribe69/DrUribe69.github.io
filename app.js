@@ -331,43 +331,43 @@ const PROJECT_SPECS = {
     ],
   },
   "github-guide": {
-    kicker: "FLUJO DE PUBLICACIÓN Y CONFIGURACIÓN GITHUB",
-    title: "Sincronización de tus Repositorios en GitHub",
+    kicker: "ESTÁNDAR DE PUBLICACIÓN Y SEGURIDAD DE CÓDIGO",
+    title: "Protocolo de Sanitización e Índice de Repositorios",
     description:
-      "Personaliza tu usuario de GitHub aquí para actualizar al instante todos los enlaces del portafolio. Tus proyectos locales están listos para sanitización automática mediante scripts/prepare_github_repos.py.",
-    hasGitHubEditor: true,
-    tree: `# Repositorios preparados para tu cuenta de GitHub:
-1. johanrozo.github.io (o portafolio-johan-rozo)  -> Esta página web (Carpeta HV)
-2. cafeteria-pos-mantecados                       -> Carpeta Documents/Cafeteria
-3. celulares-reacondicionados-ecommerce           -> Carpeta Documents/Celulares
-4. the-brothers-gym-erp                           -> Carpeta Documents/Gym
-5. hashi-ecosystem-web                            -> Carpeta Documents/H
-6. langchain-cv-evaluator-rag                     -> Carpeta Documents/LangChain
-7. sistema-gestion-parqueadero                    -> Carpeta Desktop/Sistema gestion de parqueadero`,
+      "Todos los repositorios publicados aplican reglas estrictas de seguridad e higiene de código para proteger secretos de infraestructura, tokens de integración y datos sensibles de clientes reales.",
+    hasGitHubEditor: false,
+    tree: `# Índice de repositorios públicos documentados:
+1. johanrozo.github.io                      # Portafolio interactivo de Ingeniería de Sistemas
+2. cafeteria-pos-mantecados                 # Sistema POS Django 6 + HTMX + Impresión ESC/POS
+3. celulares-reacondicionados-ecommerce     # API DRF + SimpleJWT + Vue 3 Pinia + Wompi & Envia.com
+4. the-brothers-gym-erp                     # ERP Django + Tailwind + ApexCharts + ETL Excel
+5. hashi-ecosystem-web                      # SPA Vue 3.5 + TypeScript 6 + Leaflet Maps
+6. langchain-cv-evaluator-rag               # Evaluador Pydantic + Asistente Legal RAG
+7. sistema-gestion-parqueadero              # Control vehicular y liquidación en Django 5`,
     highlights: [
-      "Protección automática de datos: Ninguna base de datos <code>db.sqlite3</code> con clientes reales, ni archivos <code>.env</code>, <code>credentials.json</code>, <code>venv/</code> o instaladores <code>.exe</code> se subirán a GitHub.",
-      "Los cambios del usuario de GitHub se guardan localmente en tu navegador y actualizan todos los botones y rutas de repositorios.",
+      "Protección de datos y secretos: Exclusión garantizada de bases de datos operativas (<code>*.sqlite3</code>), variables de entorno (<code>.env</code>), llaves privadas (<code>credentials.json</code>) y artefactos compilados.",
+      "Documentación reproducible: Cada repositorio incluye especificación de arquitectura, dependencias exactas y guía limpia de despliegue.",
     ],
   },
 };
 
 const SPOTLIGHT_ACTIONS = [
   { group: "Navegación", title: "Ir a Capacidades Técnicas", sub: "01 · Matriz de 12 tecnologías y Bento Grid", keywords: "capacidades stack sql python excel tableau node spring", run: () => jumpToSection("capacidades") },
-  { group: "Navegación", title: "Ir a Consola de Telemetría & KPIs", sub: "02 · Dashboard interactivo Desarrollador / Datos", keywords: "telemetria kpis dashboard metricas etl", run: () => jumpToSection("telemetria") },
+  { group: "Navegación", title: "Ir a Radiografía de Sistemas y Datos", sub: "02 · Arquitectura Full Stack y Analítica de Datos", keywords: "telemetria kpis dashboard metricas etl", run: () => jumpToSection("telemetria") },
   { group: "Navegación", title: "Ir a Proyectos y Repositorios", sub: "03 · 07 sistemas documentados", keywords: "proyectos github repositorios codigo", run: () => jumpToSection("proyectos") },
-  { group: "Navegación", title: "Ir a Experiencia Profesional", sub: "03 · Hospital, ORINTECH IBM, Docencia", keywords: "experiencia trabajo hospital ibm orintech av villas", run: () => jumpToSection("experiencia") },
-  { group: "Navegación", title: "Ir a Credenciales y COPNIA", sub: "04 · Título UNISANGIL & Certificaciones", keywords: "credenciales copnia titulo certificaciones udemy mintic", run: () => jumpToSection("credenciales") },
-  { group: "Navegación", title: "Ir a Contacto Directo", sub: "05 · Correo, WhatsApp y Ubicación", keywords: "contacto correo telefono whatsapp", run: () => jumpToSection("contacto") },
-  { group: "Proyectos", title: 'Arquitectura: Sistema POS "Mantecados"', sub: "Django · HTMX · ESC/POS · Telegram Bot", keywords: "cafeteria pos mantecados django htmx telegram", run: () => openModal("proj-cafeteria") },
-  { group: "Proyectos", title: "Arquitectura: E-Commerce Celulares Reacondicionados", sub: "Django REST Framework · Vue 3 · Wompi", keywords: "celulares ecommerce vue drf wompi envia tcc", run: () => openModal("proj-celulares") },
-  { group: "Proyectos", title: "Arquitectura: The Brother's Gym ERP", sub: "Django 6 · ApexCharts · Build Portable", keywords: "gym erp membresias django apexcharts excel", run: () => openModal("proj-gym") },
-  { group: "Proyectos", title: "Arquitectura: HASHI (まもる) Web Platform", sub: "Vue 3 · TypeScript · Localizador GPS", keywords: "hashi vue typescript gps adopcion", run: () => openModal("proj-hashi") },
+  { group: "Navegación", title: "Ir a Experiencia Profesional", sub: "04 · HRC, ORINTECH IBM, Docencia", keywords: "experiencia trabajo hospital hrc ibm orintech av villas", run: () => jumpToSection("experiencia") },
+  { group: "Navegación", title: "Ir a Credenciales y COPNIA", sub: "05 · Título UNISANGIL & Certificaciones", keywords: "credenciales copnia titulo certificaciones udemy mintic", run: () => jumpToSection("credenciales") },
+  { group: "Navegación", title: "Ir a Contacto Directo", sub: "06 · Correo, WhatsApp y Ubicación", keywords: "contacto correo telefono whatsapp", run: () => jumpToSection("contacto") },
+  { group: "Proyectos", title: 'Arquitectura: Sistema POS "Mantecados"', sub: "Django 6 · HTMX · ESC/POS · Telegram Bot", keywords: "cafeteria pos mantecados django htmx telegram", run: () => openModal("proj-cafeteria") },
+  { group: "Proyectos", title: "Arquitectura: E-Commerce Celulares Reacondicionados", sub: "Django REST Framework · Vue 3 · Wompi · Envia.com", keywords: "celulares ecommerce vue drf wompi envia tcc", run: () => openModal("proj-celulares") },
+  { group: "Proyectos", title: "Arquitectura: The Brother's Gym ERP", sub: "Django · ApexCharts · ETL Excel · Build Portable", keywords: "gym erp membresias django apexcharts excel", run: () => openModal("proj-gym") },
+  { group: "Proyectos", title: "Arquitectura: HASHI (まもる) Web Platform", sub: "Vue 3 · TypeScript · Mapas Leaflet", keywords: "hashi vue typescript gps leaflet adopcion", run: () => openModal("proj-hashi") },
   { group: "Proyectos", title: "Arquitectura: Evaluador CV & Asistente Legal RAG", sub: "Python · LangChain · Pydantic · Streamlit", keywords: "langchain rag ia cv evaluador pydantic streamlit", run: () => openModal("proj-langchain") },
   { group: "Acciones Rápidas", title: "Alternar Modo Oscuro / Modo Claro", sub: "Cambiar apariencia visual de la página", keywords: "tema claro oscuro light dark sol luna modo", run: () => togglePortfolioTheme() },
   { group: "Acciones Rápidas", title: "Copiar Correo Electrónico", sub: "rozojohan310@gmail.com", keywords: "copiar email correo", run: () => copyText("rozojohan310@gmail.com", "Correo electrónico") },
   { group: "Acciones Rápidas", title: "Copiar Teléfono / WhatsApp", sub: "+57 322 257 9506", keywords: "copiar telefono celular whatsapp", run: () => copyText("+57 322 257 9506", "Número de contacto") },
   { group: "Acciones Rápidas", title: "Copiar Matrícula Profesional COPNIA", sub: "151122-0825179 STD", keywords: "copiar matricula tarjeta copnia", run: () => copyText("151122-0825179 STD", "Matrícula COPNIA") },
-  { group: "Acciones Rápidas", title: "Configurar Usuario de GitHub", sub: "Actualizar enlaces de repositorios", keywords: "github usuario configurar sincronizar", run: () => openModal("github-guide") },
+  { group: "Acciones Rápidas", title: "Ver Protocolo de Seguridad e Índice GitHub", sub: "Estándar de sanitización de repositorios", keywords: "github protocolo seguridad repositorios", run: () => openModal("github-guide") },
 ];
 
 let currentGitHubUser = "johanrozo";
@@ -2267,11 +2267,11 @@ function setupPixelThemeSwitch() {
 
 const TELEMETRY_MODES = {
   dev: {
-    chartTitle: "Composición Real de Código por Proyecto (4 Sistemas Analizados · 46,125 Líneas)",
-    pipelineTitle: "Ciclo de una Transacción en tus Sistemas (Recorrido por las 4 Capas)",
+    chartTitle: "Composición Real de Código por Proyecto (4 Sistemas Desarrollados · 46,125 Líneas)",
+    pipelineTitle: "Ciclo de una Transacción Full Stack (Recorrido por las 4 Capas)",
     flowBadge: "FLUJO END-TO-END · 4 CAPAS",
     idleHint:
-      "Haz clic o pasa el cursor sobre cualquiera de tus 4 proyectos (Cafeteria, celulares, Gym o H) para ver exactamente con qué tecnologías reales está hecho cada uno.",
+      "Haz clic o pasa el cursor sobre cualquiera de los 4 sistemas desarrollados para inspeccionar el desglose exacto de tecnologías empleadas en su arquitectura.",
     kpis: [
       {
         label: "VOLUMEN DE CÓDIGO REAL",
@@ -2321,10 +2321,10 @@ const TELEMETRY_MODES = {
     ],
     columns: [
       {
-        tick: '01 · Cafeteria ("Mantecados")',
+        tick: '01 · POS "Mantecados"',
         sub: "12,794 líneas · Django 6 + HTMX + ESC/POS",
-        pill: "CAFETERIA · 12.8k líneas",
-        full: 'Carpeta Cafeteria · POS "Mantecados" (12,794 líneas)',
+        pill: "MANTECADOS · 12.8k líneas",
+        full: 'Sistema POS & Gestión "Mantecados" (12,794 líneas)',
         pcts: [56, 30, 14],
         vals: [50, 27, 13],
         breakdown: [
@@ -2334,10 +2334,10 @@ const TELEMETRY_MODES = {
         ],
       },
       {
-        tick: "02 · celulares (E-Commerce)",
+        tick: "02 · E-Commerce Celulares",
         sub: "21,914 líneas · DRF + Vue 3 + Wompi + Envia",
-        pill: "CELULARES · 21.9k líneas",
-        full: "Carpeta celulares · E-Commerce Reacondicionados (21,914 líneas)",
+        pill: "E-COMMERCE · 21.9k líneas",
+        full: "Plataforma E-Commerce de Celulares Reacondicionados (21,914 líneas)",
         pcts: [26, 54, 20],
         vals: [25, 53, 20],
         breakdown: [
@@ -2347,10 +2347,10 @@ const TELEMETRY_MODES = {
         ],
       },
       {
-        tick: "03 · Gym (The Brother's Gym)",
+        tick: "03 · The Brother's Gym ERP",
         sub: "9,386 líneas · Django + ApexCharts + ETL Excel",
-        pill: "GYM · 9.4k líneas",
-        full: "Carpeta Gym · The Brother's Gym ERP (9,386 líneas)",
+        pill: "GYM ERP · 9.4k líneas",
+        full: "The Brother's Gym — ERP de Membresías y Caja (9,386 líneas)",
         pcts: [40, 42, 18],
         vals: [34, 36, 16],
         breakdown: [
@@ -2360,10 +2360,10 @@ const TELEMETRY_MODES = {
         ],
       },
       {
-        tick: "04 · H (HASHI まもる)",
+        tick: "04 · Plataforma Web HASHI",
         sub: "2,031 líneas · Vue 3 + TypeScript + Leaflet",
-        pill: "HASHI (H) · 2.0k líneas",
-        full: "Carpeta H · HASHI Plataforma Web & GPS (2,031 líneas)",
+        pill: "HASHI WEB · 2.0k líneas",
+        full: "HASHI (まもる) — Plataforma Web & Localizador GPS (2,031 líneas)",
         pcts: [0, 74, 26],
         vals: [0, 54, 20],
         breakdown: [
@@ -2474,10 +2474,10 @@ const TELEMETRY_MODES = {
         ],
       },
       {
-        tick: "04 · ETL en tus Proyectos ERP/POS",
-        sub: "Gym.xlsx -> SQL + Arqueos POS + Ventas",
-        pill: "ETL · GYM & POS",
-        full: "Ingeniería de Datos aplicada en Gym, Cafetería y Celulares",
+        tick: "04 · ETL en Sistemas ERP y POS",
+        sub: "Excel -> SQL + Arqueos POS + Ventas",
+        pill: "ETL · ERP & POS",
+        full: "Ingeniería de Datos aplicada en Sistemas ERP, POS y E-Commerce",
         pcts: [34, 40, 26],
         vals: [30, 35, 23],
         breakdown: [
