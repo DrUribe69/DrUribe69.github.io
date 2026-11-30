@@ -41,3 +41,4 @@ python tests/verify_portfolio.py
 - **Correo:** `rozojohan310@gmail.com`
 - **Teléfono / WhatsApp:** `+57 322 257 9506`
 - **Ubicación:** Bogotá / Boyacá, Colombia
+

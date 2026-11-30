@@ -337,7 +337,7 @@ const PROJECT_SPECS = {
       "Todos los repositorios publicados aplican reglas estrictas de seguridad e higiene de código para proteger secretos de infraestructura, tokens de integración y datos sensibles de clientes reales.",
     hasGitHubEditor: false,
     tree: `# Índice de repositorios públicos documentados:
-1. johanrozo.github.io                      # Portafolio interactivo de Ingeniería de Sistemas
+1. DrUribe69.github.io                      # Portafolio interactivo de Ingeniería de Sistemas
 2. cafeteria-pos-mantecados                 # Sistema POS Django 6 + HTMX + Impresión ESC/POS
 3. celulares-reacondicionados-ecommerce     # API DRF + SimpleJWT + Vue 3 Pinia + Wompi & Envia.com
 4. the-brothers-gym-erp                     # ERP Django + Tailwind + ApexCharts + ETL Excel
@@ -370,7 +370,7 @@ const SPOTLIGHT_ACTIONS = [
   { group: "Acciones Rápidas", title: "Ver Protocolo de Seguridad e Índice GitHub", sub: "Estándar de sanitización de repositorios", keywords: "github protocolo seguridad repositorios", run: () => openModal("github-guide") },
 ];
 
-let currentGitHubUser = "johanrozo";
+let currentGitHubUser = "DrUribe69";
 let toastTimer = null;
 let spotlightFiltered = [];
 let spotlightSelectedIndex = 0;
@@ -437,7 +437,7 @@ function setupCopyButtons() {
    ========================================================================== */
 
 function updateGitHubUsername(rawUsername) {
-  const username = (rawUsername || "johanrozo").trim().replace(/^@/, "") || "johanrozo";
+  const username = (rawUsername || "DrUribe69").trim().replace(/^@/, "") || "DrUribe69";
   currentGitHubUser = username;
 
   const headerLink = document.getElementById("header-github-link");
@@ -4198,9 +4198,9 @@ function setupRecruiterCat() {
    ========================================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
-  let savedUser = "johanrozo";
+  let savedUser = "DrUribe69";
   try {
-    savedUser = localStorage.getItem("portfolio_github_user") || "johanrozo";
+    savedUser = localStorage.getItem("portfolio_github_user") || "DrUribe69";
   } catch (_) {}
   updateGitHubUsername(savedUser);
 

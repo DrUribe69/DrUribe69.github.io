@@ -153,3 +153,4 @@ git commit -m "feat: build Apple Pro Dark portfolio web application"
 Crear un script seguro en `c:\Users\rozoj\Documents\HV\scripts\prepare_github_repos.py` que:
 1. Genere los archivos `.gitignore` y `README.md` técnicos listos para cada proyecto (`Cafeteria`, `Celulares`, `Gym`, `H`, `LangChain`) evitando que se suban `venv/`, `node_modules/`, `*.sqlite3`, `.env`, `credentials.json` o `.exe`.
 2. Reemplace de forma segura en `Cafeteria/config/settings.py` el token expuesto de Telegram por lectura desde variable de entorno con fallback local, o genere la guía y script automatizado `subir_a_github.ps1` para publicar todos los repositorios apenas el usuario inicie sesión en GitHub.
+

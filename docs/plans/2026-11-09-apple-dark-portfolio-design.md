@@ -91,3 +91,4 @@ Antes de inicializar y subir cada proyecto a GitHub:
 1. **Protección de Secretos:** En `Cafeteria/config/settings.py`, leer `TELEGRAM_BOT_TOKEN` y `SECRET_KEY` desde variables de entorno (`os.environ.get`) para no exponer tokens reales en el historial de Git.
 2. **Exclusión de Binarios y Datos Privados (`.gitignore`):** Excluir `venv/`, `node_modules/`, `__pycache__/`, `*.sqlite3`, `backups/`, `*.exe`, `.env`, `credentials.json` y `Gym_Portable/python/`.
 3. **Documentación (`README.md`):** Dotar a cada repositorio de un `README.md` técnico con arquitectura, requisitos e instrucciones de despliegue.
+
