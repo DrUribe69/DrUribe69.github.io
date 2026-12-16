@@ -330,6 +330,32 @@ const PROJECT_SPECS = {
       "Sanitización GitHub: Exclusión estricta de <code>credentials.json</code> y entornos virtuales <code>venv/</code>.",
     ],
   },
+  "proj-autoservicio": {
+    kicker: "PROYECTO 05 · POS OFFLINE-FIRST & INVENTARIO FEFO",
+    title: "AutoServicio — POS, Inventario FEFO y Bot de Telegram",
+    description:
+      "Sistema local offline-first para supermercados pequeños y tiendas de barrio en Windows. Combina 10 apps modulares en Django 5.2 + DRF (SQLite WAL + Waitress) con un frontend reactivo en Vue 3.5 + TypeScript + Pinia + Tailwind CSS v4, lectura USB HID/báscula, impresión ESC/POS (58/80mm), arqueo ciego, fiados y worker de alertas en Telegram.",
+    repo: "autoservicio-pos-erp",
+    tree: `AutoServicio/
+├── backend/
+│   ├── apps/
+│   │   ├── pos/            # Ventas, tickets en espera y pagos mixtos
+│   │   ├── inventory/      # Control FEFO por lotes, vencimientos y Kardex
+│   │   ├── purchases/      # Compras por pacas/cajas y actualización de costos
+│   │   ├── suppliers/      # Catálogo de proveedores e historial de precios
+│   │   ├── cash_register/  # Turnos de caja, egresos y arqueo ciego
+│   │   ├── credits/        # Gestión de clientes fiados y abonos
+│   │   ├── hardware/       # Impresión térmica ESC/POS (58/80mm)
+│   │   └── telegram_bot/   # Consultas remotas y outbox de alertas
+│   └── config/             # Settings modular (base/local/test) + Pytest
+├── frontend/src/           # Vue 3.5 + TypeScript 6 + Pinia + Tailwind v4 + Vitest
+└── launcher/               # Iniciar_AutoServicio.bat + respaldos SQLite WAL`,
+    highlights: [
+      "Integridad financiera y moneda entera: Cálculos exactos sin errores de punto flotante (<code>BigInt</code> en compras y moneda entera COP en backend), arqueo ciego de caja y trazabilidad completa de fiados.",
+      "Operación offline-first resiliente: Arranque 1-clic con Waitress + WhiteNoise, <code>PRAGMA wal_checkpoint(TRUNCATE)</code> y respaldo atómico en caliente conservando las últimas 30 copias.",
+      "Calidad verificada: Suite automatizada en <code>Pytest</code> (backend) y <code>Vitest</code> + <code>vue-tsc</code> (frontend).",
+    ],
+  },
   "github-guide": {
     kicker: "ESTÁNDAR DE PUBLICACIÓN Y SEGURIDAD DE CÓDIGO",
     title: "Protocolo de Sanitización e Índice de Repositorios",
@@ -342,8 +368,9 @@ const PROJECT_SPECS = {
 3. celulares-reacondicionados-ecommerce     # API DRF + SimpleJWT + Vue 3 Pinia + Wompi & Envia.com
 4. the-brothers-gym-erp                     # ERP Django + Tailwind + ApexCharts + ETL Excel
 5. hashi-ecosystem-web                      # SPA Vue 3.5 + TypeScript 6 + Leaflet Maps
-6. langchain-cv-evaluator-rag               # Evaluador Pydantic + Asistente Legal RAG
-7. sistema-gestion-parqueadero              # Control vehicular y liquidación en Django 5`,
+6. autoservicio-pos-erp                     # POS Offline-First Django 5.2 + Vue 3 TS + FEFO + WAL
+7. langchain-cv-evaluator-rag               # Evaluador Pydantic + Asistente Legal RAG
+8. sistema-gestion-parqueadero              # Control vehicular y liquidación en Django 5`,
     highlights: [
       "Protección de datos y secretos: Exclusión garantizada de bases de datos operativas (<code>*.sqlite3</code>), variables de entorno (<code>.env</code>), llaves privadas (<code>credentials.json</code>) y artefactos compilados.",
       "Documentación reproducible: Cada repositorio incluye especificación de arquitectura, dependencias exactas y guía limpia de despliegue.",
@@ -354,7 +381,7 @@ const PROJECT_SPECS = {
 const SPOTLIGHT_ACTIONS = [
   { group: "Navegación", title: "Ir a Capacidades Técnicas", sub: "01 · Matriz de 12 tecnologías y Bento Grid", keywords: "capacidades stack sql python excel tableau node spring", run: () => jumpToSection("capacidades") },
   { group: "Navegación", title: "Ir a Radiografía de Sistemas y Datos", sub: "02 · Arquitectura Full Stack y Analítica de Datos", keywords: "telemetria kpis dashboard metricas etl", run: () => jumpToSection("telemetria") },
-  { group: "Navegación", title: "Ir a Proyectos y Repositorios", sub: "03 · 07 sistemas documentados", keywords: "proyectos github repositorios codigo", run: () => jumpToSection("proyectos") },
+  { group: "Navegación", title: "Ir a Proyectos y Repositorios", sub: "03 · 08 sistemas documentados", keywords: "proyectos github repositorios codigo", run: () => jumpToSection("proyectos") },
   { group: "Navegación", title: "Ir a Experiencia Profesional", sub: "04 · HRC, ORINTECH IBM, Docencia", keywords: "experiencia trabajo hospital hrc ibm orintech av villas", run: () => jumpToSection("experiencia") },
   { group: "Navegación", title: "Ir a Credenciales y COPNIA", sub: "05 · Título UNISANGIL & Certificaciones", keywords: "credenciales copnia titulo certificaciones udemy mintic", run: () => jumpToSection("credenciales") },
   { group: "Navegación", title: "Ir a Contacto Directo", sub: "06 · Correo, WhatsApp y Ubicación", keywords: "contacto correo telefono whatsapp", run: () => jumpToSection("contacto") },
@@ -362,6 +389,7 @@ const SPOTLIGHT_ACTIONS = [
   { group: "Proyectos", title: "Arquitectura: E-Commerce Celulares Reacondicionados", sub: "Django REST Framework · Vue 3 · Wompi · Envia.com", keywords: "celulares ecommerce vue drf wompi envia tcc", run: () => openModal("proj-celulares") },
   { group: "Proyectos", title: "Arquitectura: The Brother's Gym ERP", sub: "Django · ApexCharts · ETL Excel · Build Portable", keywords: "gym erp membresias django apexcharts excel", run: () => openModal("proj-gym") },
   { group: "Proyectos", title: "Arquitectura: HASHI (まもる) Web Platform", sub: "Vue 3 · TypeScript · Mapas Leaflet", keywords: "hashi vue typescript gps leaflet adopcion", run: () => openModal("proj-hashi") },
+  { group: "Proyectos", title: "Arquitectura: AutoServicio POS & Inventario FEFO", sub: "Django 5.2 DRF · Vue 3 TS · SQLite WAL · ESC/POS", keywords: "autoservicio supermercado pos fefo kardex django vue typescript telegram", run: () => openModal("proj-autoservicio") },
   { group: "Proyectos", title: "Arquitectura: Evaluador CV & Asistente Legal RAG", sub: "Python · LangChain · Pydantic · Streamlit", keywords: "langchain rag ia cv evaluador pydantic streamlit", run: () => openModal("proj-langchain") },
   { group: "Acciones Rápidas", title: "Alternar Modo Oscuro / Modo Claro", sub: "Cambiar apariencia visual de la página", keywords: "tema claro oscuro light dark sol luna modo", run: () => togglePortfolioTheme() },
   { group: "Acciones Rápidas", title: "Copiar Correo Electrónico", sub: "rozojohan310@gmail.com", keywords: "copiar email correo", run: () => copyText("rozojohan310@gmail.com", "Correo electrónico") },

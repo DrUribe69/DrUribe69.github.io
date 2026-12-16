@@ -598,14 +598,14 @@
         <div class="projects-toolbar" data-reveal>
           <div class="segmented-control" id="project-filter-control" role="tablist" aria-label="Filtrar proyectos por categoría">
             <div class="segmented-slider" id="filter-slider" aria-hidden="true"></div>
-            <button type="button" class="filter-btn active" role="tab" aria-selected="true" data-filter="all">Todos (07)</button>
-            <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="erp-pos">POS &amp; ERP (03)</button>
+            <button type="button" class="filter-btn active" role="tab" aria-selected="true" data-filter="all">Todos (08)</button>
+            <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="erp-pos">POS &amp; ERP (04)</button>
             <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="ecommerce-web">E-Commerce &amp; Web (03)</button>
             <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="data-llm">Datos &amp; RAG (01)</button>
           </div>
 
           <div class="projects-toolbar-meta">
-            <span id="projects-visible-count" class="projects-count-badge">MOSTRANDO 07 DE 07</span>
+            <span id="projects-visible-count" class="projects-count-badge">MOSTRANDO 08 DE 08</span>
             <button type="button" class="btn btn-secondary btn-xs" onclick="openModal('github-guide')">
               Protocolo GitHub
             </button>
@@ -1103,11 +1103,136 @@
             </div>
           </article>
 
-          <!-- PROYECTO 05: LANGCHAIN CV EVALUATOR & LEGAL RAG -->
-          <article class="project-card" data-category="data-llm" data-project-key="proj-langchain" data-reveal>
+          <!-- PROYECTO 05: AUTOSERVICIO POS & ERP -->
+          <article class="project-card" data-category="erp-pos" data-project-key="proj-autoservicio" data-reveal>
             <div class="project-top">
               <div class="project-id-group">
                 <span class="project-number">PROYECTO 05</span>
+                <span class="project-category">POS OFFLINE-FIRST &amp; INVENTARIO FEFO · PRODUCCIÓN LOCAL</span>
+              </div>
+              <button
+                type="button"
+                class="repo-copy-chip"
+                data-repo-slug="autoservicio-pos-erp"
+                data-copy="https://github.com/DrUribe69/autoservicio-pos-erp"
+                data-copy-label="URL del repositorio"
+                title="Clic para copiar enlace del repositorio"
+              >
+                <span class="project-repo-path" data-repo-slug="autoservicio-pos-erp">github.com/DrUribe69/autoservicio-pos-erp</span>
+                <span>COPIAR</span>
+              </button>
+            </div>
+
+            <div class="project-header-split">
+              <div class="project-header-info">
+                <h3 class="project-title">AutoServicio — POS Offline-First, Inventario FEFO &amp; Bot Telegram</h3>
+                <p class="project-summary">
+                  Sistema local de punto de venta y gestión para supermercados pequeños y tiendas de barrio en Windows. Combina Django 5.2 + DRF (10 apps modulares sobre SQLite WAL con Waitress) y Vue 3.5 + TypeScript + Tailwind CSS v4. Soporta escáner USB HID y báscula, tickets en espera, inventario FEFO/Kardex, compras por pacas, arqueo ciego de caja, fiados, impresión térmica ESC/POS (58/80mm) y consultas por Telegram.
+                </p>
+
+                <div class="project-card-tabs" role="tablist" aria-label="Vistas del proyecto AutoServicio">
+                  <button type="button" class="project-tab-btn active" data-card-tab="resumen">Resumen</button>
+                  <button type="button" class="project-tab-btn" data-card-tab="arquitectura">Arquitectura</button>
+                  <button type="button" class="project-tab-btn" data-card-tab="arbol">Árbol de Código</button>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                class="project-preview-window"
+                data-preview-src="assets/previews/autoservicio.webp"
+                data-preview-url="127.0.0.1:8000/pos"
+                data-preview-title="AutoServicio — POS Offline-First, Inventario FEFO &amp; Bot Telegram"
+                data-preview-caption="Interfaz real de Caja POS en Vue 3 + TypeScript + Django REST Framework: métricas del turno en vivo, tickets en espera, atajos F2/F4/F8 y SQLite WAL."
+                aria-label="Ampliar captura real del sistema AutoServicio POS"
+              >
+                <div class="preview-chrome" aria-hidden="true">
+                  <span class="preview-dots">
+                    <span class="preview-dot"></span>
+                    <span class="preview-dot"></span>
+                    <span class="preview-dot"></span>
+                  </span>
+                  <span class="preview-url">127.0.0.1:8000/pos</span>
+                  <span class="preview-expand-tag">AMPLIAR</span>
+                </div>
+                <div class="preview-viewport">
+                  <img src="assets/previews/autoservicio.webp" alt="Captura real del sistema Caja POS AutoServicio" loading="lazy" decoding="async" />
+                </div>
+              </button>
+            </div>
+
+            <div class="project-tab-panel active" data-card-panel="resumen">
+              <div class="project-specs-grid">
+                <div class="project-spec-box">
+                  <h4>Backend Modular (10 Apps)</h4>
+                  <p>Django 5.2 + DRF con servicios separados (<code>pos</code>, <code>inventory</code> FEFO/Kardex, <code>purchases</code>, <code>suppliers</code>, <code>cash_register</code>, <code>credits</code>, <code>hardware</code> y <code>telegram_bot</code>).</p>
+                </div>
+                <div class="project-spec-box">
+                  <h4>Caja POS &amp; Hardware</h4>
+                  <p>Frontend Vue 3.5 + TypeScript + Pinia con atajos <code>F2</code>/<code>F4</code>/<code>F8</code>, lector USB HID, códigos de báscula, tickets en espera e impresión ESC/POS 58/80mm.</p>
+                </div>
+                <div class="project-spec-box">
+                  <h4>Continuidad &amp; QA Automatizado</h4>
+                  <p>Arranque 1-clic con Waitress + WhiteNoise, respaldos atómicos en caliente (<code>SQLite WAL</code>, retención de 30 copias) y pruebas en Pytest + Vitest.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="project-tab-panel" data-card-panel="arquitectura">
+              <div class="project-arch-box">
+                <ul class="exp-bullets">
+                  <li>Integridad financiera y moneda entera: Cálculos exactos sin errores de punto flotante (<code>BigInt</code> en frontend e integer COP en backend), arqueo ciego de caja y trazabilidad completa de fiados.</li>
+                  <li>Operación offline-first resiliente: Base de datos SQLite en modo WAL con <code>PRAGMA wal_checkpoint(TRUNCATE)</code> y respaldo automático al cerrar la ventana dedicada en modo aplicación (<code>--app</code>).</li>
+                  <li>Monitoreo remoto opcional: Worker independiente de Telegram con lista blanca de Chat IDs para consultar ventas, agotados, productos por vencer y estado de caja.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="project-tab-panel" data-card-panel="arbol">
+              <div class="project-tree-box">
+                <div class="code-block">AutoServicio/
+├── backend/
+│   ├── apps/
+│   │   ├── pos/            # Ventas, tickets en espera y pagos mixtos
+│   │   ├── inventory/      # Lotes FEFO, alertas de vencimiento y Kardex
+│   │   ├── purchases/      # Compras por pacas/cajas y actualización de costo
+│   │   ├── cash_register/  # Turnos, movimientos y arqueo ciego de caja
+│   │   ├── credits/        # Gestión de fiados y abonos de clientes
+│   │   ├── hardware/       # Formateador ESC/POS (58/80mm) e impresoras
+│   │   └── telegram_bot/   # Worker asíncrono y outbox de alertas
+│   └── config/             # Settings modular (base/local/test) + WSGI
+├── frontend/src/           # Vue 3.5 + TypeScript + Pinia + Tailwind v4 + Vitest
+└── launcher/               # Iniciar_AutoServicio.bat + backup_db.py (WAL)</div>
+              </div>
+            </div>
+
+            <div class="project-footer">
+              <div class="tag-list">
+                <span class="tech-tag"><img class="tech-tag-icon" src="assets/icons/python.webp" alt="" aria-hidden="true" loading="lazy" />Python</span>
+                <span class="tech-tag"><img class="tech-tag-icon" src="assets/icons/django.webp" alt="" aria-hidden="true" loading="lazy" />Django 5.2 + DRF</span>
+                <span class="tech-tag"><img class="tech-tag-icon" src="assets/icons/vue.webp" alt="" aria-hidden="true" loading="lazy" />Vue 3.5 + Pinia</span>
+                <span class="tech-tag"><img class="tech-tag-icon" src="assets/icons/typescript.svg" alt="" aria-hidden="true" loading="lazy" />TypeScript 6</span>
+                <span class="tech-tag"><img class="tech-tag-icon" src="assets/icons/tailwind.svg" alt="" aria-hidden="true" loading="lazy" />Tailwind CSS v4</span>
+                <span class="tech-tag"><img class="tech-tag-icon" src="assets/icons/sqlite.svg" alt="" aria-hidden="true" loading="lazy" />SQLite WAL</span>
+                <span class="tech-tag"><img class="tech-tag-icon" src="assets/icons/telegram.svg" alt="" aria-hidden="true" loading="lazy" />Telegram Bot</span>
+                <span class="tech-tag">ESC/POS &amp; Pytest/Vitest</span>
+              </div>
+              <div class="project-actions">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openModal('proj-autoservicio')">
+                  Vista Ampliada
+                </button>
+                <a href="https://github.com/DrUribe69/autoservicio-pos-erp" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm repo-link" data-repo="autoservicio-pos-erp">
+                  Ver Repositorio <span class="arrow-shift">→</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- PROYECTO 06: LANGCHAIN CV EVALUATOR & LEGAL RAG -->
+          <article class="project-card" data-category="data-llm" data-project-key="proj-langchain" data-reveal>
+            <div class="project-top">
+              <div class="project-id-group">
+                <span class="project-number">PROYECTO 06</span>
                 <span class="project-category">PROCESAMIENTO DOCUMENTAL · LANGCHAIN &amp; PYDANTIC</span>
               </div>
               <button
